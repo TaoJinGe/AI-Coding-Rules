@@ -1,13 +1,13 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.0 | locale: es -->
+<!-- AI Coding Rules v2.1 | locale: es -->
 Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean aplicables. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad
 
 | Propiedad | Valor | Alcance |
 | --- | --- | --- |
-| Idioma de trabajo | Español | Documentos internos, índices, TODO |
+| Idioma de trabajo | Español | Documentos internos, índices, todo |
 | Tipo de proyecto | Pendiente | Pendiente |
 | SEO | Pendiente | Pendiente |
 | Navegación en pestaña nueva | Pendiente | Pendiente |
@@ -25,40 +25,46 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - La navegación en pestaña nueva es independiente del SEO; publicar instaladores y actualizar automáticamente también son decisiones separadas.
 - Guarda las propiedades en Git; registra requisitos explícitos sin preguntar repetidamente.
 
+- Identificadores y directorios fijos: `code-map` (mapa de código), `flow-map` (mapa funcional), `todo` (gestión de tareas). Usa estos nombres exactos en minúsculas al referirte a mecanismos o rutas en documentos; no alternes grafías. Las explicaciones no cambian rutas. No renombres marcas existentes en comentarios de código por esta convención.
+
 ## 1. Alcance, navegación y ejecución
 
 - Objetivo: localizar con precisión, limitar cambios y contexto, preservar funciones y conservar conocimiento.
-- Antes de editar, lee reglas obligatorias y opcionales pertinentes, recupera TODO relacionado, navega ROOT_MAP → TREE_MAP y FLOW_ROOT_MAP → FLOW_TREE, y lee diseños relevantes.
+- Antes de editar, lee reglas obligatorias y opcionales pertinentes, recupera todo relacionado, navega índice general de código → índice detallado de código y índice general de flujos → índice detallado de flujos, y lee diseños relevantes.
 - Analiza archivos, FLOW_ID, flujos nuevos/obsoletos, interfaces, datos, estado, permisos, zonas comunes, compilación, despliegue y dependencias. Lee el mínimo código necesario y amplía según referencias reales, sin límite fijo de archivos.
-- Define cambios de producto/técnica y criterios de aceptación proporcionados. Crea/actualiza TODO antes de editar código funcional. Explica motivo, alcance, migración y verificación de cambios amplios o riesgosos y obtén autorización.
-- Modifica solo lo necesario, verifica cada cambio y regresiones; sincroniza índices, diseños y comentarios afectados; ejecuta comprobaciones aplicables, marca TODO verificado, archiva e informa.
+- Define cambios de producto/técnica y criterios de aceptación proporcionados. Crea/actualiza todo antes de editar código funcional. Explica motivo, alcance, migración y verificación de cambios amplios o riesgosos y obtén autorización.
+- Modifica solo lo necesario, verifica cada cambio y regresiones; sincroniza índices, diseños y comentarios afectados; ejecuta comprobaciones aplicables, marca todo verificado, archiva e informa.
 - Prohibido leer todo el código o todos los índices sin necesidad, releer contenido conocido sin cambios o ampliar refactorizaciones. Se permite búsqueda dirigida, listado y recorrido programático de metadatos; no vuelques todo el código al contexto.
 - Incorporación inicial, auditoría global autorizada o análisis necesario pueden ampliar lectura; justifica y filtra resultados.
-- Si faltan reglas o son ilegibles, detén ediciones e informa. Si faltan índices, solo crea índices reales y TODO de incorporación, sin editar código funcional ni inventar. Informa y espera aprobación para desarrollar. Un proyecto vacío puede no tener flujos. Repara solo partes ausentes cuando proceda.
+- Si faltan reglas o son ilegibles, detén ediciones e informa. Si faltan índices, solo crea índices reales y todo de incorporación, sin editar código funcional ni inventar. Informa y espera aprobación para desarrollar. Un proyecto vacío puede no tener flujos. Repara solo partes ausentes cuando proceda.
 - Una solicitud explícita de adopción/refactorización completa incluye índices reales, evaluación de tamaño/responsabilidad de archivos editables en alcance, cambios acordados y verificación. Crear mapas no equivale a conformidad completa ni autoriza refactorizar.
 
 ### 1.1 Orden obligatorio de ejecución
 
 1. Lee AGENTS.md, reglas obligatorias y secciones aplicables.
-2. Recupera TODO abierto relacionado y progreso verificado.
-3. Localiza primero el área con ROOT y luego archivos con TREE; consulta FLOW_ROOT y FLOW_TREE para comportamiento; lee diseño pertinente.
+2. Recupera todo abierto relacionado y progreso verificado.
+3. Localiza primero el área con índice general de código y luego archivos con índice detallado de código; consulta índice general de flujos y índice detallado de flujos para comportamiento; lee diseño pertinente.
 4. Lee código mínimo necesario, completa análisis de impacto, determina módulos y actualizaciones de mapas/diseño/pruebas.
-5. Define plan y aceptación, crea/actualiza TODO y luego edita código funcional.
+5. Define plan y aceptación, crea/actualiza todo y luego edita código funcional.
 6. Implementa, verifica y marca cada punto; sincroniza mapas/diseño/comentarios y ejecuta comprobaciones necesarias.
 7. Archiva tras aceptación, realiza commit autorizado e informa verificaciones fallidas o no realizadas.
 
 - No omitas mapas pertinentes para adivinar ubicaciones o editar. Repara solo mapas faltantes/desactualizados pertinentes; lectura dirigida no es escaneo total.
-- No modifiques código funcional antes de completar análisis y TODO.
-- Identifica archivos, FLOW_ID, zonas comunes/contratos externos y qué ROOT, TREE, FLOW_ROOT y FLOW_TREE deben actualizarse.
-- Registra estado real de incorporación y aprobación en TODO. Si no hay funciones, mapas de flujo vacíos son válidos; no repitas incorporación cada vez.
+- No modifiques código funcional antes de completar análisis y todo.
+- Identifica archivos, FLOW_ID, zonas comunes/contratos externos y qué índice general de código, índice detallado de código, índice general de flujos y índice detallado de flujos deben actualizarse.
+- Registra estado real de incorporación y aprobación en todo. Si no hay funciones, mapas de flujo vacíos son válidos; no repitas incorporación cada vez.
 - Para conformidad completa solicitada, no declares éxito solo por crear mapas; realiza reestructuración autorizada y verificación, informa excepciones y problemas pendientes individualmente.
 
-## 2. Mapas de archivos: ROOT y TREE
+- Tras la incorporación deben existir `docs/code-map/INDEX.md` y `docs/flow-map/INDEX.md`; una entrada válida que documenta estado vacío no se considera ausente.
 
-- docs/root/ROOT_MAP_*.md: navegación de primer nivel a directorios reales, archivos importantes y TREE correspondientes. Divide por áreas reales sin duplicar responsabilidad entre ROOT.
-- docs/tree/<path>.md: mapa detallado de un directorio real con nombre inequívoco basado en ruta. Créalo si hay más de cinco archivos, complejidad o cambios frecuentes; divide mapas grandes por subáreas reales manteniendo navegación, sin mezclar áreas ajenas.
-- Cada ROOT_MAP y TREE_MAP tiene máximo 300 líneas. Divide por cobertura y responsabilidad, no por duplicación.
-- Cada entrada incluye ruta real, responsabilidad breve y concreta en lenguaje natural, posición en módulo e impacto necesario. ROOT puede resumir; TREE enumera archivos/subdirectorios de su cobertura declarada; no todo archivo necesita TREE independiente.
+## 2. Mapa de código (code-map)
+
+- `docs/code-map/INDEX.md`: entrada única a directorios reales, archivos importantes e índices hijos; agrupa por áreas reales sin duplicar cobertura detallada.
+- `docs/code-map/<ruta-relativa-del-directorio-fuente>/INDEX.md`: índice detallado de un directorio real, conserva jerarquía para evitar colisiones. Créalo si hay más de cinco archivos, complejidad o cambios frecuentes; no mezcles áreas ajenas.
+- Cada índice (entrada, navegación intermedia y detalle) tiene máximo 300 líneas físicas. Cerca del límite, crea `INDEX.md` hijos por directorio, responsabilidad o dominio real; usa páginas como `part-01.md` si hace falta. El padre enlaza todos sus hijos directos; cada registro es localizable desde la entrada. Divide recursivamente sin límite fijo de archivos o profundidad; no leas todos los índices a la vez.
+- Declara cobertura de hijos y evita duplicar registros detallados; resúmenes y enlaces del padre no son duplicación. En incorporación crea ambas entradas y registra estado vacío o ausencia de flujos sin inventar estructura.
+- Cada índice general de código y índice detallado de código tiene máximo 300 líneas. Divide por cobertura y responsabilidad, no por duplicación.
+- Cada entrada incluye ruta real, responsabilidad breve y concreta en lenguaje natural, posición en módulo e impacto necesario. índice general de código puede resumir; índice detallado de código enumera archivos/subdirectorios de su cobertura declarada; no todo archivo necesita índice detallado de código independiente.
 - Enlaza mapas hijos. Usa formato estable analizable (p. ej., viñeta, ruta relativa entre acentos graves, responsabilidad e impacto); admite formato antiguo documentando convenciones del analizador.
 - Marca FLOW_ID relacionados en archivos de acciones/API/datos/estado; no dupliques cadenas completas.
 - Marca alto impacto: estilos/temas/plantillas/zonas comunes, rutas/entradas, configuración, compilación/despliegue, interfaces, lectura de credenciales e integraciones externas.
@@ -68,42 +74,45 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 
 ### 2.1 Formato y división de registros
 
-- ROOT y TREE representan carpetas y archivos de su cobertura; un árbol sin explicaciones no sustituye un mapa.
+- índice general de código y índice detallado de código representan carpetas y archivos de su cobertura; un árbol sin explicaciones no sustituye un mapa.
 - Explica categoría funcional de carpeta y responsabilidad concreta de archivo; impacto real en UI, interacción, API, estado, datos o build.
-- ROOT exige impacto por entrada; TREE lo indica según corresponda, obligatorio en archivos compartidos o de alto impacto.
-- Divide ROOT por encima de 300 líneas o áreas grandes/complejas; divide TREE por encima de 300 por subáreas reales manteniendo navegación.
-- No pongas ROOT_MAP en raíz docs/; conserva allí reglas y entradas necesarias, mapas en directorios asignados.
+- índice general de código exige impacto por entrada; índice detallado de código lo indica según corresponda, obligatorio en archivos compartidos o de alto impacto.
+- Si las áreas son grandes o complejas, divide antes de 300 líneas cuando convenga. Mantén la entrada única y añade navegación hija por áreas reales; divide detalles por subárea o responsabilidad, manteniendo acceso.
+- No pongas índice general de código en raíz docs/; conserva allí reglas y entradas necesarias, mapas en directorios asignados.
 - No sugieras ni crees carpetas convencionales (src/, assets/, components/) por costumbre; solo por necesidad real o tecnología existente.
 - Ejemplo de formato, nunca copiar como mapas reales:
 
 ```text
-ROOT_MAP:
-- `app/` — módulo de aplicación (impacto: entrada; ver docs/tree/app.md)
+índice general de código:
+- `app/` — módulo de aplicación (impacto: entrada; ver docs/code-map/app/INDEX.md)
 - `config/settings.ext` — carga configuración (impacto: configuración)
 
-TREE_MAP (cubre app/):
+índice detallado de código (cubre app/):
 - `app/action.ext` — entrada de operación (impacto: comportamiento; FLOW_ID: ITEM_SAVE_001)
 - `app/shared/` — módulos reutilizables (impacto: consumidores)
 ```
 
 - Rutas, extensiones y FLOW_ID ficticios; usa rutas y responsabilidades reales.
 
-## 3. Mapas de flujos: FLOW_ROOT y FLOW_TREE
+- Migra proyectos existentes a los nuevos directorios solo con autorización. Conserva registros válidos, cobertura y FLOW_ID (incluidos obsoletos); sincroniza enlaces, comprobadores y docs, verifica integridad antes de retirar índices antiguos. No migres automáticamente al cambiar nombres de la plantilla.
 
-- docs/flow-root/FLOW_ROOT_MAP_*.md: navegación por dominios reales, alcance, FLOW_TREE, entradas principales e impacto.
-- docs/flow-tree/*.md: cadenas reales agrupadas por dominio/subdominio. Cada mapa FLOW_ROOT y FLOW_TREE ≤ 300 líneas.
+## 3. Mapa de flujos (flow-map)
+
+- `docs/flow-map/INDEX.md`: entrada única por dominio funcional real; indica alcance, índices hijos, entradas principales e impacto alto.
+- `docs/flow-map/<dominio-funcional>/INDEX.md` y archivos temáticos `.md`: cadenas reales por dominio y subdominio; cada índice tiene máximo 300 líneas.
+- Usa nombres breves de dominio y anida subdominios reales según necesidad. Cada nivel usa `INDEX.md` como entrada; detalles en índice del dominio o archivos temáticos. Aplica división recursiva y límite de 300 líneas de la sección 2, sin duplicar definiciones FLOW_ID.
 - Una definición estable y única de FLOW_ID por flujo (inglés mayúsculo y número, p. ej. ITEM_SAVE_001); referencias pueden repetirse, no reutilices ID obsoletos.
 - Campos: FLOW_ID, nombre, entrada (página/comando/evento), disparador, archivo cliente, función/evento cliente, entrada API/servidor, archivos servidor, impacto de datos, cambios de estado, FLOW_ID relacionados, riesgo, verificación y estado. Marca no aplicable o pendiente con motivo.
 - Refleja comportamiento real; planes identificados como tales. No inventes frontend/backend para proyectos sin interfaz.
 - Antes de cambiar acciones, rutas, comandos, formularios, enlaces, diálogos, subida/descarga, autenticación, guardado/borrado, API, datos, estado o administración, consulta mapas y flujos relacionados, interfaces e impacto.
-- Sincroniza los cuatro mapas afectados si cambian archivos, entradas, comportamiento, API, datos/estado, permisos, enlaces o relaciones. Confirma sin reescribir cuando un cambio local no afecta mapas.
+- Sincroniza los índices pertinentes de code-map y flow-map en cada nivel afectado afectados si cambian archivos, entradas, comportamiento, API, datos/estado, permisos, enlaces o relaciones. Confirma sin reescribir cuando un cambio local no afecta mapas.
 - Conserva flujos obsoletos con estado deprecated, FLOW_ID sustituto (o ninguno) y motivo; rutas históricas no son dependencias vigentes.
 - Los mapas no sustituyen diseño de producto ni arquitectura.
 
 ### 3.1 Formato estándar
 
-- Cada entrada FLOW_ROOT indica dominio, alcance, FLOW_TREE, entradas principales y notas de alto impacto.
-- Cada campo FLOW_TREE en su propia línea. Explicita nivel de riesgo y acciones/resultados esperados de verificación.
+- Cada entrada índice general de flujos indica dominio, alcance, índice detallado de flujos, entradas principales y notas de alto impacto.
+- Cada campo índice detallado de flujos en su propia línea. Explicita nivel de riesgo y acciones/resultados esperados de verificación.
 - Cuando aplique, enumera tablas/objetos reales y lecturas/escrituras, describe transición de estado real. No basta “afecta base de datos” o “requiere pruebas”.
 - Referencias en mapas y flujos relacionados apuntan a definiciones reales; referencias repetidas no son definiciones duplicadas.
 - Solo ejemplo de esquema; marca campos no aplicables sin inventar. Conserva nombres de campo estables y analizables.
@@ -159,14 +168,14 @@ Estado: estado real
 - Diseños son conocimiento vigente, no copia de mapas. Registra decisiones funcionales/técnicas confirmadas e impactos necesarios para evitar cambios silenciosos de requisitos anteriores.
 - Genera navegación y subdocumentos según necesidades reales; no precrees autenticación, pagos ni módulos concretos.
 
-## 6. TODO y aceptación
+## 6. todo y aceptación
 
 - docs/todo/ para abiertos y docs/todo/completed/ para archivados; crea si faltan, sin otros subdirectorios ni tareas ficticias.
 - Tarea simple: un Markdown; mediana: fases; grande: padre/hijos con ID único entre activos y archivo (001, 002-01). Enlaces relativos, sin anidación ilimitada.
 - Recupera tareas, comprueba progreso, registra objetivo, pasos, dependencias y aceptación antes de cambiar. Una línea por casilla - [ ] o - [x]; simplifica tareas simples.
 - Marca cada punto al completarlo y verificarlo; padre solo cuando hijos aceptados. Bloqueos sin marcar con motivo; actualiza ante cambios. No declares completado lo ficticio o no probado.
 - Archiva después de verificaciones y sincronización de índices/diseño; no borres ni sobrescribas historia. Corrige enlaces y mapas, verifica archivo.
-- Versiona TODO con código/mapas/diseño en Git público o privado; push autorizado. Sin secretos, datos privados o detalles sensibles de vulnerabilidades no resueltas; revisa TODO e historia antes de conversión pública autorizada. No cambies visibilidad por tu cuenta.
+- Versiona todo con código/mapas/diseño en Git público o privado; push autorizado. Sin secretos, datos privados o detalles sensibles de vulnerabilidades no resueltas; revisa todo e historia antes de conversión pública autorizada. No cambies visibilidad por tu cuenta.
 - Si commit/push no está disponible, conserva progreso local e informa.
 
 ### 6.1 Ejemplo de tarea
@@ -191,7 +200,7 @@ Aceptación: resultado verificable
 ## 7. Comprobaciones y herramientas
 
 - Prioriza herramientas deterministas; IA interpreta anomalías y semántica. Reutiliza lint, tests, compilación y comprobadores; crea scripts específicos solo si recurrentes y útiles. Sin runtime, carpeta o dependencia obligatoria.
-- Según alcance: tamaño, cobertura/rutas inválidas/duplicación de mapas, definiciones FLOW_ID únicas y referencias válidas, enlaces locales, ID/archivo/casillas TODO, secretos, diff, dependencias inválidas/cíclicas, sintaxis/tipos, pruebas/compilación. Secciones 9–13 según propiedades.
+- Según alcance: tamaño, cobertura/rutas inválidas/duplicación de mapas, definiciones FLOW_ID únicas y referencias válidas, enlaces locales, ID/archivo/casillas todo, secretos, diff, dependencias inválidas/cíclicas, sintaxis/tipos, pruebas/compilación. Secciones 9–13 según propiedades.
 - Compara rutas reales con cobertura declarada; distingue resúmenes de entradas, referencias de definiciones e historia obsoleta de enlaces activos. Respeta exclusiones/excepciones. Diferencia no implica error ni obliga a restaurar/borrar.
 - Comprobadores solo informan por defecto, sin correcciones o borrados automáticos, lecturas masivas por IA ni secretos en salida. Resultados breves y accionables; IA investiga, corrige código o documentos pertinentes y repite comprobación afectada.
 - Prueba comprobadores nuevos/modificados con casos normales, anómalos y excluidos: altas/bajas/movimientos con y sin mapa actualizado, ID duplicado, referencia repetida válida, flujo obsoleto, archivo exento. Compara esperado/real; documenta cobertura, límites y uso; no prometas exactitud total.
@@ -207,7 +216,7 @@ Aceptación: resultado verificable
 - No reescribas páginas, introduzcas frameworks/dependencias grandes, migres carpetas, borres compatibilidad, alteres selectores/campos/API, zonas comunes, SEO/analítica/anuncios, propiedades, generados o terceros sin autorización necesaria; explica motivo, impacto y validación.
 - No incrustes credenciales, claves, tokens ni contraseñas; no expongas endpoints privados/producción sensibles, debug, saldos/precios sensibles, ID de tareas o URL privadas temporales en frontend público, docs o commits. Configuración segura y control de acceso; sin secretos en logs.
 - Alto impacto: estilos/plantillas comunes, interfaces, rutas, permisos, datos y compilación/despliegue. Protege comportamiento ajeno al alcance; evita complicar.
-- Informa archivos y motivo, impacto común/visual/interacción, API/datos/SEO/build aplicables, sincronización de cuatro mapas/diseño, TODO/archivo, excepciones de tamaño y responsabilidades, comprobaciones reales/riesgos, propiedades y commit/push. No inventes resultados.
+- Informa archivos y motivo, impacto común/visual/interacción, API/datos/SEO/build aplicables, sincronización de índices pertinentes de code-map y flow-map en cada nivel afectado/diseño, todo/archivo, excepciones de tamaño y responsabilidades, comprobaciones reales/riesgos, propiedades y commit/push. No inventes resultados.
 - Sin autorización no publiques formalmente, hagas push, limpieza destructiva ni cambios de visibilidad.
 
 ### 8.1 Lista del informe final
@@ -218,10 +227,10 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 - Impacto en estilos o zonas comunes.
 - Cambios visuales, móviles o de interacción.
 - Cambios API, datos, permisos, SEO, build o despliegue.
-- Sincronización ROOT, TREE, FLOW_ROOT, FLOW_TREE y diseño.
+- Sincronización índice general de código, índice detallado de código, índice general de flujos, índice detallado de flujos y diseño.
 - Responsabilidad, tamaño y excepciones justificadas.
 - Comprobaciones ejecutadas, resultados y motivos de las no ejecutadas.
-- TODO completado, verificado y archivado.
+- todo completado, verificado y archivado.
 - Propiedades y reglas opcionales aplicables.
 - Riesgos restantes, revisión manual y estado commit/push.
 
@@ -234,7 +243,7 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 - Pestaña nueva solo en áreas activadas que necesitan preservar página anterior. Navegación normal, login/registro, anclas, tabs, diálogos y flujos continuos mantienen comportamiento. Usa noopener, conserva destinos e idiomas; no es técnica SEO.
 
 - Antes de editar estilos comunes evalúa varias páginas, móvil e interacciones compartidas; verifica primero si bastan estilos privados.
-- TREE_MAP debe identificar páginas o áreas controladas por cada zona común.
+- índice detallado de código debe identificar páginas o áreas controladas por cada zona común.
 - Para nueva pestaña usa, cuando proceda, `<a target="_blank" rel="noopener">` o `window.open(url, '_blank', 'noopener')`; verifica comportamiento según tecnología.
 
 ## 10. SEO (si activado)

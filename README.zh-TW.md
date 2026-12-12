@@ -39,14 +39,15 @@ AI 安裝中文規則、核對完整性、只清理未修改的其他範本語�
 
 ## 核心工作原理
 
-- **ROOT + TREE** — 程式碼在哪裡、負責什麼？
-- **FLOW_ROOT + FLOW_TREE** — 修改影響哪些功能及相依？
+- **Rules** (`RULES.md`) — AI必須遵守什麼？
+- **code-map** — 程式碼在哪裡、負責什麼？
+- **flow-map** — 修改影響哪些功能及相依？
 - **design/product** — 做什麼、為何做？
 - **design/technical** — 如何實作、為何如此實作？
 - **todo** — 還要做什麼、哪些已驗證？
 - **自動化檢查** — 機械規則及引用是否一致？
 
-讀規則 → 查相關索引及設計 → 分析影響 → 建立TODO → 開發測試 → 同步索引設計 → 必要檢查 → 歸檔。
+讀規則 → 查相關索引及設計 → 分析影響 → 建立todo → 開發測試 → 同步索引設計 → 必要檢查 → 歸檔。
 
 ## 初始化後的專案結構
 
@@ -56,10 +57,10 @@ README.md
 LICENSE
 docs/
 ├── RULES.md
-├── root/
-├── tree/
-├── flow-root/
-├── flow-tree/
+├── code-map/
+│   └── INDEX.md
+├── flow-map/
+│   └── INDEX.md
 ├── todo/
 │   └── completed/
 └── design/
@@ -67,7 +68,9 @@ docs/
     └── technical/
 ```
 
-範本在 languages/ 保存五種語言規則，並提供五份README。只安裝所選工作語言到 AGENTS.md 與 docs/RULES.md，其他未修改的範本語言副本只清理一次。索引、TODO及設計目錄刻意為空；功能模組依真實需求產生。實際專案的對外README及介面可獨立決定多語言。
+兩類地圖都從 `INDEX.md` 開始，AI依真實目錄及功能逐級建立子索引；每份最多300行，可持續拆分，無須一次讀取全部索引。
+
+範本在 languages/ 保存五種語言規則，並提供五份README。只安裝所選工作語言到 AGENTS.md 與 docs/RULES.md，其他未修改的範本語言副本只清理一次。範本地圖、todo及設計目錄僅預置佔位檔；初始化後產生地圖入口；功能模組依真實需求產生。實際專案的對外README及介面可獨立決定多語言。
 
 ## 相容性與使用界線
 
