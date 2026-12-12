@@ -1,7 +1,8 @@
 # プロジェクト指示 — AI Coding Rules
 
-<!-- AI Coding Rules v2.1 | locale: ja | initialized rules -->
+<!-- AI Coding Rules v2.2 | locale: ja | initialized rules -->
 - 編集前にdocs/RULES.md第0～8節と該当する第9～13節を読む。欠落/不完全なら編集を停止し報告する。代替ルールを捏造しない。
+- 導入 `todo` と実ファイルを確認する。ルール設置だけでは初期化完了ではない。未完了なら docs/RULES.md に従い再開し、README、マップ、整理、利用者承認を確認。承認前は機能開発しない。
 - 関連する未完了の `todo` を確認。`docs/code-map/INDEX.md` から関連下位索引をたどりファイルを特定し、`docs/flow-map/INDEX.md` から機能依存を調べ、関連設計を読む。最小限のソースを依存に沿って読む。
 - 索引欠落時は実索引と導入todoのみ作成。機能コードを変更せず捏造せず、報告・承認後に開発。空プロジェクトはフローなし可、部分欠落のみ修復。
 - 編集前に影響、FLOW_ID、属性、リスク、受入を分析しtodo更新。新規/実質変更は規模相応の設計を先に決め、大規模/未承認変更は承認を得る。

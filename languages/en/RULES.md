@@ -1,6 +1,6 @@
 # AI Coding Rules — project rules
 
-<!-- AI Coding Rules v2.1 | locale: en -->
+<!-- AI Coding Rules v2.2 | locale: en -->
 Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to the relevant project properties and task. AGENTS.md is the execution entry, not a second rule source. No rule authorizes an action outside the user's request.
 
 ## 0. Project properties and applicability
@@ -57,6 +57,8 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 
 - After setup, `docs/code-map/INDEX.md` and `docs/flow-map/INDEX.md` must exist; a valid entry explicitly recording an empty state is not missing.
 
+- Before first setup, check the setup `todo`; record selected language, rule version, trusted template baseline, authorized steps, verification of each step and user approval status. Installed rules alone do not mean setup is complete. On interruption, compare actual files with the record, resume only unfinished steps and preserve user changes. Archive setup only after installation, README conversion, template cleanup, map verification and user approval are complete; no business development before approval. Report blockers if safe recovery is not possible.
+
 ## 2. Code map (code-map)
 
 - `docs/code-map/INDEX.md`: single entry to real directories, important files and child indexes; group by actual areas without overlapping detailed coverage.
@@ -71,6 +73,9 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - New, deleted, moved, renamed or repurposed files require relevant map updates. Maps must reflect real files; never fabricate structures or fill maps with bare paths.
 - Exclude dependencies, generated artifacts, temporary files and other documented out-of-scope items as appropriate. Empty placeholder directories are not business modules.
 - Preserve actual project layout; do not create framework-style folders or move existing files merely to match an example. Explain reasons, affected files/build/deploy, index updates and verification; obtain approval for directory migration.
+
+- Every in-scope real source file, configuration and other project file that needs navigation must be reachable as a specific file record from `code-map/INDEX.md`; directory summaries cannot substitute for required detail. Record exclusions and reasons; verify coverage, real paths and parent-child reachability during setup and subsequent changes. Never map index files within `docs/code-map/` or `docs/flow-map/` as business source or recursively map rules, design and task documents; brief references at the entry are sufficient.
+- Parent indexes primarily navigate. Even below 300 lines, a directory with more than five files, complex structure or frequent changes must have a separate detailed child index. Do not combine unrelated modules to reduce file count.
 
 ### 2.1 Record format and splitting
 
@@ -108,6 +113,8 @@ detailed code index (covers app/):
 - Update affected code-map and flow-map indexes at every relevant level after changes to files, entry points, behavior, API, data/state, permissions, links or relationships. A purely local edit with no map change needs only confirmation, not pointless rewrites.
 - Preserve obsolete flow records with status deprecated, replacement FLOW_ID (or none), and reason. Historic paths may remain as historical references, not live dependencies.
 - Do not treat a relationship map as the product or architecture specification.
+
+- Every independent functional domain must have a corresponding detailed child index. Complex or independently changeable subfunctions, or those with distinct entry points or dependencies, must be further separated even below 300 lines. Keep the top entry to domain summaries, main entry points, risks and navigation rather than full chains. Every actual flow must be reachable from `flow-map/INDEX.md`; explicitly record an empty state if no functions exist.
 
 ### 3.1 Standard record format
 
@@ -167,6 +174,8 @@ Status: actual status
 
 - Design documents are current authoritative knowledge, not copies of maps. Record confirmed business and technical decisions and impacts where needed so new sessions do not silently change prior requirements.
 - Generate actual project navigation and subdocuments as needed; never pre-create login, payments or any other business-specific module.
+
+- During initialization, replace an unchanged template README.md with the actual project's introduction. Remove template promotion, language navigation and template setup instructions. Use only the confirmed project name and facts; if little is known, a title alone is enough. Do not invent features, stack, install commands or development status. Preserve user-customized README content. Keep relevant public documentation in sync when actual features, usage or installation change; do not force translations or change GitHub About without authorization.
 
 ## 6. todo and completion
 

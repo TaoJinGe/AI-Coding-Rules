@@ -1,7 +1,8 @@
 # 项目工作规范 — AI Coding Rules
 
-<!-- AI Coding Rules v2.1 | locale: zh-CN | initialized rules -->
+<!-- AI Coding Rules v2.2 | locale: zh-CN | initialized rules -->
 - 修改项目前必读 docs/RULES.md 第0～8节；第9～13节仅按适用性读取。规则缺失或明显不完整时暂停修改并报告，不自建替代规则。
+- 检查接入 `todo` 和实际文件；规则已安装不代表初始化完成。未完成时按 docs/RULES.md 恢复接入，确认 README、地图、清理和用户验收状态，未经确认不开发业务。
 - 核对相关未完成的 `todo`；从 `docs/code-map/INDEX.md` 逐级查找相关文件，从 `docs/flow-map/INDEX.md` 逐级查找功能依赖，读取相关设计文档；优先读取最少必要源码，按实际依赖扩大范围。
 - 索引为空或缺失时，首次任务仅建立真实索引及接入todo，不编造文件或链路，不修改业务代码。空项目可以没有业务链路；报告并取得确认后再开发。局部缺失只修复相关部分。
 - 修改前分析影响、FLOW_ID、项目属性、风险和验收标准，建立或更新todo。新增或实质改变功能时按规模确定产品与技术设计。大范围或未授权变更先确认。

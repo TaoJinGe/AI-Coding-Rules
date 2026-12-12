@@ -14,12 +14,12 @@
 
 ## 初始化步骤（每个新项目只执行一次）
 
-1. 确认目标是用户自己的项目，不是上游模板 TaoJinGe/ai-index-protocol-template 或 TaoJinGe/AI-Coding-Rules（包括用于维护模板的本地克隆）。维护上游模板时保留所有语言，遵循 languages/zh-CN/RULES.md 中适用规则，并保持各语言规则一致；不执行初始化或虚构业务索引。目标不明确时停止修改。
-2. 检查工作区及已有文件。只读取所选 `languages/<locale>/AGENTS.md`、`languages/<locale>/RULES.md` 和下方对应 README。核对两份规则完整、语言及版本标记一致，除项目属性外无占位内容。缺失或不一致时停止并报告，不自行编造替代规则。
-3. 将所选 AGENTS.md 安装到根目录、RULES.md 安装到 docs/RULES.md。未明确授权不得覆盖已定制的规则或 README。可将所选 README 改为单语言项目起始说明（去除模板语言导航、上游专用使用步骤和指向将被清理的模板副本的链接；保留真实项目介绍，不编造项目事实）。若已有实际项目 README 则保留。按已知事实记录项目属性，未知项保留待确认。
-4. 先核对安装结果和最终本地链接，再清理。只删除以下未修改的模板文件：languages/{en,zh-CN,zh-TW,es,ja}/{AGENTS.md,RULES.md}、README.en.md、README.zh-TW.md、README.es.md、README.ja.md。保留新根目录 AGENTS.md、docs/RULES.md、README.md、LICENSE 和`docs/code-map/`、`docs/flow-map/`、`docs/todo/`、`docs/design/` 及其用户文件。删除前通过原模板对应版本或可信原始模板快照确认文件仍是未修改副本；无法确认或用户修改过的文件保留并报告。仅删除空语言目录，不使用递归通配删除、不删除用户自己的翻译、不改写 Git 历史。
-5. 重新读取已安装的 AGENTS.md 与 docs/RULES.md，按首次接入规则建立 `docs/code-map/INDEX.md`、`docs/flow-map/INDEX.md`、真实下级索引和接入 `todo`，报告结果并等待用户确认后才开发业务。空项目可以没有业务链路。重复执行时，如已安装规则，不重复清理语言；核实剩余文件并安全恢复未完成步骤，状态不明则报告而非覆盖。
+1. 确认目标是用户自己的项目，不是上游模板 TaoJinGe/ai-index-protocol-template 或 TaoJinGe/AI-Coding-Rules（仓库名比较不区分大小写，包括用于维护模板的本地克隆）。维护上游模板时保留所有语言，遵循 languages/zh-CN/RULES.md 中适用规则，并保持各语言规则一致；不执行初始化或虚构业务索引。目标不明确时停止修改。
+2. 检查工作区、目标根 README 及已有规则。读取所选 `languages/<locale>/AGENTS.md`、`languages/<locale>/RULES.md` 和对应 README，核对版本、语言、完整性。通过可信原模板版本或快照（可用 Git 对象哈希比对，不必读取其他语言正文）确认原始模板文件及其路径；不能仅凭当前工作区或 HEAD 认定未修改。建立或恢复 `docs/todo/` 中全局唯一编号的接入任务，记录所选语言、版本、可信基线、授权范围、待处理路径、各步骤验证状态和用户确认状态；不记录密钥。中断时据此核对实际文件，只继续未完成步骤，无法安全判定则停止并报告。
+3. 将所选 RULES.md 安装到 docs/RULES.md；暂保留根 AGENTS.md 初始化入口，最后才替换。未授权不得覆盖用户定制规则。若根 README.md 是经可信基线核实的未修改模板副本，必须将其改为用户自己的项目简介，而不是保留模板宣传、语言导航和初始化教程；若不存在则创建简洁项目简介。只使用用户确认的项目名称或可明确核实的目标仓库名称及真实信息，信息不足时仅写标题；不编造功能、技术栈、安装方式或开发状态。已有自定义 README 保留；无法判定则保留并报告。默认使用所选工作语言（用户另有要求从其要求），不强制多语言、不擅改 GitHub About。按已知事实记录项目属性。
+4. 核对已安装规则、项目 README 和最终本地链接后，仅清理未修改的模板副本：languages/{en,zh-CN,zh-TW,es,ja}/{AGENTS.md,RULES.md}、README.en.md、README.zh-TW.md、README.es.md、README.ja.md。保留根 AGENTS.md 初始化入口和所选语言 AGENTS.md 源文件，直到第5步安装入口；保留 docs/RULES.md、README.md、LICENSE、地图、todo、设计目录及所有用户文件。删除前比对可信基线；无法确认或用户修改过的文件保留并报告。仅删除空语言目录，不递归通配删除、不删除用户翻译、不改写 Git 历史。逐项记录完成状态；未解决的清理项不得宣称已完成。
+5. 核对所选 AGENTS.md 与已安装 docs/RULES.md，按其首次接入规则建立 `docs/code-map/INDEX.md`、`docs/flow-map/INDEX.md` 及真实下级索引，验证覆盖、链接、空状态和排除范围，记录结果。确认此前步骤后，将所选 AGENTS.md 安装到根目录，核实版本语言与内容，再按第4步安全清理其未修改的源副本和空目录。重新读取已安装规则，汇报实际状态并等待用户确认；只有全部初始化步骤验证通过且用户确认后才归档接入任务并开发业务。若中断时根 AGENTS.md 已安装，依接入 todo 中的基线、授权范围和待处理清单恢复，不重复覆盖或清理；已完成步骤不得重做，状态不明则停止并报告。
 
-README 对应关系：zh-CN → README.md；en → README.en.md；zh-TW → README.zh-TW.md；es → README.es.md；ja → README.ja.md。非简体中文初始化时，先读取对应 README，再按上述规则处理根 README，保留用户定制内容。
+README 对应关系：zh-CN → README.md；en → README.en.md；zh-TW → README.zh-TW.md；es → README.es.md；ja → README.ja.md。非简体中文初始化时同样处理根 README，使用所选语言或用户指定的对外语言；保留用户定制内容。
 
 GitHub 只复制模板文件，不会自动执行初始化。若 Agent 不自动发现 AGENTS.md（如 Claude Code），须明确要求读取该文件。未经相应授权不得提交、推送、部署或发布。

@@ -1,6 +1,6 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.1 | locale: es -->
+<!-- AI Coding Rules v2.2 | locale: es -->
 Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean aplicables. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad
@@ -57,6 +57,8 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 
 - Tras la incorporación deben existir `docs/code-map/INDEX.md` y `docs/flow-map/INDEX.md`; una entrada válida que documenta estado vacío no se considera ausente.
 
+- Antes de incorporar, revisa el `todo` de incorporación y registra idioma, versión de reglas, referencia fiable de plantilla, pasos autorizados, verificación de cada paso y aprobación. Instalar reglas no equivale a completar inicialización. Si se interrumpe, compara archivos reales con registro, continúa solo pasos pendientes y conserva cambios del usuario. Archiva tras instalación, conversión README, limpieza, verificación de mapas y aprobación; no desarrolles funciones antes de aprobación. Informa bloqueos si no es posible recuperar con seguridad.
+
 ## 2. Mapa de código (code-map)
 
 - `docs/code-map/INDEX.md`: entrada única a directorios reales, archivos importantes e índices hijos; agrupa por áreas reales sin duplicar cobertura detallada.
@@ -71,6 +73,9 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Alta, baja, movimiento, renombrado o cambio de responsabilidad exige sincronizar mapas pertinentes. No inventes estructuras ni listes rutas sin explicación.
 - Excluye dependencias, generados, temporales y otros elementos expresamente fuera de alcance según necesidad. Directorios vacíos no son módulos de negocio.
 - Respeta la estructura real; no impongas carpetas de frameworks. Antes de migrar, explica motivo, archivos/compilación/despliegue afectados, índices y verificación; pide aprobación.
+
+- Todo archivo real de código, configuración y demás archivos del proyecto en alcance que requieran navegación debe localizarse como registro concreto desde `code-map/INDEX.md`; resúmenes de directorios no sustituyen detalle exigido. Documenta exclusiones y motivos; verifica cobertura, rutas reales y acceso padre-hijo durante incorporación y cambios. Nunca indexar como código los propios índices de `docs/code-map/` o `docs/flow-map/` ni cartografiar recursivamente reglas, diseño y tareas; basta una referencia breve en la entrada.
+- Índices padres sirven principalmente para navegar. Aun por debajo de 300 líneas, directorios con más de cinco archivos, complejos o de cambios frecuentes requieren un índice hijo detallado independiente. No mezcles módulos ajenos para reducir archivos.
 
 ### 2.1 Formato y división de registros
 
@@ -108,6 +113,8 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Sincroniza los índices pertinentes de code-map y flow-map en cada nivel afectado afectados si cambian archivos, entradas, comportamiento, API, datos/estado, permisos, enlaces o relaciones. Confirma sin reescribir cuando un cambio local no afecta mapas.
 - Conserva flujos obsoletos con estado deprecated, FLOW_ID sustituto (o ninguno) y motivo; rutas históricas no son dependencias vigentes.
 - Los mapas no sustituyen diseño de producto ni arquitectura.
+
+- Cada dominio funcional independiente requiere índice hijo detallado. Subfunciones complejas, modificables independientemente o con entradas/dependencias distintas deben dividirse incluso por debajo de 300 líneas. La entrada solo resume dominios, entradas principales, riesgos y navegación, sin cadenas completas. Todo flujo real debe localizarse desde `flow-map/INDEX.md`; si no hay funciones, registra estado vacío.
 
 ### 3.1 Formato estándar
 
@@ -167,6 +174,8 @@ Estado: estado real
 
 - Diseños son conocimiento vigente, no copia de mapas. Registra decisiones funcionales/técnicas confirmadas e impactos necesarios para evitar cambios silenciosos de requisitos anteriores.
 - Genera navegación y subdocumentos según necesidades reales; no precrees autenticación, pagos ni módulos concretos.
+
+- Al inicializar, sustituye el README.md intacto de la plantilla por la presentación del proyecto real. Retira promoción, navegación de idiomas e instrucciones de la plantilla. Usa solo nombre y hechos confirmados; si faltan datos basta el título. No inventes funciones, tecnología, comandos de instalación ni estado de desarrollo. Conserva README personalizado. Sincroniza documentación pública pertinente cuando cambien funciones, uso o instalación reales; no impongas traducciones ni cambies GitHub About sin autorización.
 
 ## 6. todo y aceptación
 
