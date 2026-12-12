@@ -1,6 +1,6 @@
 # AI Coding Rules
 
-[English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [Español](README.es.md) · [日本語](README.ja.md)
+[简体中文](README.md) · [English](README.en.md) · **繁體中文** · [Español](README.es.md) · [日本語](README.ja.md)
 
 **為 AI Coding 與 Vibe Coding 提供簡單實用的開發規則**
 

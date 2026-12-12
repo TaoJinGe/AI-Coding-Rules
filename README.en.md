@@ -1,0 +1,69 @@
+# AI Coding Rules
+
+[简体中文](README.md) · **English** · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [日本語](README.ja.md)
+
+**Simple rules for AI Coding & Vibe Coding**
+
+A free GitHub template for AI coding agents. Start your own project with a ready-made workflow for precise edits, persistent project knowledge and verified changes. No software installation required.
+
+## Start here — create your own repository
+
+1. On this repository's GitHub page, click **Use this template → Create a new repository**.
+2. Enter your own project name, choose public or private, and create it. You now own an independent repository, not a fork.
+3. Clone your new repository to your computer (GitHub's **Code** button gives the clone URL), then open the project in your AI coding tool.
+4. Send the following instruction to an agent with file read/write access:
+
+```text
+Read AGENTS.md and initialize this project in English.
+```
+
+The agent installs the English rules, verifies them, removes only unchanged template language copies, builds real indexes and reports results. Approve the index setup before asking for business development. GitHub does not run this automatically. If your tool does not automatically read AGENTS.md (for example, Claude Code), explicitly ask it to read that file. For chat-only tools, supply files or use an agent with workspace access.
+
+## Why use it?
+
+- Reduce unnecessary source reads and context use by navigating indexes.
+- Protect existing behavior by tracing dependencies before changes.
+- Keep design decisions and tasks across sessions and agents.
+- Use deterministic checks where useful; let the agent investigate exceptions.
+
+## How it works
+
+- **ROOT + TREE** — Where is the code and what does it do?
+- **FLOW_ROOT + FLOW_TREE** — What behavior and dependencies may be affected?
+- **design/product** — What should the product do, and why?
+- **design/technical** — How and why is it implemented?
+- **todo** — What remains, and what has been verified?
+- **Automated checks** — Are mechanical rules and references consistent?
+
+Read rules → navigate relevant maps/design → analyze impact → plan TODO → implement and test → sync maps/design → run applicable checks → archive.
+
+## Your project after initialization
+
+```text
+AGENTS.md
+README.md
+LICENSE
+docs/
+├── RULES.md
+├── root/
+├── tree/
+├── flow-root/
+├── flow-tree/
+├── todo/
+│   └── completed/
+└── design/
+    ├── product/
+    └── technical/
+```
+
+The template stores five localized rule packs in languages/ and five README versions. Only the chosen working language is installed into AGENTS.md and docs/RULES.md; other unchanged template copies are cleaned up once. Index, TODO and design directories start empty on purpose; business modules are created from actual needs. Your project's public README/UI may independently be multilingual.
+
+## Compatibility and limits
+
+Stack-agnostic: web, desktop, mobile, backend, libraries, CLI and other maintained projects. Works with agents that can read and edit project files (such as Codex, Cursor and Claude Code with explicit AGENTS.md instructions as needed). No forced runtime or checker script; reuse existing tooling and create recurring checks only when useful. Rules guide agents; they do not guarantee compliance, lower token use or bug-free code. Small demos may not need the full workflow.
+
+[Read the complete English rules](languages/en/RULES.md)
+
+## License
+
+[MIT](LICENSE)
