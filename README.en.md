@@ -30,6 +30,8 @@ Read AGENTS.md and initialize this project in English.
 
 The agent installs the English rules, verifies them, removes only unchanged template language copies, builds real indexes and reports results. Approve the index setup before asking for business development. GitHub does not run this automatically. If your tool does not automatically read AGENTS.md (for example, Claude Code), explicitly ask it to read that file. For chat-only tools, supply files or use an agent with workspace access.
 
+During initialization, the agent replaces an unchanged template README.md with your own project introduction, using confirmed facts only; it preserves a customized README.
+
 ## Why use it?
 
 - Reduce unnecessary source reads and context use by navigating indexes.

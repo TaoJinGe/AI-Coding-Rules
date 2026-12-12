@@ -1,7 +1,8 @@
 # Instrucciones del proyecto — AI Coding Rules
 
-<!-- AI Coding Rules v2.1 | locale: es | initialized rules -->
+<!-- AI Coding Rules v2.2 | locale: es | initialized rules -->
 - Antes de editar, lee docs/RULES.md 0–8 y solo las secciones 9–13 aplicables. Si faltan reglas, detén ediciones e informa.
+- Comprueba `todo` de incorporación y archivos reales; reglas instaladas no significan inicialización completa. Si queda pendiente, recupera según docs/RULES.md, verificando README, mapas, limpieza y aprobación; no desarrolles funciones antes de aprobación.
 - Recupera tareas abiertas de `todo`; navega desde `docs/code-map/INDEX.md` por índices hijos pertinentes para localizar archivos y desde `docs/flow-map/INDEX.md` para dependencias funcionales; lee diseños relevantes y solo código necesario; amplía por dependencias.
 - Si faltan índices, primero crea índices reales y todo de incorporación, sin inventar ni cambiar código funcional; informa y espera aprobación. Proyecto vacío puede no tener flujos; repara faltantes parciales solamente.
 - Antes de editar analiza impacto, FLOW_ID, propiedades, riesgo y aceptación; actualiza todo y diseño proporcionado. Pide autorización para cambios amplios/no autorizados.

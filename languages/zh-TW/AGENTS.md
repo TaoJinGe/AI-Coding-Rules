@@ -1,7 +1,8 @@
 # 專案工作規範 — AI Coding Rules
 
-<!-- AI Coding Rules v2.1 | locale: zh-TW | initialized rules -->
+<!-- AI Coding Rules v2.2 | locale: zh-TW | initialized rules -->
 - 修改專案前必讀 docs/RULES.md 第0～8節；第9～13節僅依適用性讀取。規則缺失或明顯不完整時暫停修改並回報，不自建替代規則。
+- 檢查導入 `todo` 和實際檔案；規則已安裝不等於初始化完成。未完成時依 docs/RULES.md 恢復導入，確認 README、地圖、清理和使用者驗收狀態，未確認不開發功能。
 - 核對相關未完成的 `todo`；從 `docs/code-map/INDEX.md` 逐級查找相關檔案，從 `docs/flow-map/INDEX.md` 逐級查找功能相依，讀取相關設計文件；優先讀取最少必要原始碼，依實際相依擴大範圍。
 - 索引為空或缺失時，首次任務僅建立真實索引及導入todo，不捏造檔案或流程，不修改功能程式碼。空專案可以沒有功能流程；回報並取得確認後再開發。局部缺失只修復相關部分。
 - 修改前分析影響、FLOW_ID、專案屬性、風險及驗收標準，建立或更新todo。新增或實質改變功能時依規模確定產品與技術設計。大範圍或未授權變更先確認。
