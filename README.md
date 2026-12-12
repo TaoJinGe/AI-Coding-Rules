@@ -1,43 +1,43 @@
 # AI Coding Rules
 
-**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [日本語](README.ja.md)
+**简体中文** · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [日本語](README.ja.md)
 
-**Simple rules for AI Coding & Vibe Coding**
+**为 AI Coding 与 Vibe Coding 提供简单实用的开发规则**
 
-A free GitHub template for AI coding agents. Start your own project with a ready-made workflow for precise edits, persistent project knowledge and verified changes. No software installation required.
+这是一个免费的 GitHub 模板仓库，不是需要安装的软件。直接用它创建自己的项目，即可获得精准定位、设计知识管理和开发验证流程。
 
-## Start here — create your own repository
+## 立即开始：创建你自己的项目仓库
 
-1. On this repository's GitHub page, click **Use this template → Create a new repository**.
-2. Enter your own project name, choose public or private, and create it. You now own an independent repository, not a fork.
-3. Clone your new repository to your computer (GitHub's **Code** button gives the clone URL), then open the project in your AI coding tool.
-4. Send the following instruction to an agent with file read/write access:
+1. 在本仓库的 GitHub 页面点击 **Use this template → Create a new repository**（使用此模板创建新仓库）。
+2. 填写你自己的项目名称，选择公开或私有，创建独立仓库，而不是 Fork。
+3. 通过新仓库的 **Code** 按钮获取克隆地址，克隆到电脑，用 AI 编程工具打开项目。
+4. 向拥有项目读写权限的 AI Agent 发送下面一句话：
 
 ```text
-Read AGENTS.md and initialize this project in English.
+读取 AGENTS.md，使用简体中文初始化本项目。
 ```
 
-The agent installs the English rules, verifies them, removes only unchanged template language copies, builds real indexes and reports results. Approve the index setup before asking for business development. GitHub does not run this automatically. If your tool does not automatically read AGENTS.md (for example, Claude Code), explicitly ask it to read that file. For chat-only tools, supply files or use an agent with workspace access.
+AI 安装中文规则，核对完整性，只清理未修改的其他模板语言副本，建立真实索引并报告。确认接入结果后再开发业务。以后无需重复发送初始化指令。GitHub 本身不会自动执行初始化。若工具不自动读取 AGENTS.md（例如 Claude Code），明确要求它读取；纯聊天工具需提供文件或使用有工作区权限的 Agent。
 
-## Why use it?
+## 为什么使用它？
 
-- Reduce unnecessary source reads and context use by navigating indexes.
-- Protect existing behavior by tracing dependencies before changes.
-- Keep design decisions and tasks across sessions and agents.
-- Use deterministic checks where useful; let the agent investigate exceptions.
+- 通过索引导航减少无意义源码读取和上下文消耗。
+- 修改前追踪功能依赖，保护既有功能。
+- 跨会话、跨 Agent 保存设计思想与开发进度。
+- 确定性检查交给程序，异常交给 AI 判断。
 
-## How it works
+## 核心工作原理
 
-- **ROOT + TREE** — Where is the code and what does it do?
-- **FLOW_ROOT + FLOW_TREE** — What behavior and dependencies may be affected?
-- **design/product** — What should the product do, and why?
-- **design/technical** — How and why is it implemented?
-- **todo** — What remains, and what has been verified?
-- **Automated checks** — Are mechanical rules and references consistent?
+- **ROOT + TREE** — 代码在哪里，负责什么？
+- **FLOW_ROOT + FLOW_TREE** — 修改会影响哪些功能及依赖？
+- **design/product** — 做什么，为什么做？
+- **design/technical** — 如何实现，为什么这样实现？
+- **todo** — 还要做什么，哪些已验证？
+- **自动化检查** — 机械规则及引用是否一致？
 
-Read rules → navigate relevant maps/design → analyze impact → plan TODO → implement and test → sync maps/design → run applicable checks → archive.
+读规则 → 查相关索引与设计 → 分析影响 → 建立TODO → 开发测试 → 同步索引设计 → 必要检查 → 归档。
 
-## Your project after initialization
+## 初始化后的项目目录
 
 ```text
 AGENTS.md
@@ -56,14 +56,14 @@ docs/
     └── technical/
 ```
 
-The template stores five localized rule packs in languages/ and five README versions. Only the chosen working language is installed into AGENTS.md and docs/RULES.md; other unchanged template copies are cleaned up once. Index, TODO and design directories start empty on purpose; business modules are created from actual needs. Your project's public README/UI may independently be multilingual.
+模板在 `languages/` 中保存五种语言规则，并提供五份 README。这个目录仅用于分发多语言模板，不是你的业务代码目录。首次初始化时，AI 会将 `languages/zh-CN/AGENTS.md` 和 `languages/zh-CN/RULES.md` 安装到根目录 `AGENTS.md` 与 `docs/RULES.md`，只清理未修改的模板语言副本。清理完毕且没有用户自建文件时，`languages/` 目录也会消失。此操作仅在你新建的项目中执行，不影响本模板仓库。索引、TODO和设计目录故意为空；具体业务模块按真实需求生成。实际项目的对外README和界面可独立决定是否多语言。
 
-## Compatibility and limits
+## 兼容性与使用边界
 
-Stack-agnostic: web, desktop, mobile, backend, libraries, CLI and other maintained projects. Works with agents that can read and edit project files (such as Codex, Cursor and Claude Code with explicit AGENTS.md instructions as needed). No forced runtime or checker script; reuse existing tooling and create recurring checks only when useful. Rules guide agents; they do not guarantee compliance, lower token use or bug-free code. Small demos may not need the full workflow.
+不绑定技术栈，适用于网站、桌面、移动端、后端、库、命令行等长期维护项目。支持具有项目读写能力的 Agent（如 Codex、Cursor、Claude Code，必要时明确要求读取 AGENTS.md）。不强制运行环境或检查脚本，优先复用现有工具，有收益才创建长期检查。规则能引导AI，但不能保证绝对遵守、Token必然下降或无Bug。一次性小Demo可简化使用。
 
-[Read the complete English rules](languages/en/RULES.md)
+[阅读完整简体中文规则](languages/zh-CN/RULES.md)
 
-## License
+## 许可证
 
 [MIT](LICENSE)
