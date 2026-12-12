@@ -39,14 +39,15 @@ AI 安装中文规则，核对完整性，只清理未修改的其他模板语�
 
 ## 核心工作原理
 
-- **ROOT + TREE** — 代码在哪里，负责什么？
-- **FLOW_ROOT + FLOW_TREE** — 修改会影响哪些功能及依赖？
+- **Rules** (`RULES.md`) — AI必须遵守什么？
+- **code-map** — 代码在哪里，负责什么？
+- **flow-map** — 修改会影响哪些功能及依赖？
 - **design/product** — 做什么，为什么做？
 - **design/technical** — 如何实现，为什么这样实现？
 - **todo** — 还要做什么，哪些已验证？
 - **自动化检查** — 机械规则及引用是否一致？
 
-读规则 → 查相关索引与设计 → 分析影响 → 建立TODO → 开发测试 → 同步索引设计 → 必要检查 → 归档。
+读规则 → 查相关索引与设计 → 分析影响 → 建立todo → 开发测试 → 同步索引设计 → 必要检查 → 归档。
 
 ## 初始化后的项目目录
 
@@ -56,10 +57,10 @@ README.md
 LICENSE
 docs/
 ├── RULES.md
-├── root/
-├── tree/
-├── flow-root/
-├── flow-tree/
+├── code-map/
+│   └── INDEX.md
+├── flow-map/
+│   └── INDEX.md
 ├── todo/
 │   └── completed/
 └── design/
@@ -67,7 +68,9 @@ docs/
     └── technical/
 ```
 
-模板在 `languages/` 中保存五种语言规则，并提供五份 README。这个目录仅用于分发多语言模板，不是你的业务代码目录。首次初始化时，AI 会将 `languages/zh-CN/AGENTS.md` 和 `languages/zh-CN/RULES.md` 安装到根目录 `AGENTS.md` 与 `docs/RULES.md`，只清理未修改的模板语言副本。清理完毕且没有用户自建文件时，`languages/` 目录也会消失。此操作仅在你新建的项目中执行，不影响本模板仓库。索引、TODO和设计目录故意为空；具体业务模块按真实需求生成。实际项目的对外README和界面可独立决定是否多语言。
+两类地图都从 `INDEX.md` 开始，AI根据真实目录和功能逐级创建子索引；每份最多300行，可以不断拆分，无需一次读取全部索引。
+
+模板在 `languages/` 中保存五种语言规则，并提供五份 README。这个目录仅用于分发多语言模板，不是你的业务代码目录。首次初始化时，AI 会将 `languages/zh-CN/AGENTS.md` 和 `languages/zh-CN/RULES.md` 安装到根目录 `AGENTS.md` 与 `docs/RULES.md`，只清理未修改的模板语言副本。清理完毕且没有用户自建文件时，`languages/` 目录也会消失。此操作仅在你新建的项目中执行，不影响本模板仓库。模板中的地图、todo和设计目录仅预置占位文件；初始化后生成地图总入口；具体业务模块按真实需求生成。实际项目的对外README和界面可独立决定是否多语言。
 
 ## 兼容性与使用边界
 

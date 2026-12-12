@@ -39,14 +39,15 @@ The agent installs the English rules, verifies them, removes only unchanged temp
 
 ## How it works
 
-- **ROOT + TREE** — Where is the code and what does it do?
-- **FLOW_ROOT + FLOW_TREE** — What behavior and dependencies may be affected?
+- **Rules** (`RULES.md`) — What rules must the AI follow?
+- **code-map** — Where is the code and what does it do?
+- **flow-map** — What behavior and dependencies may be affected?
 - **design/product** — What should the product do, and why?
 - **design/technical** — How and why is it implemented?
 - **todo** — What remains, and what has been verified?
 - **Automated checks** — Are mechanical rules and references consistent?
 
-Read rules → navigate relevant maps/design → analyze impact → plan TODO → implement and test → sync maps/design → run applicable checks → archive.
+Read rules → navigate relevant maps/design → analyze impact → plan todo → implement and test → sync maps/design → run applicable checks → archive.
 
 ## Your project after initialization
 
@@ -56,10 +57,10 @@ README.md
 LICENSE
 docs/
 ├── RULES.md
-├── root/
-├── tree/
-├── flow-root/
-├── flow-tree/
+├── code-map/
+│   └── INDEX.md
+├── flow-map/
+│   └── INDEX.md
 ├── todo/
 │   └── completed/
 └── design/
@@ -67,7 +68,9 @@ docs/
     └── technical/
 ```
 
-The template stores five localized rule packs in languages/ and five README versions. Only the chosen working language is installed into AGENTS.md and docs/RULES.md; other unchanged template copies are cleaned up once. Index, TODO and design directories start empty on purpose; business modules are created from actual needs. Your project's public README/UI may independently be multilingual.
+Both maps start at `INDEX.md`. The agent creates child indexes by actual directories and functional domains, each at most 300 lines, recursively without a fixed limit. Read only relevant indexes.
+
+The template stores five localized rule packs in languages/ and five README versions. Only the chosen working language is installed into AGENTS.md and docs/RULES.md; other unchanged template copies are cleaned up once. The template ships only placeholders in map, todo and design directories; initialization creates map entries; business modules are created from actual needs. Your project's public README/UI may independently be multilingual.
 
 ## Compatibility and limits
 

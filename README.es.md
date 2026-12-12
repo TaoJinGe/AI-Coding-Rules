@@ -39,14 +39,15 @@ El agente instala las reglas en español, las verifica, elimina solo copias de i
 
 ## Cómo funciona
 
-- **ROOT + TREE** — ¿Dónde está el código y qué hace?
-- **FLOW_ROOT + FLOW_TREE** — ¿Qué funciones y dependencias afecta el cambio?
+- **Rules** (`RULES.md`) — ¿Qué reglas debe seguir la IA?
+- **code-map** — ¿Dónde está el código y qué hace?
+- **flow-map** — ¿Qué funciones y dependencias afecta el cambio?
 - **design/product** — ¿Qué hacer y por qué?
 - **design/technical** — ¿Cómo y por qué se implementa?
 - **todo** — ¿Qué falta y qué se verificó?
 - **Comprobaciones** — ¿Son coherentes reglas mecánicas y referencias?
 
-Reglas → mapas/diseño pertinentes → impacto → TODO → implementación y pruebas → sincronización → comprobaciones → archivo.
+Reglas → mapas/diseño pertinentes → impacto → todo → implementación y pruebas → sincronización → comprobaciones → archivo.
 
 ## Estructura tras inicializar
 
@@ -56,10 +57,10 @@ README.md
 LICENSE
 docs/
 ├── RULES.md
-├── root/
-├── tree/
-├── flow-root/
-├── flow-tree/
+├── code-map/
+│   └── INDEX.md
+├── flow-map/
+│   └── INDEX.md
 ├── todo/
 │   └── completed/
 └── design/
@@ -67,7 +68,9 @@ docs/
     └── technical/
 ```
 
-La plantilla incluye cinco paquetes de reglas en languages/ y cinco README. Solo se instala el idioma elegido en AGENTS.md y docs/RULES.md; las demás copias no modificadas se limpian una vez. Índices, TODO y diseño empiezan vacíos; módulos reales según necesidades. El README público y la interfaz pueden localizarse independientemente.
+Ambos mapas empiezan en `INDEX.md`; el agente crea índices hijos según directorios y dominios reales, máximo 300 líneas por archivo y división recursiva sin límite fijo. Lee solo índices pertinentes.
+
+La plantilla incluye cinco paquetes de reglas en languages/ y cinco README. Solo se instala el idioma elegido en AGENTS.md y docs/RULES.md; las demás copias no modificadas se limpian una vez. La plantilla solo incluye marcadores en mapas, todo y diseño; la inicialización crea las entradas; módulos reales según necesidades. El README público y la interfaz pueden localizarse independientemente.
 
 ## Compatibilidad y límites
 
