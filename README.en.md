@@ -4,7 +4,7 @@
   <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a href="README.ja.md">日本語</a>
 </p>
 
-<p align="center"><strong>Keep AI on track. Keep development under control.</strong></p>
+<p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;

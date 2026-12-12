@@ -4,7 +4,7 @@
   <a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <strong>Español</strong> · <a href="README.ja.md">日本語</a>
 </p>
 
-<p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo.</strong></p>
+<p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
