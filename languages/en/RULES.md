@@ -21,6 +21,10 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Change established properties only on explicit user request. Template upgrades must preserve real project properties and project-specific extensions.
 - Internal documentation uses the selected working language; public documentation and UI localization are independent. No mandatory translation of internal docs.
 
+- Enable SEO for public pages intended for search indexing; assess public sites, public content and authenticated workspaces separately in mixed projects.
+- New-tab navigation is independent of SEO; installer releases and automatic updates are also separate decisions.
+- Commit project properties with the project. Record explicit requirements directly rather than asking repeatedly.
+
 ## 1. Scope, navigation and change workflow
 
 - Objective: precise navigation, small changes, bounded context, preserved functionality and persistent project knowledge.
@@ -32,6 +36,22 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - First setup, authorized global audit or necessary dependency analysis may require broader reading; justify scope and use incremental/filtered results.
 - If rules are missing/unreadable, stop edits and report. If indexes are empty/missing, only bootstrap real indexes and setup TODO; do not edit business code. Record unknowns, do not invent. After reporting, wait for user approval before development. An empty project has no fictitious flows; note the actual empty state. Repair only missing parts when appropriate.
 - Explicit requests for full adoption/refactoring include real index setup, assessment of all in-scope editable files for size/responsibility, agreed structural changes and verification; do not claim full compliance after merely creating maps. First setup alone never authorizes refactoring.
+
+### 1.1 Required execution order
+
+1. Read AGENTS.md, mandatory rules and applicable optional sections.
+2. Resume related open TODOs and verified progress.
+3. Use ROOT to locate the area, then TREE to locate files; consult FLOW_ROOT and FLOW_TREE for behavior; read relevant design.
+4. Read minimum necessary source, complete impact analysis, determine affected modules and required map/design/test updates.
+5. Define the plan and acceptance, create/update TODO, then edit business code.
+6. Implement, verify and tick each item; sync affected maps/design/comments and run necessary checks.
+7. Archive after acceptance, commit as authorized and report failed or unrun checks.
+
+- Do not bypass relevant existing maps to guess source locations or edit code. Repair only relevant missing/stale maps; targeted reads for repair are not full scans.
+- Do not edit business code before impact analysis and TODO are complete.
+- Before editing, identify affected files, FLOW_IDs, shared areas/external contracts and which ROOT, TREE, FLOW_ROOT and FLOW_TREE must change.
+- Record actual index setup state and user approval in the setup TODO. Projects without business functionality may have empty flow maps; do not re-bootstrap every time.
+- For explicitly requested full compliance, do not claim success from maps alone. Perform necessary authorized restructuring and verification, reporting unresolved issues and exceptions individually.
 
 ## 2. File maps: ROOT and TREE
 
@@ -46,6 +66,28 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Exclude dependencies, generated artifacts, temporary files and other documented out-of-scope items as appropriate. Empty placeholder directories are not business modules.
 - Preserve actual project layout; do not create framework-style folders or move existing files merely to match an example. Explain reasons, affected files/build/deploy, index updates and verification; obtain approval for directory migration.
 
+### 2.1 Record format and splitting
+
+- ROOT and TREE must represent folders and files within their declared coverage; a bare directory tree is not a map.
+- Describe each folder's functional category and each file's responsibility. Specify real impact, such as UI, interaction, API, state, data or build.
+- ROOT entries must include impact; TREE entries include relevant impact, mandatory for shared or high-impact files.
+- Split ROOT into multiple maps above 300 lines or when areas are large/complex; split TREE above 300 lines by real subareas, retaining navigation.
+- Do not put ROOT_MAP files directly in docs/; keep only rules and necessary entry files there; use designated map directories.
+- Do not suggest or create conventional framework folders (e.g. src/, assets/, components/) merely by habit; use them only when real needs or the existing stack justify them.
+- Format example only; never copy as real project maps:
+
+```text
+ROOT_MAP:
+- `app/` — application module (impact: application entry; see docs/tree/app.md)
+- `config/settings.ext` — loads app configuration (impact: configuration)
+
+TREE_MAP (covers app/):
+- `app/action.ext` — operation entry (impact: operation behavior; FLOW_ID: ITEM_SAVE_001)
+- `app/shared/` — reusable operation modules (impact: callers)
+```
+
+- Example paths, extensions and FLOW_ID are fictional; use actual paths and responsibilities.
+
 ## 3. Functional maps: FLOW_ROOT and FLOW_TREE
 
 - docs/flow-root/FLOW_ROOT_MAP_*.md: navigation by real functional domain, scope, corresponding FLOW_TREE, major entry points and high-impact notes.
@@ -58,6 +100,34 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Preserve obsolete flow records with status deprecated, replacement FLOW_ID (or none), and reason. Historic paths may remain as historical references, not live dependencies.
 - Do not treat a relationship map as the product or architecture specification.
 
+### 3.1 Standard record format
+
+- Every FLOW_ROOT entry explicitly identifies domain, scope, FLOW_TREE, major entry points and high-impact notes.
+- Put each FLOW_TREE field on its own line. State the risk level; give real actions and expected results for verification.
+- Where applicable list actual data tables/storage objects and reads/writes; describe real state transitions. “Affects database” or “needs testing” alone is insufficient.
+- References in file maps and related flows must resolve to actual definitions; repeated references are not duplicate definitions.
+- Example schema only; mark inapplicable fields rather than inventing. Keep field names stable and parseable within the project.
+
+```text
+FLOW_ID: ITEM_SAVE_001
+Name: Save item
+Entry: actual page, command or event
+Trigger: save action
+Client file: actual path or N/A
+Client function/event: actual function or event
+API/server entry: actual entry or N/A
+Server core files: actual paths or N/A
+Data impact: actual objects and reads/writes
+State changes: actual before/after state
+Related flows: actual FLOW_IDs or none
+Risk level: based on actual impact
+Verification: execute action and check expected behavior, state and related flows
+Status: actual status
+```
+
+- Retain the original FLOW_ID for deprecated records and separately state status, replacement ID (or none) and reason.
+- New buttons, forms, links, page actions or other entry points require a flow assessment even if no file was added.
+
 ## 4. Code responsibility and file size
 
 - Keep each source file cohesive, with a clear primary responsibility; avoid unrelated functions, high coupling, duplicated logic and hidden side effects.
@@ -66,6 +136,13 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Record justified exceptions and any stack-specific thresholds in project technical notes/configuration; keep checker settings consistent. Do not silently relax them.
 - Never compress code, remove useful comments or mechanically cut files to meet a number. Preserve behavior and clear dependencies; avoid cyclic dependencies. Existing oversize files are not permission for unrelated refactoring.
 - Generated output, vendor code and lockfiles are excluded from ordinary source-size limits; do not manually modify generated or third-party artifacts. If only an artifact is available, report the limitation and obtain explicit approval for a necessary exception.
+
+### 4.1 Responsibility assessment before editing
+
+- Assess the target file's primary responsibility, unrelated functions, need for splitting and effects on other modules.
+- For unrelated responsibilities, assess splitting by function or logical area; perform necessary restructuring only within authorization, not unrelated rewrites.
+- Prefer separate modules for new independent complex functions; group related modules by real purpose. Never merge unrelated responsibilities merely to simplify an edit.
+- After splitting, verify original calls, behavior and dependencies; check for duplicated functionality and hidden side effects.
 
 ## 5. Human-readable design and comments
 
@@ -79,6 +156,9 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Keep meaningful local comments near code (intent, contracts, parameters/returns, unusual decisions); update them with code. Use existing extractors for deterministic API/schema/reference docs when worthwhile. Do not manually duplicate extractable facts. Generated, fully reproducible docs may be ignored by Git if generation and source are documented; authoritative rationale, indexes and tasks remain tracked.
 - Read only relevant knowledge documents in new sessions; do not dump the whole knowledge base.
 
+- Design documents are current authoritative knowledge, not copies of maps. Record confirmed business and technical decisions and impacts where needed so new sessions do not silently change prior requirements.
+- Generate actual project navigation and subdocuments as needed; never pre-create login, payments or any other business-specific module.
+
 ## 6. TODO and completion
 
 - docs/todo/ holds open tasks; docs/todo/completed/ archives finished tasks. Create directories if missing; no other TODO subdirectories. No fabricated tasks.
@@ -88,6 +168,25 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - After required verification and index/design sync, archive completed tasks without overwriting or deleting history; fix parent/child links and related indexes. Check archive structure after moving.
 - Track TODO with code/maps/design in Git (public or private); push only when authorized. No secrets, private personal/business information or sensitive unfixed vulnerability details; review TODO and Git history before any authorized public conversion. Never change visibility unilaterally.
 - If commit/push is unavailable, retain local progress and report.
+
+### 6.1 Task format example
+
+- Before each development, edit or fix, check for an existing related task; continue it rather than duplicating IDs or lists.
+- Execute in checklist/dependency order; medium tasks remain one file grouped by phase.
+- Do not ignore docs/todo/ or archives in Git; do not delete task history without authorization.
+- Format example only, not a preset task:
+
+```text
+Filename: 001-task-name.md
+Goal: actual goal
+Acceptance: verifiable expected result
+- [ ] Implement the target function
+- [ ] Verify behavior and regression risks
+- [ ] Sync affected maps and design
+- [ ] Complete applicable automated checks
+```
+
+- Large tasks use linked IDs such as 002-main-task.md and 002-01-subtask.md; do not tick the parent prematurely.
 
 ## 7. Automated checks and tool lifecycle
 
@@ -100,6 +199,9 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Trigger checks by changes/risk, not fixed time/count: local checks at logical milestones; necessary checks at task completion and before commit, reuse still-valid results; complete applicable validation before authorized release. Skip unrelated code checks for docs-only changes. Prefer incremental checks of changed files and affected dependencies; run full scans/tests when necessary, including baseline setup or global consistency. A tool traversing metadata is not an agent reading all source.
 - Checks do not replace business acceptance, manual review or security judgment. If a required check cannot run, report exactly why and what remains unverified.
 
+- Report observed differences and evidence; do not automatically restore deleted files, delete new files or change behavior before investigation.
+- Make coverage, exceptions and results reviewable. A passing checker does not replace business tests, and reasonable exceptions do not justify unrelated restructuring.
+
 ## 8. Change boundaries and reporting
 
 - Do not unilaterally rewrite whole pages, introduce frameworks/large dependencies, migrate layout, remove compatibility, alter existing selectors/fields/API paths, shared behavior, SEO/analytics/ads, project properties, generated artifacts or third-party directories. Explain reason, impact, verification and get necessary approval.
@@ -107,6 +209,21 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Mark shared styles/templates, interfaces, routing, permissions, data changes and build/deploy as high impact. Preserve existing behavior outside requested scope; do not overcomplicate simple tasks.
 - Report changed files and purpose, shared/visual/interaction effects, API/data/SEO/build effects (if applicable), four-index and design synchronization, TODO progress/archive, file-size exceptions/responsibility assessment, actual checks/results and remaining risks, project-property applicability, commit/push status. Do not claim checks not run.
 - No unauthorized formal release, Git push, destructive cleanup or visibility change.
+
+### 8.1 Completion report checklist
+
+State each result; mark N/A where appropriate. Do not replace acceptance with “all done.”
+
+- Changed files and purpose of each change.
+- Shared style or shared area impact.
+- Visual, mobile layout or interaction changes.
+- API, data, permissions, SEO, build or deployment changes.
+- ROOT, TREE, FLOW_ROOT, FLOW_TREE and related design synchronization.
+- File responsibility, size checks and justified exceptions.
+- Checks actually run, results and reasons for checks not run.
+- TODO completion, verification and archive status.
+- Project properties and optional rule applicability.
+- Remaining risks, manual review points and commit/push status.
 
 ## 9. Frontend and shared UI (when applicable)
 
@@ -116,6 +233,10 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Preserve visual style, mobile layout, dialogs, upload, history, API configuration, field names/parameters/submit paths, navigation and consistent behavior across existing languages; verify affected variants.
 - New-tab navigation only for enabled areas that need the original page preserved. Ordinary navigation, login/register, anchors, tabs, dialogs and continuous flows keep existing behavior; no forced new tab for non-enabled areas. Use noopener for new tabs (e.g. rel="noopener"); preserve targets and language consistency. Not an SEO tactic.
 
+- Before editing shared styles, explicitly assess multiple pages, mobile layout and shared interactions; first see whether private page styles suffice.
+- TREE_MAP entries for shared areas must state the pages or areas they control.
+- For new tabs use e.g. `<a target="_blank" rel="noopener">` or `window.open(url, '_blank', 'noopener')` where applicable; follow the stack and verify behavior.
+
 ## 10. SEO (when enabled)
 
 - Public content intended for indexing: appropriate title, description, semantic H1, canonical, hreflang where language variants exist, sitemap, robots and suitable structured data. Verify access, crawlability, links and indexing scope.
@@ -123,17 +244,26 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - For publicly accessible pages not intended for indexing use noindex as appropriate; protect private data with authentication/access control. robots/noindex are not security.
 - Do not change SEO fields, indexing strategy, analytics/ads without authorization. Explain affected pages/search representation and verification. Use automated URL/metadata checks where practical.
 
+- Apply SEO only to enabled areas; verify mixed projects by area, rather than using authenticated-workspace indexing rules for public content.
+
 ## 11. Backend, build and interfaces (when applicable)
 
 - Separate local administration, build tools, frontend and business backend responsibilities where present; separate unrelated build, UI, API, configuration, data processing and third-party integrations. Follow actual architecture; do not force extra layers.
 - Apply section 4 to large modules; protect contracts, data/state and permissions. Verify relevant API paths, parameters and response structures, migrations and builds; do not expose sensitive data.
 - Use actual source and build processes; do not edit vendor/generated outputs by default.
 
+- Check real configuration, build, preview and deployment dependencies. Do not migrate existing code just to match framework layout.
+- Do not hardcode actual balances, prices, task IDs, temporary image URLs, interface credentials or other runtime/sensitive values in public content or commits; use the correct data source.
+
 ## 12. Public GitHub README localization (only when enabled)
 
 - Public project docs are independent from the internal working language. Agree on supported languages and one source of truth; if using the five-language convention: README.md (chosen base), README.en.md, README.zh-CN.md, README.zh-TW.md, README.es.md, README.ja.md as applicable, no duplicate base language. Existing projects may keep their own names.
 - Keep navigation order and relative links consistent, mark current language, sync feature/install/use/config/security content from the chosen base, check links and missing translations. Do not change software UI languages merely because README is translated.
 - The upstream AI Coding Rules template itself maintains five complete translations; derived projects do not inherit a requirement to maintain five.
+
+- For the template's five-language convention, default order is 简体中文 · English · 繁體中文 · Español · 日本語; other projects may adjust for agreed languages.
+- Center the language navigation at the top of each version, bold the current language, use clickable relative links for others, and support mutual switching.
+- Update the agreed base first, then sync enabled translations; the agreed base governs discrepancies.
 
 ## 13. Release and automatic updates (only when enabled and authorized)
 
@@ -144,3 +274,12 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Generate/upload SHA256SUMS.txt; verify version, tag, names, checksums, links and actual test/build/release. No false success; protect signing keys/tokens, avoid changing visibility, account for private download authorization and CI permissions/costs; never embed private tokens in client.
 - Automatic update, if enabled, uses appropriate stack and trusted release source, verifies signatures and integrity, distinguishes package signing from OS code signing, preserves old version on failure and protects user data/config/credentials. No fake signing claims.
 - Websites, servers, libraries and other projects without installer/update needs skip these clauses.
+
+### 13.1 Release notes and download acceptance
+
+- With installer releases enabled and authorized, default to GitHub Actions; if quota or service fails, attempt available equivalent local builds, never abandon or reduce checks merely because CI failed.
+- For localized release notes, match README language navigation; write from the agreed base and sync enabled languages.
+- Categorize actual assets: Windows by architecture and installer/portable; macOS by supported Universal, Apple Silicon, Intel; Linux by supported architecture and package format.
+- Mark common/recommended versions where applicable; each link goes to a real current-release asset. Do not rely solely on the Assets list.
+- Never invent platforms, installers, download links, signatures or test results.
+- Use a trusted release source for updates (normally GitHub Releases for GitHub projects); preserve the old version on failure and protect user data, configuration and credentials.

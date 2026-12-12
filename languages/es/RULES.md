@@ -21,6 +21,10 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Cambia propiedades establecidas solo por solicitud expresa. Al actualizar la plantilla conserva propiedades y extensiones reales.
 - Usa el idioma de trabajo para documentación interna; la localización pública y de interfaz es independiente. No traduzcas obligatoriamente documentos internos.
 
+- Activa SEO en páginas públicas destinadas a indexación; en proyectos mixtos evalúa por separado sitio público, contenido público y área autenticada.
+- La navegación en pestaña nueva es independiente del SEO; publicar instaladores y actualizar automáticamente también son decisiones separadas.
+- Guarda las propiedades en Git; registra requisitos explícitos sin preguntar repetidamente.
+
 ## 1. Alcance, navegación y ejecución
 
 - Objetivo: localizar con precisión, limitar cambios y contexto, preservar funciones y conservar conocimiento.
@@ -32,6 +36,22 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Incorporación inicial, auditoría global autorizada o análisis necesario pueden ampliar lectura; justifica y filtra resultados.
 - Si faltan reglas o son ilegibles, detén ediciones e informa. Si faltan índices, solo crea índices reales y TODO de incorporación, sin editar código funcional ni inventar. Informa y espera aprobación para desarrollar. Un proyecto vacío puede no tener flujos. Repara solo partes ausentes cuando proceda.
 - Una solicitud explícita de adopción/refactorización completa incluye índices reales, evaluación de tamaño/responsabilidad de archivos editables en alcance, cambios acordados y verificación. Crear mapas no equivale a conformidad completa ni autoriza refactorizar.
+
+### 1.1 Orden obligatorio de ejecución
+
+1. Lee AGENTS.md, reglas obligatorias y secciones aplicables.
+2. Recupera TODO abierto relacionado y progreso verificado.
+3. Localiza primero el área con ROOT y luego archivos con TREE; consulta FLOW_ROOT y FLOW_TREE para comportamiento; lee diseño pertinente.
+4. Lee código mínimo necesario, completa análisis de impacto, determina módulos y actualizaciones de mapas/diseño/pruebas.
+5. Define plan y aceptación, crea/actualiza TODO y luego edita código funcional.
+6. Implementa, verifica y marca cada punto; sincroniza mapas/diseño/comentarios y ejecuta comprobaciones necesarias.
+7. Archiva tras aceptación, realiza commit autorizado e informa verificaciones fallidas o no realizadas.
+
+- No omitas mapas pertinentes para adivinar ubicaciones o editar. Repara solo mapas faltantes/desactualizados pertinentes; lectura dirigida no es escaneo total.
+- No modifiques código funcional antes de completar análisis y TODO.
+- Identifica archivos, FLOW_ID, zonas comunes/contratos externos y qué ROOT, TREE, FLOW_ROOT y FLOW_TREE deben actualizarse.
+- Registra estado real de incorporación y aprobación en TODO. Si no hay funciones, mapas de flujo vacíos son válidos; no repitas incorporación cada vez.
+- Para conformidad completa solicitada, no declares éxito solo por crear mapas; realiza reestructuración autorizada y verificación, informa excepciones y problemas pendientes individualmente.
 
 ## 2. Mapas de archivos: ROOT y TREE
 
@@ -46,6 +66,28 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Excluye dependencias, generados, temporales y otros elementos expresamente fuera de alcance según necesidad. Directorios vacíos no son módulos de negocio.
 - Respeta la estructura real; no impongas carpetas de frameworks. Antes de migrar, explica motivo, archivos/compilación/despliegue afectados, índices y verificación; pide aprobación.
 
+### 2.1 Formato y división de registros
+
+- ROOT y TREE representan carpetas y archivos de su cobertura; un árbol sin explicaciones no sustituye un mapa.
+- Explica categoría funcional de carpeta y responsabilidad concreta de archivo; impacto real en UI, interacción, API, estado, datos o build.
+- ROOT exige impacto por entrada; TREE lo indica según corresponda, obligatorio en archivos compartidos o de alto impacto.
+- Divide ROOT por encima de 300 líneas o áreas grandes/complejas; divide TREE por encima de 300 por subáreas reales manteniendo navegación.
+- No pongas ROOT_MAP en raíz docs/; conserva allí reglas y entradas necesarias, mapas en directorios asignados.
+- No sugieras ni crees carpetas convencionales (src/, assets/, components/) por costumbre; solo por necesidad real o tecnología existente.
+- Ejemplo de formato, nunca copiar como mapas reales:
+
+```text
+ROOT_MAP:
+- `app/` — módulo de aplicación (impacto: entrada; ver docs/tree/app.md)
+- `config/settings.ext` — carga configuración (impacto: configuración)
+
+TREE_MAP (cubre app/):
+- `app/action.ext` — entrada de operación (impacto: comportamiento; FLOW_ID: ITEM_SAVE_001)
+- `app/shared/` — módulos reutilizables (impacto: consumidores)
+```
+
+- Rutas, extensiones y FLOW_ID ficticios; usa rutas y responsabilidades reales.
+
 ## 3. Mapas de flujos: FLOW_ROOT y FLOW_TREE
 
 - docs/flow-root/FLOW_ROOT_MAP_*.md: navegación por dominios reales, alcance, FLOW_TREE, entradas principales e impacto.
@@ -58,6 +100,34 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Conserva flujos obsoletos con estado deprecated, FLOW_ID sustituto (o ninguno) y motivo; rutas históricas no son dependencias vigentes.
 - Los mapas no sustituyen diseño de producto ni arquitectura.
 
+### 3.1 Formato estándar
+
+- Cada entrada FLOW_ROOT indica dominio, alcance, FLOW_TREE, entradas principales y notas de alto impacto.
+- Cada campo FLOW_TREE en su propia línea. Explicita nivel de riesgo y acciones/resultados esperados de verificación.
+- Cuando aplique, enumera tablas/objetos reales y lecturas/escrituras, describe transición de estado real. No basta “afecta base de datos” o “requiere pruebas”.
+- Referencias en mapas y flujos relacionados apuntan a definiciones reales; referencias repetidas no son definiciones duplicadas.
+- Solo ejemplo de esquema; marca campos no aplicables sin inventar. Conserva nombres de campo estables y analizables.
+
+```text
+FLOW_ID: ITEM_SAVE_001
+Nombre: Guardar elemento
+Entrada: página, comando o evento real
+Disparador: acción guardar
+Archivo cliente: ruta real o no aplicable
+Función/evento cliente: función o evento real
+Entrada API/servidor: entrada real o no aplicable
+Archivos servidor: rutas reales o no aplicable
+Impacto datos: objetos reales y lecturas/escrituras
+Cambios estado: estado real antes/después
+Flujos relacionados: FLOW_ID reales o ninguno
+Nivel riesgo: según impacto real
+Verificación: ejecutar y comprobar comportamiento, estado y flujos relacionados
+Estado: estado real
+```
+
+- Conserva FLOW_ID original de obsoletos e indica por separado estado, sustituto (o ninguno) y motivo.
+- Nuevos botones, formularios, enlaces, acciones de página u otras entradas exigen evaluar el flujo aunque no se añadan archivos.
+
 ## 4. Responsabilidad y tamaño
 
 - Cada archivo fuente tiene responsabilidad principal cohesionada; evita funciones ajenas, acoplamiento, duplicación y efectos ocultos.
@@ -66,6 +136,13 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Registra excepciones y umbrales específicos en notas técnicas/configuración; sincroniza comprobadores. No relajes silenciosamente.
 - No comprimas código, borres comentarios útiles ni cortes mecánicamente. Preserva comportamiento, dependencias claras y evita ciclos. Archivos antiguos grandes no autorizan refactorización ajena.
 - Generados, terceros y archivos de bloqueo excluidos; no edites manualmente generados ni terceros. Si solo hay artefacto, informa y obtiene autorización para excepción necesaria.
+
+### 4.1 Evaluación de responsabilidades
+
+- Evalúa responsabilidad principal, funciones ajenas, necesidad de dividir e impacto en otros módulos.
+- Si hay responsabilidades ajenas, evalúa división funcional/lógica; solo reestructura lo autorizado, sin reescribir módulos ajenos.
+- Prefiere módulos independientes para funciones complejas nuevas; agrupa por función real. No mezcles responsabilidades ajenas por facilidad de edición.
+- Tras dividir, verifica llamadas originales, comportamiento, dependencias, duplicación y efectos ocultos.
 
 ## 5. Diseño legible y comentarios
 
@@ -79,6 +156,9 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Comentarios útiles junto al código: intención, contratos, parámetros/retornos y decisiones especiales. Actualízalos. Extrae referencias API/esquemas deterministas con herramientas existentes si conviene; no dupliques manualmente. Derivados reproducibles pueden ignorarse en Git con origen y generación documentados; diseños autorizados, índices y tareas se versionan.
 - Nuevas sesiones leen solo documentos pertinentes.
 
+- Diseños son conocimiento vigente, no copia de mapas. Registra decisiones funcionales/técnicas confirmadas e impactos necesarios para evitar cambios silenciosos de requisitos anteriores.
+- Genera navegación y subdocumentos según necesidades reales; no precrees autenticación, pagos ni módulos concretos.
+
 ## 6. TODO y aceptación
 
 - docs/todo/ para abiertos y docs/todo/completed/ para archivados; crea si faltan, sin otros subdirectorios ni tareas ficticias.
@@ -88,6 +168,25 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Archiva después de verificaciones y sincronización de índices/diseño; no borres ni sobrescribas historia. Corrige enlaces y mapas, verifica archivo.
 - Versiona TODO con código/mapas/diseño en Git público o privado; push autorizado. Sin secretos, datos privados o detalles sensibles de vulnerabilidades no resueltas; revisa TODO e historia antes de conversión pública autorizada. No cambies visibilidad por tu cuenta.
 - Si commit/push no está disponible, conserva progreso local e informa.
+
+### 6.1 Ejemplo de tarea
+
+- Antes de cada desarrollo, edición o corrección busca tareas relacionadas; continúa la existente sin duplicar IDs/listas.
+- Sigue orden y dependencias; tareas medianas en un solo archivo por fases.
+- No ignores docs/todo/ ni archivo en Git; no borres historial sin autorización.
+- Ejemplo de formato, no tarea predefinida:
+
+```text
+Archivo: 001-nombre-tarea.md
+Objetivo: objetivo real
+Aceptación: resultado verificable
+- [ ] Implementar función
+- [ ] Verificar comportamiento y regresiones
+- [ ] Sincronizar mapas y diseño
+- [ ] Completar comprobaciones necesarias
+```
+
+- Tareas grandes: 002-tarea-principal.md, 002-01-subtarea.md, IDs y enlaces relativos; no marques padre prematuramente.
 
 ## 7. Comprobaciones y herramientas
 
@@ -100,6 +199,9 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Ejecuta por cambios/riesgo, no por frecuencia fija: comprobación local en hitos, necesaria al terminar y antes de commit reutilizando resultados válidos; validación completa aplicable antes de release autorizado. Solo docs: omite comprobaciones de código ajenas. Prefiere incrementales y dependencias afectadas; globales cuando necesarias, incluida línea base. Recorrer metadatos no es leer todo el código con IA.
 - No sustituye aceptación, revisión humana o seguridad. Informa motivos y elementos no verificados si no puedes ejecutar comprobación requerida.
 
+- Informa diferencias observadas y evidencia; no restaures ni borres archivos ni cambies comportamiento antes de investigar.
+- Cobertura, excepciones y resultados revisables; comprobador aprobado no sustituye pruebas funcionales, excepciones razonables no autorizan reestructuración ajena.
+
 ## 8. Límites e informe
 
 - No reescribas páginas, introduzcas frameworks/dependencias grandes, migres carpetas, borres compatibilidad, alteres selectores/campos/API, zonas comunes, SEO/analítica/anuncios, propiedades, generados o terceros sin autorización necesaria; explica motivo, impacto y validación.
@@ -107,6 +209,21 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Alto impacto: estilos/plantillas comunes, interfaces, rutas, permisos, datos y compilación/despliegue. Protege comportamiento ajeno al alcance; evita complicar.
 - Informa archivos y motivo, impacto común/visual/interacción, API/datos/SEO/build aplicables, sincronización de cuatro mapas/diseño, TODO/archivo, excepciones de tamaño y responsabilidades, comprobaciones reales/riesgos, propiedades y commit/push. No inventes resultados.
 - Sin autorización no publiques formalmente, hagas push, limpieza destructiva ni cambios de visibilidad.
+
+### 8.1 Lista del informe final
+
+Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
+
+- Archivos cambiados y motivo de cada cambio.
+- Impacto en estilos o zonas comunes.
+- Cambios visuales, móviles o de interacción.
+- Cambios API, datos, permisos, SEO, build o despliegue.
+- Sincronización ROOT, TREE, FLOW_ROOT, FLOW_TREE y diseño.
+- Responsabilidad, tamaño y excepciones justificadas.
+- Comprobaciones ejecutadas, resultados y motivos de las no ejecutadas.
+- TODO completado, verificado y archivado.
+- Propiedades y reglas opcionales aplicables.
+- Riesgos restantes, revisión manual y estado commit/push.
 
 ## 9. Frontend y zonas comunes (si aplica)
 
@@ -116,6 +233,10 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Conserva estilo, móvil, diálogos, subida, historial, configuración API, campos/parámetros/rutas de envío, navegación y coherencia entre idiomas; verifica variantes afectadas.
 - Pestaña nueva solo en áreas activadas que necesitan preservar página anterior. Navegación normal, login/registro, anclas, tabs, diálogos y flujos continuos mantienen comportamiento. Usa noopener, conserva destinos e idiomas; no es técnica SEO.
 
+- Antes de editar estilos comunes evalúa varias páginas, móvil e interacciones compartidas; verifica primero si bastan estilos privados.
+- TREE_MAP debe identificar páginas o áreas controladas por cada zona común.
+- Para nueva pestaña usa, cuando proceda, `<a target="_blank" rel="noopener">` o `window.open(url, '_blank', 'noopener')`; verifica comportamiento según tecnología.
+
 ## 10. SEO (si activado)
 
 - Contenido público indexable: title, description, H1 semántico, canonical, hreflang si variantes, sitemap, robots y datos estructurados pertinentes. Verifica acceso, rastreo, enlaces y alcance.
@@ -123,17 +244,26 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Páginas públicas no indexables: noindex según necesidad; datos privados con autenticación/control de acceso. robots/noindex no son seguridad.
 - No alteres campos SEO, estrategia, analítica/anuncios sin autorización. Explica páginas, presentación de búsqueda y verificación; automatiza URL/metadatos cuando convenga.
 
+- SEO solo en áreas activadas; verifica proyectos mixtos por área, sin aplicar reglas de áreas autenticadas al contenido público.
+
 ## 11. Backend, compilación e interfaces (si aplica)
 
 - Distingue administración local, compilador, frontend y backend real; separa responsabilidades ajenas de compilación/UI/API/configuración/datos/terceros, sin imponer capas.
 - Aplica sección 4; protege contratos, datos/estado y permisos. Verifica rutas/parámetros/respuestas, migraciones y build; no expongas datos sensibles.
 - Usa fuentes y procesos reales; no edites dependencias o generados por defecto.
 
+- Verifica dependencias reales de configuración, build, preview y despliegue; no migres código solo para adaptar estructura de framework.
+- No codifiques saldos, precios, IDs de tareas, URL temporales de imágenes, credenciales u otros valores reales de ejecución/sensibles en contenido público o commits; usa origen adecuado.
+
 ## 12. README público multilingüe (si activado)
 
 - Independiente del idioma interno. Acuerda idiomas y base única; convención de cinco idiomas: README.md (base), README.en.md, README.zh-CN.md, README.zh-TW.md, README.es.md, README.ja.md según necesidad sin duplicar base; conserva convenciones existentes.
 - Orden y enlaces relativos coherentes, idioma actual marcado; sincroniza funciones, instalación, uso, configuración y seguridad; comprueba enlaces/traducciones. No alteres UI por traducir README.
 - La plantilla original mantiene cinco traducciones completas; derivados no están obligados.
+
+- Para la convención de cinco idiomas de la plantilla: 简体中文 · English · 繁體中文 · Español · 日本語; otros proyectos adaptan según idiomas acordados.
+- Centra navegación arriba de cada versión; idioma actual en negrita, otros con enlaces relativos clicables; todas las versiones se interconectan.
+- Actualiza primero la base acordada y luego traducciones activadas; en discrepancias manda la base.
 
 ## 13. Release y actualización (si activado y autorizado)
 
@@ -144,3 +274,12 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Genera/sube SHA256SUMS.txt; verifica versión, tag, nombres, sumas, enlaces y pruebas/build/release reales. Protege claves de firma/tokens, visibilidad, autorización de descargas privadas, permisos/costes CI; no incrustes tokens privados en cliente.
 - Actualización automática activada: tecnología y origen confiables, verifica firma/integridad, distingue firma de paquete y del SO, conserva versión anterior ante fallo y protege datos/configuración/credenciales. No inventes estado de firma.
 - Web, servidor, bibliotecas y proyectos sin instaladores/actualizaciones omiten cláusulas no aplicables.
+
+### 13.1 Notas y aceptación de descargas
+
+- Con instaladores activados y release autorizado, GitHub Actions por defecto; si falla cuota/servicio intenta build local equivalente disponible, sin abandonar ni bajar estándares.
+- Notas localizadas: navegación igual a README; escribe desde base acordada y sincroniza idiomas activos.
+- Clasifica archivos reales: Windows por arquitectura e instalador/portable; macOS Universal, Apple Silicon, Intel según soporte; Linux por arquitectura/formato soportado.
+- Marca versiones comunes/recomendadas cuando proceda; enlaces directos a archivos reales de la versión actual, no solo lista Assets.
+- No inventes plataformas, instaladores, enlaces, firmas ni pruebas.
+- Usa fuente confiable de actualización (normalmente GitHub Releases para proyectos GitHub); conserva versión anterior ante fallo y protege datos, configuración y credenciales.
