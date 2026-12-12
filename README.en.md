@@ -1,12 +1,23 @@
-# AI Coding Rules
+<h1 align="center">AI Coding Rules</h1>
 
-[简体中文](README.md) · **English** · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a href="README.ja.md">日本語</a>
+</p>
 
-**Simple rules for AI Coding & Vibe Coding**
+<p align="center"><strong>Keep AI on track. Keep development under control.</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><code>MIT License</code></a> &nbsp;
+  <code>AI Coding</code> &nbsp;
+  <code>Vibe Coding</code> &nbsp;
+  <code>GitHub Template</code>
+</p>
+
+---
+
+## Get started
 
 A free GitHub template for AI coding agents. Start your own project with a ready-made workflow for precise edits, persistent project knowledge and verified changes. No software installation required.
-
-## Start here — create your own repository
 
 1. On this repository's GitHub page, click **Use this template → Create a new repository**.
 2. Enter your own project name, choose public or private, and create it. You now own an independent repository, not a fork.

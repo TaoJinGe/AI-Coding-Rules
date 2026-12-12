@@ -1,12 +1,23 @@
-# AI Coding Rules
+<h1 align="center">AI Coding Rules</h1>
 
-[简体中文](README.md) · [English](README.en.md) · **繁體中文** · [Español](README.es.md) · [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <strong>繁體中文</strong> · <a href="README.es.md">Español</a> · <a href="README.ja.md">日本語</a>
+</p>
 
-**為 AI Coding 與 Vibe Coding 提供簡單實用的開發規則**
+<p align="center"><strong>讓AI少走彎路，讓開發不再失控。</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><code>MIT License</code></a> &nbsp;
+  <code>AI Coding</code> &nbsp;
+  <code>Vibe Coding</code> &nbsp;
+  <code>GitHub Template</code>
+</p>
+
+---
+
+## 立即開始
 
 這是免費的 GitHub 範本儲存庫，不是需要安裝的軟體。直接用它建立自己的專案，取得精準定位、設計知識管理與開發驗證流程。
-
-## 立即開始：建立自己的專案儲存庫
 
 1. 在本儲存庫 GitHub 頁面點選 **Use this template → Create a new repository**（使用範本建立新儲存庫）。
 2. 填入自己的專案名稱，選擇公開或私有，建立獨立儲存庫，而非 Fork。

@@ -1,12 +1,23 @@
-# AI Coding Rules
+<h1 align="center">AI Coding Rules</h1>
 
-**简体中文** · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [日本語](README.ja.md)
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a href="README.ja.md">日本語</a>
+</p>
 
-**为 AI Coding 与 Vibe Coding 提供简单实用的开发规则**
+<p align="center"><strong>让AI少走弯路，让开发不再失控。</strong></p>
 
-这是一个免费的 GitHub 模板仓库，不是需要安装的软件。直接用它创建自己的项目，即可获得精准定位、设计知识管理和开发验证流程。
+<p align="center">
+  <a href="LICENSE"><code>MIT License</code></a> &nbsp;
+  <code>AI Coding</code> &nbsp;
+  <code>Vibe Coding</code> &nbsp;
+  <code>GitHub Template</code>
+</p>
 
-## 立即开始：创建你自己的项目仓库
+---
+
+## 立即开始
+
+这是一个免费的通用AI开发模板，不是需要安装的软件。你可以直接用它创建自己的项目。
 
 1. 在本仓库的 GitHub 页面点击 **Use this template → Create a new repository**（使用此模板创建新仓库）。
 2. 填写你自己的项目名称，选择公开或私有，创建独立仓库，而不是 Fork。
