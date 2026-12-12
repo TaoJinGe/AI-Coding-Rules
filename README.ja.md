@@ -1,12 +1,23 @@
-# AI Coding Rules
+<h1 align="center">AI Coding Rules</h1>
 
-[简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · **日本語**
+<p align="center">
+  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <strong>日本語</strong>
+</p>
 
-**AI Coding と Vibe Coding のためのシンプルな開発ルール**
+<p align="center"><strong>AIの遠回りを減らし、開発をコントロールする。</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><code>MIT License</code></a> &nbsp;
+  <code>AI Coding</code> &nbsp;
+  <code>Vibe Coding</code> &nbsp;
+  <code>GitHub Template</code>
+</p>
+
+---
+
+## すぐ始める
 
 AI開発エージェント向けの無料GitHubテンプレートです。正確なコード探索、知識の継承、変更検証の仕組みを備えた自分のプロジェクトを作成できます。ソフトのインストールは不要です。
-
-## すぐ始める：自分のリポジトリを作成
 
 1. このGitHubリポジトリで **Use this template → Create a new repository** をクリック。
 2. 自分のプロジェクト名を入力し、公開/非公開を選択して作成します。Forkではなく独立したリポジトリです。
