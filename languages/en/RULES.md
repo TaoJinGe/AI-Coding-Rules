@@ -36,17 +36,17 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 
 - Authorize Git commit, Git push and formal release separately: unauthorized, one-time or standing authorization. Record standing authorization only when explicitly granted by the user, in project properties and any necessary project notes, with date, repository, remote, branch, operations, conditions and exceptions. Never inherit another repository's authorization or infer it from tool permissions, enabled features or past actions. The user may revoke or narrow it at any time; latest explicit instruction prevails; after revocation use one-time approval.
 - Within valid standing scope no repeated confirmation is needed. Confirm out-of-scope work, high-risk migration, breaking changes, major version upgrades or an explicit pause first. Authorization excludes force-push, history rewriting, bypassing protection, deleting user data, visibility changes and deployment unless separately explicitly authorized and safe. Initialization keeps section 1's one-time limited grant; rules upgrades remain local-only per 1.3, never automatically committed or pushed under standing authorization.
-- Retain the text of disabled or inapplicable optional rules; skip execution only. Never overwrite confirmed properties, project constraints or grants during template synchronization. Internal systems, authenticated workspaces, software UI and pure APIs default to SEO disabled; enable only areas with confirmed indexing needs.
+- Retain disabled or inapplicable optional rule text; skip execution only. Template synchronization must preserve confirmed properties, project constraints and grants. Whenever release policy or authorization is relevant, read section 13.2 even without installers; other optional sections remain applicability-based.
 
 ## 1. Scope, navigation and change workflow
 
 - Objective: precise navigation, small changes, bounded context, preserved functionality and persistent project knowledge.
-- Before editing, read all core sections 0–8 and applicable optional sections; resume related todo. First locate via code navigation index → detailed code index and, for functional changes, flow navigation index → detailed flow index; read relevant designs. No direct business-source reads before related index navigation, except index repair or authorized initial setup.
+- Before editing: read mandatory rules and applicable optional sections; resume related todo; use relevant code navigation index → detailed code index and flow navigation index → detailed flow index; read relevant design docs.
 - Determine affected files, FLOW_IDs, new/deprecated flows, interfaces, data/state/permissions, common areas, build/deployment and other dependencies. Read the minimum necessary source, expanding along actual references as needed; no fixed file-count limit.
 - Define proportionate product/technical changes and acceptance before coding. Create/update todo before business edits. For larger or risky changes explain scope, reasons, migration and verification, and obtain needed approval.
 - Modify only the required scope; verify individual changes and regression risks; update affected indexes/designs/comments; run applicable checks; tick verified todo items; archive and report.
-- No unnecessary whole-project source scans, opening all indexes, repeated reads of unchanged known content within one continuous task, or opportunistic refactoring. Start with 1–3 necessary source files, expanding along real dependencies only when needed and explaining why; do not let a numerical cap obstruct necessary verification. Targeted search, directory listing and programmatic metadata traversal are allowed; never dump all source into context.
-- Expand only for initial setup, explicitly authorized global audit or essential dependency analysis demonstrably not solvable by local navigation; record why and prefer programmatic filtering and incremental reads. Never read all source for ordinary development or convenience.
+- No unnecessary whole-repository source reads, opening all index files, repeated reading of unchanged known content, or broad refactoring as a side effect. Targeted search, directory listing and programmatic metadata traversal are allowed; do not dump full source into the agent context.
+- First setup, authorized global audit or necessary dependency analysis may require broader reading; justify scope and use incremental/filtered results.
 - If rules are missing or unreadable, stop edits and report. For missing indexes, only create or repair real indexes and setup todo; do not edit business code or invent unknowns. New projects created from the template follow the initialization closure below; other existing projects still require a report and user approval before development. An empty project may have no flows.
 - Explicit requests for full adoption/refactoring include real index setup, assessment of all in-scope editable files for size/responsibility, agreed structural changes and verification; do not claim full compliance after merely creating maps. First setup alone never authorizes refactoring.
 
@@ -58,14 +58,14 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 4. Read minimum necessary source, complete impact analysis, determine affected modules and required map/design/test updates.
 5. Define the plan and acceptance, create/update todo, then edit business code.
 6. Implement, verify and tick each item; sync affected maps/design/comments and run necessary checks.
-7. Archive todo after acceptance; save progress per 6.2 and perform applicable authorized releases per section 13; report failed or skipped checks.
+7. Archive todo after acceptance; save verified progress per 6.2, perform applicable authorized release policies, and report failed or skipped checks.
 
 - Do not bypass relevant existing maps to guess source locations or edit code. Repair only relevant missing/stale maps; targeted reads for repair are not full scans.
 - Do not edit business code before impact analysis and todo are complete.
 - Before editing, identify affected files, FLOW_IDs, shared areas/external contracts and which code navigation index, detailed code index, flow navigation index and detailed flow index must change.
 - Record actual index setup and acceptance in the setup todo. Template-created new projects use the initialization closure checks; other projects require user approval. Empty flow maps are valid for projects without functions; do not repeat setup.
 - For explicitly requested full compliance, do not claim success from maps alone. Perform necessary authorized restructuring and verification, reporting unresolved issues and exceptions individually.
-- Before directory migration, explain why current structure is insufficient, files added/deleted/moved/renamed, build/preview/release/deployment impact, map synchronization and verification of unchanged pages, interaction, APIs and builds; no migration without approval. Before each business edit also assess page structure, JavaScript behavior, shared styles/templates, forms, uploads, dialogs, history, API configuration, navigation, administration, builds, SEO and applicable sections (mark nonapplicable); no edit before impact analysis.
+- Before changing any managed project file (source, configuration, scripts, docs, etc.), assess impact proportionately to risk. Behavioral changes require checking related entry points, shared areas, interfaces, state, data and dependencies. Keep low-risk docs work brief; no irrelevant specialist analysis. Do not edit before impact analysis and applicable todo preparation; initial setup, index repair and rule upgrades follow their dedicated procedures without expanding authorization.
 
 
 - After setup, `docs/code-map/INDEX.md` and `docs/flow-map/INDEX.md` must exist; a valid entry explicitly recording an empty state is not missing.
@@ -112,14 +112,15 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Preserve actual project layout; do not create framework-style folders or move existing files merely to match an example. Explain reasons, affected files/build/deploy, index updates and verification; obtain approval for directory migration.
 
 - Every in-scope real source file, configuration and other project file that needs navigation must be reachable as a specific file record from `code-map/INDEX.md`; directory summaries cannot substitute for required detail. Record exclusions and reasons; verify coverage, real paths and parent-child reachability during setup and subsequent changes. Never map index files within `docs/code-map/` or `docs/flow-map/` as business source or recursively map rules, design and task documents; brief references at the entry are sufficient.
+- The agent must not unilaterally exclude real business source, runtime configuration or necessary scripts. A necessary exclusion requires explicit user approval or established project rules, with scope and reason recorded. Existing legitimate exclusions for dependencies, generated or temporary files remain; maps do not recursively index themselves.
 - Parent indexes primarily navigate. Even below 300 lines, a directory with more than five files, complex structure or frequent changes must have a separate detailed child index. Do not combine unrelated modules to reduce file count.
 
 ### 2.1 Record format and splitting
 
 - code navigation index and detailed code index must represent folders and files within their declared coverage; a bare directory tree is not a map.
 - Describe each folder's functional category and each file's responsibility. Specify real impact, such as UI, interaction, API, state, data or build.
-- Every file/directory entry in both code index types must state modification impact; if strictly local, say so briefly, never leave it blank. Identify affected pages, features and contracts for shared/high-impact files.
-- Large or complex areas must get child navigation by actual area without waiting for 300 lines; split detailed indexes by real subarea or responsibility, retaining reachability from the single entry.
+- code navigation index entries must include impact; detailed code index entries include relevant impact, mandatory for shared or high-impact files.
+- For large or complex areas, split before reaching 300 lines if useful. Keep the single entry and add child navigation by real area; divide detailed indexes by actual subarea or responsibility, retaining reachability.
 - Do not put code navigation index files directly in docs/; keep only rules and necessary entry files there; use designated map directories.
 - Do not suggest or create conventional framework folders (e.g. src/, assets/, components/) merely by habit; use them only when real needs or the existing stack justify them.
 - Format example only; never copy as real project maps:
@@ -146,8 +147,9 @@ detailed code index (covers app/):
 - Each flow has one unique stable definition of FLOW_ID (uppercase English plus number, e.g. ITEM_SAVE_001); references may repeat. Do not reuse deprecated IDs.
 - Each flow records the following fields, using N/A or pending with reason where genuinely inapplicable/unknown: FLOW_ID, name, entry (page/command/event etc.), trigger, client file, client function/event, API/server entry, server core files, data impact, state changes, related FLOW_IDs, risk, verification, status.
 - Applicable fields must describe actual behavior; plans are explicitly marked planned, never presented as implemented. Non-UI projects use their real entries, not invented frontend/backend fields.
-- Before modifying page actions, buttons, forms, links, dialogs, uploads, downloads, login, registration, save, delete, deductions, top-ups, administration, APIs, databases, state, routes or commands, read related indexes at both map levels and associated flows; assess new/affected FLOW_IDs, related functions, cross-file dependencies, entry points, interfaces, tables, state, permissions, navigation, shared areas and acceptance. No edits before analysis.
-- After additions/changes to these actions, behavior, entry points, files, APIs, data, state, permissions, links or relationships, synchronize affected code navigation/detailed indexes and flow navigation/detailed indexes and related flows. Do not skip just because no file was added. If individual verification proves records unchanged, record the check in todo instead of rewriting truthful records.
+- Before changing an action, route, command, form, link, popup, upload/download, authentication, save/delete, API, data, state, administration or other flow, inspect its map and linked flows; identify affected interfaces, dependencies and verification.
+- Update affected code-map and flow-map indexes at every relevant level after changes to files, entry points, behavior, API, data/state, permissions, links or relationships. A purely local edit with no map change needs only confirmation, not pointless rewrites.
+- For each functional change, check code navigation/detailed indexes, flow navigation/detailed indexes and related flows individually, even without a new file. Update records whenever actual content changes. If no update is needed, briefly record affected FLOW_IDs (including new/deprecated/none), relevant index paths, check results and necessary evidence in existing todo. Claims of synchronization alone do not constitute acceptance. Do not rewrite unchanged records or create duplicate documents.
 - Preserve obsolete flow records with status deprecated, replacement FLOW_ID (or none), and reason. Historic paths may remain as historical references, not live dependencies.
 - Do not treat a relationship map as the product or architecture specification.
 
@@ -183,20 +185,20 @@ Status: actual status
 
 ## 4. Code responsibility and file size
 
-- Each editable source file must have exactly one clear business responsibility. No unrelated functions, multiple independent flows, mixed UI/business processing, duplicate logic or hidden side effects. Display/interaction binding intrinsic to UI may stay with it; actual business processing, API calls, state and data processing are separate by responsibility.
-- Every independent feature must be a separate module; split each button into its own component where feasible, favor a new file for new buttons. Keep API routes, state, data processing and reusable components independent by responsibility where feasible; group related modules. Never combine different responsibilities for editing convenience; stack-specific necessities need explanation and explicit user approval, not default exceptions.
-- All AI-editable source files must be at most 300 physical lines including comments/blanks. Above that, split by responsibility first, then logical area, preserving behavior and calls. A necessary non-generated-source exception requires prior explicit user approval and documented reason, scope and acceptance; never silently raise the limit to 500 or another threshold.
-- Document approved exceptions and stack-specific thresholds in technical notes/configuration and synchronize checkers; without explicit authorization the hard 300-line limit remains.
+- Keep each source file cohesive, with a clear primary responsibility; avoid unrelated functions, high coupling, duplicated logic and hidden side effects.
+- Prefer independent modules for complex or reusable components, actions, API handlers, state and data processing; simple controls can stay within their owning component. Do not split every button or ban all UI/logic co-location; follow framework conventions and actual separation of concerns.
+- For AI-editable source, aim at ≤ 300 physical lines including comments and blanks. At 301–500 lines assess responsibility and whether splitting helps. Above 500 lines normally split by responsibility; a justified exception may be retained when the language/framework or coherent logic warrants it.
+- Record justified exceptions and any stack-specific thresholds in project technical notes/configuration; keep checker settings consistent. Do not silently relax them.
 - Never compress code, remove useful comments or mechanically cut files to meet a number. Preserve behavior and clear dependencies; avoid cyclic dependencies. Existing oversize files are not permission for unrelated refactoring.
-- Actual generated output such as build/, dist/, .next/, vendor code and generated lockfiles are exempt from source line limits. Never hand-edit generated or third-party files. If only artifacts exist or documentation explicitly requires artifact-only edits, explain limitations and obtain explicit exception approval; update outputs through real generation workflows.
+- Generated output, vendor code and lockfiles are excluded from ordinary source-size limits; do not manually modify generated or third-party artifacts. If only an artifact is available, report the limitation and obtain explicit approval for a necessary exception.
 
 - Keep only project entry points, stack/toolchain requirements, necessary configuration and conventional engineering files (README, LICENSE, AGENTS.md, manifests, locks, CI entry points) at the root. Put new classifiable files in appropriate directories by actual responsibility; never use the root as a temporary dump or relocate tool-required paths just to reduce root file count. Before moving existing files, check callers, build, runtime, deployment and external conventions; obtain necessary authorization, update references/maps and verify. Do not create directories without real use.
 
 ### 4.1 Responsibility assessment before editing
 
-- Before editing assess whether the file has exactly one business responsibility, unrelated functions or independent flows, exceeds 300 lines or needs splitting, and affects other modules. Descriptions joining independent business responsibilities with 'and/or' are a splitting warning; assess meaning, not conjunctions mechanically.
-- For mixed responsibilities or excessive size, first split/restructure within authorized scope before changing functionality; if necessary approval is missing, explain plan and risk and stop affected edits. Analyze cross-module effects and preserve contracts; dependency alone does not require mechanical splitting. No unrelated refactoring.
-- New independent functionality must be a separate module; prefer a separate file for each new button. Add responsibilities/impacts to maps. Group related modules by actual purpose, never combine unrelated responsibilities for convenience.
+- Assess the target file's primary responsibility, unrelated functions, need for splitting and effects on other modules.
+- For unrelated responsibilities, assess splitting by function or logical area; perform necessary restructuring only within authorization, not unrelated rewrites.
+- Prefer separate modules for new independent complex functions; group related modules by real purpose. Never merge unrelated responsibilities merely to simplify an edit.
 - After splitting, verify original calls, behavior and dependencies; check for duplicated functionality and hidden side effects.
 
 ## 5. Human-readable design and comments
@@ -256,6 +258,8 @@ Acceptance: verifiable expected result
 - With applicable one-time or standing push authorization, normally push after each such valid commit to the designated remote and branch. Before pushing verify destination, local/remote relationship, protection and applicable release policy. No force-push, unilateral default branch switch or bypass of review. Without authorization retain local progress and report, without blocking unrelated development.
 - After push verify remote contains target commit. On failure/unknown result retain local commit, record reason and pending sync; at next authorized work recovery check actual state and safely retry, never duplicate synced pushes. Report divergence/protection/pause, never overwrite. Push, release and deployment are independent; when 13.2's push-triggered release is enabled, complete its closure.
 - If push-triggered release is enabled, read 13.2 before pushing; check release authorization, version availability, release preparation and existing pending releases. If closure is already known to be impossible (missing authorization, user pause, known unavailable release prerequisites), do not push that release branch; retain local commit and report. If blocked only after push, recover per 13.2, never rewrite remote history. Stop affected releases on mismatched targets or concurrent version conflicts.
+- If a linked release is pending for the same release branch, resolve it or report the blocker before another push; never stack pushes unilaterally. Routine successful remote verification may be recorded in the report; do not create repetitive commits just to record successful pushes/releases and trigger endless releases. Recover pending sync/release from existing todo, Git and actual remote state.
+- Verify local task acceptance separately from remote synchronization/release. An authorized commit may contain an accepted task archive, but do not claim remote closure until verified; keep a recoverable task record and do not tick unverified remote items early.
 
 ## 7. Automated checks and tool lifecycle
 
@@ -274,7 +278,7 @@ Acceptance: verifiable expected result
 - When adding files and at acceptance, verify directory responsibility, root necessity, prototype/production isolation, temporary-file ignore and safe cleanup, map coverage and rule-review records. Use programs where applicable to verify paths, references, Git diff and ignore state; the agent evaluates semantics and execution evidence that cannot be checked mechanically. Do not claim checks guarantee compliance.
 
 - When maintaining/upgrading rules, trace each old and user-supplied original clause to its new location, recording preserved/equivalent/strengthened/weakened/omitted/intentional change and reason. Never weaken mandatory wording, drop conditions, defaults, exceptions or authorization boundaries through compression/translation; semantic changes need explicit maintainer approval. Verify corresponding clauses across five locales, traceability, actual diff and applicable tests before release. Audit records may live in upstream PR; no mandatory extra downstream file.
-- At acceptance check new/modified editable source against the hard 300-line limit and single responsibility; verify each approved exception. For full compliance work assess all in-scope editable source. Verify actual verified-stage commits, authorized pushes and applicable linked releases; plans are not evidence.
+- Verify applicable section 4 sizing and responsibility rules, map synchronization evidence, and actual authorized commit/push/release results. For full compliance work inspect all editable source within authorized scope. Plans, checkboxes and claims are not substitutes for actual results.
 
 ## 8. Change boundaries and reporting
 
@@ -302,12 +306,12 @@ State each result; mark N/A where appropriate. Do not replace acceptance with �
 ## 9. Frontend and shared UI (when applicable)
 
 - Identify source page, shared/private template, shared/private style/script, or generated output before editing. Shared styles, theme variables, layout, navigation/header/footer/sidebar, dialogs, forms, uploads, history, API configuration, language switches/cards/buttons and reusable areas have wider impact; mark and explain affected pages.
-- Single-page effects prefer private styles; only semantically consistent multi-page reuse may enter shared styles. Do not pollute shared styles. Check script/template/external-style dependencies before selector changes; do not change existing selectors without confirmation.
+- Prefer page-private styles for local changes; shared styles only for semantically consistent reuse. Do not pollute shared styles for one page or alter selectors without checking script/template/external dependencies.
 - Do not change shared DOM hierarchy, class/id/data-* attributes, field names, button meaning/target, compatibility or embed private content in shared templates without approval.
-- Do not silently change visual style, mobile layout, dialogs, uploads, history, API configuration, field parameters/submit paths, navigation or button semantics. When multilingual pages exist, every language edit must check other versions for required synchronization; verify affected versions and consistent experience.
+- Preserve visual style, mobile layout, dialogs, upload, history, API configuration, field names/parameters/submit paths, navigation and consistent behavior across existing languages; verify affected variants.
 - New-tab navigation only for enabled areas that need the original page preserved. Ordinary navigation, login/register, anchors, tabs, dialogs and continuous flows keep existing behavior; no forced new tab for non-enabled areas. Use noopener for new tabs (e.g. rel="noopener"); preserve targets and language consistency. Not an SEO tactic.
 
-- Before shared-style edits, assess multiple pages, mobile, dialogs, forms, upload, history, navigation and footer effects; first confirm private page styles cannot meet the need. In both code navigation/detailed indexes explicitly mark site-wide or actual affected page scope.
+- Before editing shared styles, explicitly assess multiple pages, mobile layout and shared interactions; first see whether private page styles suffice.
 - detailed code index entries for shared areas must state the pages or areas they control.
 - For new tabs use e.g. `<a target="_blank" rel="noopener">` or `window.open(url, '_blank', 'noopener')` where applicable; follow the stack and verify behavior.
 
@@ -322,7 +326,7 @@ State each result; mark N/A where appropriate. Do not replace acceptance with �
 
 ## 11. Backend, build and interfaces (when applicable)
 
-- Where local administration, builders, frontend and business backend exist, distinguish responsibilities. Do not mix independent build logic, frontend interaction, backend APIs, configuration, data processing or third-party integrations in one file or an undifferentiated directory; classify by real responsibilities, without imposing framework layers.
+- Separate local administration, build tools, frontend and business backend responsibilities where present; separate unrelated build, UI, API, configuration, data processing and third-party integrations. Follow actual architecture; do not force extra layers.
 - Apply section 4 to large modules; protect contracts, data/state and permissions. Verify relevant API paths, parameters and response structures, migrations and builds; do not expose sensitive data.
 - Use actual source and build processes; do not edit vendor/generated outputs by default.
 

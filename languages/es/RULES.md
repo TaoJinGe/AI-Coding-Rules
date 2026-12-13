@@ -36,17 +36,17 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 
 - Autoriza commit, push y release formal por separado: sin autorización, una vez o permanente. Registra autorización permanente solo si el usuario la concede explícitamente, en propiedades/notas necesarias, con fecha, repositorio, remoto, rama, operaciones, condiciones y excepciones. No heredes permisos de otros repositorios ni los deduzcas de herramientas, funciones activadas o acciones pasadas. Usuario puede revocar o limitar en cualquier momento; última instrucción explícita prevalece; tras revocar vuelve a autorización puntual.
 - Dentro de autorización permanente válida no se repite confirmación. Confirma antes trabajo fuera de alcance, migración de alto riesgo, cambios incompatibles, versión mayor o pausa explícita. No incluye force-push, reescribir historia, eludir protección, borrar datos del usuario, visibilidad o despliegue salvo autorización separada explícita y segura. Inicialización mantiene permiso limitado único de sección 1; actualización de reglas solo local según 1.3, sin commit/push automático por permiso permanente.
-- Conserva texto de reglas opcionales desactivadas/no aplicables, omite solo ejecución. No sobrescribas propiedades confirmadas, restricciones ni autorizaciones al sincronizar plantilla. Sistemas internos, áreas autenticadas, UI de software y API puras: SEO desactivado por defecto; activa solo áreas con necesidad de indexación confirmada.
+- Conserva texto opcional desactivado/no aplicable, omite solo ejecución. Sincronización de plantilla preserva propiedades confirmadas, restricciones y permisos. Si política o autorización de release es relevante, lee 13.2 incluso sin instaladores; otras secciones según aplicabilidad.
 
 ## 1. Alcance, navegación y ejecución
 
 - Objetivo: localizar con precisión, limitar cambios y contexto, preservar funciones y conservar conocimiento.
-- Antes de editar lee secciones centrales 0–8 completas y opcionales aplicables; recupera todo. Localiza primero índice general de código → detallado y, para funciones, índice general de flujos → detallado; lee diseños. Prohibido leer código funcional directamente antes de navegar índices pertinentes, excepto reparación o incorporación autorizada.
+- Antes de editar, lee reglas obligatorias y opcionales pertinentes, recupera todo relacionado, navega índice general de código → índice detallado de código y índice general de flujos → índice detallado de flujos, y lee diseños relevantes.
 - Analiza archivos, FLOW_ID, flujos nuevos/obsoletos, interfaces, datos, estado, permisos, zonas comunes, compilación, despliegue y dependencias. Lee el mínimo código necesario y amplía según referencias reales, sin límite fijo de archivos.
 - Define cambios de producto/técnica y criterios de aceptación proporcionados. Crea/actualiza todo antes de editar código funcional. Explica motivo, alcance, migración y verificación de cambios amplios o riesgosos y obtén autorización.
 - Modifica solo lo necesario, verifica cada cambio y regresiones; sincroniza índices, diseños y comentarios afectados; ejecuta comprobaciones aplicables, marca todo verificado, archiva e informa.
-- Prohibido escanear todo código innecesariamente, abrir todos los índices, releer contenido conocido sin cambios en una tarea continua o ampliar refactorizaciones. Empieza con 1–3 archivos necesarios, amplía solo por dependencias reales y explica por qué; no limites verificaciones necesarias por número. Búsqueda dirigida, listado y recorrido de metadatos permitidos; no vuelques código completo al contexto.
-- Solo amplía alcance en incorporación inicial, auditoría global explícitamente autorizada o análisis esencial de dependencias que no pueda resolverse localmente; registra motivo, prioriza filtrado e incrementos. No leas todo por desarrollo normal o comodidad.
+- Prohibido leer todo el código o todos los índices sin necesidad, releer contenido conocido sin cambios o ampliar refactorizaciones. Se permite búsqueda dirigida, listado y recorrido programático de metadatos; no vuelques todo el código al contexto.
+- Incorporación inicial, auditoría global autorizada o análisis necesario pueden ampliar lectura; justifica y filtra resultados.
 - Si faltan reglas o son ilegibles, detén ediciones e informa. Si faltan índices, crea o repara solo índices reales y todo de incorporación, sin editar código funcional ni inventar. Los proyectos nuevos de la plantilla siguen el cierre de inicialización de abajo; otros proyectos existentes requieren informe y aprobación antes de desarrollar. Un proyecto vacío puede no tener flujos.
 - Una solicitud explícita de adopción/refactorización completa incluye índices reales, evaluación de tamaño/responsabilidad de archivos editables en alcance, cambios acordados y verificación. Crear mapas no equivale a conformidad completa ni autoriza refactorizar.
 
@@ -58,14 +58,14 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 4. Lee código mínimo necesario, completa análisis de impacto, determina módulos y actualizaciones de mapas/diseño/pruebas.
 5. Define plan y aceptación, crea/actualiza todo y luego edita código funcional.
 6. Implementa, verifica y marca cada punto; sincroniza mapas/diseño/comentarios y ejecuta comprobaciones necesarias.
-7. Archiva todo tras aceptación; guarda progreso según 6.2 y ejecuta releases aplicables autorizados según sección 13; informa comprobaciones fallidas u omitidas.
+7. Archiva todo tras aceptación; guarda progreso verificado según 6.2, ejecuta políticas de release aplicables autorizadas e informa comprobaciones fallidas u omitidas.
 
 - No omitas mapas pertinentes para adivinar ubicaciones o editar. Repara solo mapas faltantes/desactualizados pertinentes; lectura dirigida no es escaneo total.
 - No modifiques código funcional antes de completar análisis y todo.
 - Identifica archivos, FLOW_ID, zonas comunes/contratos externos y qué índice general de código, índice detallado de código, índice general de flujos y índice detallado de flujos deben actualizarse.
 - Registra estado real y aceptación en el todo de incorporación. Los proyectos nuevos de la plantilla siguen las verificaciones del cierre de inicialización; otros requieren aprobación. Los mapas de flujo vacíos son válidos sin funciones; no repitas incorporación.
 - Para conformidad completa solicitada, no declares éxito solo por crear mapas; realiza reestructuración autorizada y verificación, informa excepciones y problemas pendientes individualmente.
-- Antes de migrar directorios explica insuficiencia actual, archivos añadidos/borrados/movidos/renombrados, impacto en compilación/vista previa/release/despliegue, sincronización de mapas y verificación de páginas, interacción, API y build sin cambios; sin aprobación no migres. Antes de editar funciones evalúa también estructura de página, JavaScript, estilos/plantillas comunes, formularios, subida, diálogos, historial, configuración API, navegación, administración, build, SEO y reglas aplicables (marca no aplicable); no edites antes del análisis.
+- Antes de modificar cualquier archivo gestionado (fuente, configuración, scripts, docs, etc.), analiza impacto proporcional al riesgo. Cambios de comportamiento requieren comprobar entradas, áreas comunes, contratos, estado, datos y dependencias. Tareas documentales de bajo riesgo se simplifican, sin análisis ajeno. No edites antes de análisis y preparación de todo aplicable; incorporación, reparación de índices y actualización de reglas siguen procedimientos propios sin ampliar autorización.
 
 
 - Tras la incorporación deben existir `docs/code-map/INDEX.md` y `docs/flow-map/INDEX.md`; una entrada válida que documenta estado vacío no se considera ausente.
@@ -112,14 +112,15 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Respeta la estructura real; no impongas carpetas de frameworks. Antes de migrar, explica motivo, archivos/compilación/despliegue afectados, índices y verificación; pide aprobación.
 
 - Todo archivo real de código, configuración y demás archivos del proyecto en alcance que requieran navegación debe localizarse como registro concreto desde `code-map/INDEX.md`; resúmenes de directorios no sustituyen detalle exigido. Documenta exclusiones y motivos; verifica cobertura, rutas reales y acceso padre-hijo durante incorporación y cambios. Nunca indexar como código los propios índices de `docs/code-map/` o `docs/flow-map/` ni cartografiar recursivamente reglas, diseño y tareas; basta una referencia breve en la entrada.
+- La IA no excluirá unilateralmente código funcional real, configuración de ejecución ni scripts necesarios. Exclusión necesaria exige autorización explícita o reglas de proyecto confirmadas; registra alcance y motivo. Conserva exclusiones legítimas de dependencias, generados y temporales; mapas no se indexan recursivamente.
 - Índices padres sirven principalmente para navegar. Aun por debajo de 300 líneas, directorios con más de cinco archivos, complejos o de cambios frecuentes requieren un índice hijo detallado independiente. No mezcles módulos ajenos para reducir archivos.
 
 ### 2.1 Formato y división de registros
 
 - índice general de código y índice detallado de código representan carpetas y archivos de su cobertura; un árbol sin explicaciones no sustituye un mapa.
 - Explica categoría funcional de carpeta y responsabilidad concreta de archivo; impacto real en UI, interacción, API, estado, datos o build.
-- Cada entrada de archivo/directorio de ambos índices de código debe indicar impacto; si solo local, indícalo brevemente, no vacío. Identifica páginas, funciones y contratos afectados por archivos comunes/de alto impacto.
-- Áreas grandes o complejas requieren navegación hija por área real sin esperar 300 líneas; divide detalles por subárea/responsabilidad, accesibles desde entrada única.
+- índice general de código exige impacto por entrada; índice detallado de código lo indica según corresponda, obligatorio en archivos compartidos o de alto impacto.
+- Si las áreas son grandes o complejas, divide antes de 300 líneas cuando convenga. Mantén la entrada única y añade navegación hija por áreas reales; divide detalles por subárea o responsabilidad, manteniendo acceso.
 - No pongas índice general de código en raíz docs/; conserva allí reglas y entradas necesarias, mapas en directorios asignados.
 - No sugieras ni crees carpetas convencionales (src/, assets/, components/) por costumbre; solo por necesidad real o tecnología existente.
 - Ejemplo de formato, nunca copiar como mapas reales:
@@ -146,8 +147,9 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Una definición estable y única de FLOW_ID por flujo (inglés mayúsculo y número, p. ej. ITEM_SAVE_001); referencias pueden repetirse, no reutilices ID obsoletos.
 - Campos: FLOW_ID, nombre, entrada (página/comando/evento), disparador, archivo cliente, función/evento cliente, entrada API/servidor, archivos servidor, impacto de datos, cambios de estado, FLOW_ID relacionados, riesgo, verificación y estado. Marca no aplicable o pendiente con motivo.
 - Refleja comportamiento real; planes identificados como tales. No inventes frontend/backend para proyectos sin interfaz.
-- Antes de cambiar acciones, botones, formularios, enlaces, diálogos, subida, descarga, login, registro, guardado, borrado, deducciones, recargas, administración, API, base de datos, estado, rutas o comandos, lee niveles pertinentes de ambos mapas y flujos relacionados; analiza FLOW_ID nuevos/afectados, funciones, dependencias, entradas, contratos, tablas, estado, permisos, navegación, áreas comunes y aceptación. No edites antes.
-- Tras añadir/cambiar estas acciones, comportamiento, entradas, archivos, API, datos, estado, permisos, enlaces o relaciones, sincroniza índices general/detallado de código y flujos afectados y relaciones. No omitas por no añadir archivos. Si verificación individual demuestra registros sin cambio, anota resultado en todo sin reescritura mecánica.
+- Antes de cambiar acciones, rutas, comandos, formularios, enlaces, diálogos, subida/descarga, autenticación, guardado/borrado, API, datos, estado o administración, consulta mapas y flujos relacionados, interfaces e impacto.
+- Sincroniza los índices pertinentes de code-map y flow-map en cada nivel afectado afectados si cambian archivos, entradas, comportamiento, API, datos/estado, permisos, enlaces o relaciones. Confirma sin reescribir cuando un cambio local no afecta mapas.
+- Cada cambio funcional exige comprobar individualmente índices generales/detallados de código y flujos y relaciones, incluso sin nuevo archivo. Sincroniza registros que cambien. Si no requieren actualización, anota brevemente FLOW_ID afectados (nuevos, obsoletos o ninguno), rutas de índices, resultado y evidencia necesaria en todo existente. No aceptes solo una afirmación de sincronización; no reescribas registros iguales ni dupliques documentos.
 - Conserva flujos obsoletos con estado deprecated, FLOW_ID sustituto (o ninguno) y motivo; rutas históricas no son dependencias vigentes.
 - Los mapas no sustituyen diseño de producto ni arquitectura.
 
@@ -183,20 +185,20 @@ Estado: estado real
 
 ## 4. Responsabilidad y tamaño
 
-- Cada archivo fuente editable debe tener exactamente una responsabilidad funcional clara. No mezcles funciones ajenas, flujos independientes, UI con procesamiento de negocio, duplicación ni efectos ocultos. Presentación/enlace de interacción propio de UI puede coexistir; procesamiento funcional, llamadas API, estado y datos separados por responsabilidad.
-- Cada función independiente requiere módulo propio; separa cada botón en componente cuando sea viable, prioriza archivo propio para nuevos botones. Rutas API, estado, datos y componentes reutilizables separados por responsabilidad cuando posible; agrupa relacionados. No combines responsabilidades por comodidad; estructuras especiales necesarias requieren explicación y autorización explícita, no excepción por defecto.
-- Todo código fuente editable por IA debe tener como máximo 300 líneas físicas con comentarios/blancos. Si excede, divide primero por responsabilidad y luego por área lógica conservando comportamiento/llamadas. Excepción necesaria de código no generado exige autorización explícita previa y motivo, alcance y aceptación registrados; nunca aumentes límite a 500 u otro umbral por tu cuenta.
-- Registra excepciones autorizadas y umbrales específicos en notas/configuración técnica, sincroniza comprobadores; sin autorización explícita se mantiene límite duro de 300.
+- Cada archivo fuente tiene responsabilidad principal cohesionada; evita funciones ajenas, acoplamiento, duplicación y efectos ocultos.
+- Prefiere módulos independientes para componentes/acciones/API/estado/datos complejos o reutilizables; controles simples pueden quedar en su componente. No separes todos los botones ni prohíbas combinar UI y lógica por sistema; respeta tecnología y responsabilidades.
+- Fuente editable por IA: objetivo ≤ 300 líneas físicas con comentarios y blancos; 301–500, evalúa cohesión y división; más de 500 normalmente divide por responsabilidad, salvo excepción justificada por lenguaje, framework o cohesión.
+- Registra excepciones y umbrales específicos en notas técnicas/configuración; sincroniza comprobadores. No relajes silenciosamente.
 - No comprimas código, borres comentarios útiles ni cortes mecánicamente. Preserva comportamiento, dependencias claras y evita ciclos. Archivos antiguos grandes no autorizan refactorización ajena.
-- Resultados realmente generados como build/, dist/, .next/, código de terceros y locks generados exentos de límite fuente. No edites manualmente generados ni terceros. Si solo hay artefactos o documentación exige editar solo artefactos, explica limitación y consigue excepción explícita; actualiza mediante generación real.
+- Generados, terceros y archivos de bloqueo excluidos; no edites manualmente generados ni terceros. Si solo hay artefacto, informa y obtiene autorización para excepción necesaria.
 
 - Mantén en raíz solo entradas del proyecto, requisitos de tecnología/herramientas, configuración necesaria y archivos convencionales (README, LICENSE, AGENTS.md, manifiestos, locks, entradas CI). Clasifica nuevos archivos por responsabilidad real; no uses raíz como almacén temporal ni muevas rutas exigidas por herramientas solo por reducir archivos. Antes de mover existentes, revisa llamadas, compilación, ejecución, despliegue y convenciones externas; consigue autorización necesaria, sincroniza referencias/mapas y verifica. No crees directorios sin uso real.
 
 ### 4.1 Evaluación de responsabilidades
 
-- Antes de editar verifica responsabilidad funcional única, mezcla de funciones/flujos independientes, exceso de 300 o división necesaria e impacto en otros módulos. Descripciones que unen responsabilidades independientes con 'y/o' son aviso de división; evalúa significado, no conjunciones mecánicamente.
-- Si hay mezcla o exceso, divide/reorganiza primero dentro del alcance autorizado y después modifica función. Si falta permiso necesario, explica plan/riesgo y detén edición afectada. Analiza efectos entre módulos y protege contratos, dependencia sola no exige división mecánica; sin refactor ajeno.
-- Nueva función independiente debe tener módulo propio; nuevo botón prioriza archivo propio. Añade responsabilidades/impactos a mapas; agrupa relacionados sin combinar ajenos por comodidad.
+- Evalúa responsabilidad principal, funciones ajenas, necesidad de dividir e impacto en otros módulos.
+- Si hay responsabilidades ajenas, evalúa división funcional/lógica; solo reestructura lo autorizado, sin reescribir módulos ajenos.
+- Prefiere módulos independientes para funciones complejas nuevas; agrupa por función real. No mezcles responsabilidades ajenas por facilidad de edición.
 - Tras dividir, verifica llamadas originales, comportamiento, dependencias, duplicación y efectos ocultos.
 
 ## 5. Diseño legible y comentarios
@@ -256,6 +258,8 @@ Aceptación: resultado verificable
 - Con permiso puntual o permanente aplicable, push normal tras cada commit válido al remoto y rama indicados. Verifica destino, relación local/remoto, protección y política de release. Sin force-push, cambio unilateral de rama por defecto ni elusión de revisión. Sin permiso conserva progreso local e informa, no bloquees tareas ajenas.
 - Tras push verifica remoto contiene commit objetivo. Fallo/desconocido: conserva commit local, registra motivo y sincronización pendiente; al recuperar trabajo autorizado verifica estado y reintenta con seguridad, no dupliques push sincronizado. Informa divergencia/protección/pausa, no sobrescribas. Push, release y despliegue independientes; si 13.2 activado completa su ciclo.
 - Si release ligado a push está activado, lee 13.2 antes del push; verifica autorización de release, disponibilidad de versión, preparación y releases pendientes. Si ya sabes que no puede completarse (falta permiso, pausa, prerrequisitos no disponibles), no hagas push a esa rama; conserva commit local e informa. Si bloqueo surge después, recupera según 13.2 sin reescribir remoto. Detén releases afectados por destino incorrecto o conflicto concurrente de versión.
+- Si hay release ligado pendiente en la misma rama, resuélvelo o informa bloqueo antes de otro push; no acumules pushes unilateralmente. Verificación remota ordinaria exitosa puede registrarse en informe; no crees commits repetitivos para registrar éxito y provocar releases infinitos. Recupera sincronización/release pendientes desde todo existente, Git y estado remoto real.
+- Verifica aceptación local separada de sincronización/release remoto. Commit autorizado puede incluir archivo de tarea aceptada, pero no declares cierre remoto sin verificar; conserva registro recuperable y no marques pasos remotos sin comprobar.
 
 ## 7. Comprobaciones y herramientas
 
@@ -274,7 +278,7 @@ Aceptación: resultado verificable
 - Al añadir archivos y en aceptación, comprueba responsabilidad de directorios, necesidad en raíz, aislamiento prototipo/producción, ignorado y limpieza segura temporal, cobertura de mapas y registro de revisión de reglas. Usa programas si aplica para rutas, referencias, diff Git e ignorado; el agente verifica semántica y evidencias no automatizables. No afirmes cumplimiento absoluto por pasar comprobaciones.
 
 - Al mantener/actualizar reglas traza cada cláusula anterior y original aportada a nueva ubicación, registra preservada/equivalente/reforzada/debilitada/omitida/cambio intencional y motivo. No rebajes obligaciones ni elimines condiciones, valores por defecto, excepciones o límites de permiso por compresión/traducción; cambios semánticos requieren aprobación explícita del mantenedor. Verifica cláusulas de cinco idiomas, trazabilidad, diff y pruebas aplicables antes de release; registro puede quedar en PR de origen, no archivos extra obligatorios en derivados.
-- En aceptación verifica fuente editable nueva/modificada contra límite duro de 300 líneas y responsabilidad única; verifica excepciones aprobadas. En cumplimiento integral revisa toda fuente editable del alcance. Comprueba estado real de commits de hitos, push autorizado y release ligado aplicable; planes no son evidencias.
+- Verifica reglas aplicables de tamaño y responsabilidad de sección 4, evidencia de sincronización y resultados reales de commit/push/release autorizados. Cumplimiento integral comprueba toda fuente editable del alcance autorizado; planes, casillas y declaraciones no sustituyen resultados.
 
 ## 8. Límites e informe
 
@@ -302,12 +306,12 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 ## 9. Frontend y zonas comunes (si aplica)
 
 - Identifica fuente, plantilla/estilo/script común o privado y generado. Temas, layout, navegación, cabecera/pie/lateral, diálogos, formularios, subida, historial, API, selector de idioma, tarjetas y botones reutilizables tienen impacto amplio; marca páginas afectadas.
-- Efecto de una página prioriza estilo privado; solo reutilización semánticamente coherente en varias páginas entra en estilos comunes. No contamines estilos comunes. Verifica dependencias antes de cambiar selectores; no cambies existentes sin confirmación.
+- Prefiere estilo privado para cambios locales; común solo para reutilización semántica. No contamines estilos comunes; comprueba dependencias de selectores.
 - Sin aprobación no alteres jerarquía DOM común, class/id/data-*, nombres de campos, significado/destino de botones, compatibilidad ni contenido privado en plantilla común.
-- No cambies silenciosamente estilo, móvil, diálogos, subida, historial, configuración API, campos/parámetros/rutas de envío, navegación ni semántica de botones. Si hay páginas multilingües, cada edición de un idioma comprueba sincronización necesaria de otros y verifica versiones afectadas/coherencia.
+- Conserva estilo, móvil, diálogos, subida, historial, configuración API, campos/parámetros/rutas de envío, navegación y coherencia entre idiomas; verifica variantes afectadas.
 - Pestaña nueva solo en áreas activadas que necesitan preservar página anterior. Navegación normal, login/registro, anclas, tabs, diálogos y flujos continuos mantienen comportamiento. Usa noopener, conserva destinos e idiomas; no es técnica SEO.
 
-- Antes de estilos comunes evalúa múltiples páginas, móvil, diálogos, formularios, subida, historial, navegación y pie; confirma primero que estilos privados no bastan. Marca explícitamente alcance global o páginas afectadas en índices general y detallado.
+- Antes de editar estilos comunes evalúa varias páginas, móvil e interacciones compartidas; verifica primero si bastan estilos privados.
 - índice detallado de código debe identificar páginas o áreas controladas por cada zona común.
 - Para nueva pestaña usa, cuando proceda, `<a target="_blank" rel="noopener">` o `window.open(url, '_blank', 'noopener')`; verifica comportamiento según tecnología.
 
@@ -322,7 +326,7 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 
 ## 11. Backend, compilación e interfaces (si aplica)
 
-- Si existen administración local, compilador, frontend y backend funcional, distingue responsabilidades. No mezcles compilación, interacción, API backend, configuración, datos o terceros independientes en un archivo o directorio sin distinción; clasifica por responsabilidad real, sin imponer capas.
+- Distingue administración local, compilador, frontend y backend real; separa responsabilidades ajenas de compilación/UI/API/configuración/datos/terceros, sin imponer capas.
 - Aplica sección 4; protege contratos, datos/estado y permisos. Verifica rutas/parámetros/respuestas, migraciones y build; no expongas datos sensibles.
 - Usa fuentes y procesos reales; no edites dependencias o generados por defecto.
 

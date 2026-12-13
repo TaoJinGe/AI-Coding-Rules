@@ -16,7 +16,7 @@
 
 ---
 
-v2.5 restores the hard 300-line source limit and single business responsibility, defines verified-stage commits, authorized pushes, standing release authorization, version increments and push-triggered releases. No default commit/push/release grant. Rules upgrades still change only two rules files, without reinitialization or automatic business refactoring.
+v2.5 retains adaptive source sizing, modularity and scoped reading. It adds verified progress checkpoints, separate commit/push/release authorization, optional push-triggered releases, version increments and failure recovery, plus stronger map-sync verification. No default commit/push/release grant; rule upgrades still update only two rules files.
 
 ## Get started
 

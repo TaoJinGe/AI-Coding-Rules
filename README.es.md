@@ -16,7 +16,7 @@
 
 ---
 
-v2.5 restaura límite duro de 300 líneas y responsabilidad única, define commits de hitos verificados, push autorizado, permiso permanente de release, incrementos y publicación ligada a push. Sin autorización por defecto de commit/push/release. Actualización solo dos archivos de reglas, sin reinicializar ni refactor funcional automático.
+v2.5 conserva tamaño adaptable, modularidad y lectura acotada. Añade hitos verificados, autorizaciones separadas de commit/push/release, publicación opcional ligada a push, incrementos de versión y recuperación, y refuerza verificación de mapas. Sin permiso por defecto de commit/push/release; actualización solo dos archivos de reglas.
 
 ## Empieza aquí
 
