@@ -1,6 +1,6 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.2 | locale: es -->
+<!-- AI Coding Rules v2.3 | locale: es -->
 Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean aplicables. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad
@@ -36,7 +36,7 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Modifica solo lo necesario, verifica cada cambio y regresiones; sincroniza índices, diseños y comentarios afectados; ejecuta comprobaciones aplicables, marca todo verificado, archiva e informa.
 - Prohibido leer todo el código o todos los índices sin necesidad, releer contenido conocido sin cambios o ampliar refactorizaciones. Se permite búsqueda dirigida, listado y recorrido programático de metadatos; no vuelques todo el código al contexto.
 - Incorporación inicial, auditoría global autorizada o análisis necesario pueden ampliar lectura; justifica y filtra resultados.
-- Si faltan reglas o son ilegibles, detén ediciones e informa. Si faltan índices, solo crea índices reales y todo de incorporación, sin editar código funcional ni inventar. Informa y espera aprobación para desarrollar. Un proyecto vacío puede no tener flujos. Repara solo partes ausentes cuando proceda.
+- Si faltan reglas o son ilegibles, detén ediciones e informa. Si faltan índices, crea o repara solo índices reales y todo de incorporación, sin editar código funcional ni inventar. Los proyectos nuevos de la plantilla siguen el cierre de inicialización de abajo; otros proyectos existentes requieren informe y aprobación antes de desarrollar. Un proyecto vacío puede no tener flujos.
 - Una solicitud explícita de adopción/refactorización completa incluye índices reales, evaluación de tamaño/responsabilidad de archivos editables en alcance, cambios acordados y verificación. Crear mapas no equivale a conformidad completa ni autoriza refactorizar.
 
 ### 1.1 Orden obligatorio de ejecución
@@ -52,13 +52,19 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - No omitas mapas pertinentes para adivinar ubicaciones o editar. Repara solo mapas faltantes/desactualizados pertinentes; lectura dirigida no es escaneo total.
 - No modifiques código funcional antes de completar análisis y todo.
 - Identifica archivos, FLOW_ID, zonas comunes/contratos externos y qué índice general de código, índice detallado de código, índice general de flujos y índice detallado de flujos deben actualizarse.
-- Registra estado real de incorporación y aprobación en todo. Si no hay funciones, mapas de flujo vacíos son válidos; no repitas incorporación cada vez.
+- Registra estado real y aceptación en el todo de incorporación. Los proyectos nuevos de la plantilla siguen las verificaciones del cierre de inicialización; otros requieren aprobación. Los mapas de flujo vacíos son válidos sin funciones; no repitas incorporación.
 - Para conformidad completa solicitada, no declares éxito solo por crear mapas; realiza reestructuración autorizada y verificación, informa excepciones y problemas pendientes individualmente.
 
 - Tras la incorporación deben existir `docs/code-map/INDEX.md` y `docs/flow-map/INDEX.md`; una entrada válida que documenta estado vacío no se considera ausente.
 
-- Antes de incorporar, revisa el `todo` de incorporación y registra idioma, versión de reglas, referencia fiable de plantilla, pasos autorizados, verificación de cada paso y aprobación. Instalar reglas no equivale a completar inicialización. Si se interrumpe, compara archivos reales con registro, continúa solo pasos pendientes y conserva cambios del usuario. Archiva tras instalación, conversión README, limpieza, verificación de mapas y aprobación; no desarrolles funciones antes de aprobación. Informa bloqueos si no es posible recuperar con seguridad.
+- **Primera inicialización de proyecto nuevo de plantilla (autorización limitada única)**: La solicitud explícita de inicializar autoriza instalar reglas elegidas, eliminar copias de plantilla verificadas intactas y directorios de idioma vacíos, convertir README, crear mapas reales y todo, actualizar descripción del repositorio objetivo, hacer commit y push normal de estos cambios. No requiere segunda aprobación. Prevalecen límites explícitos (solo local, sin push, etc.). No autoriza migraciones de proyectos existentes, desarrollo posterior, releases, despliegues ni otros repositorios.
+- Crea o recupera todo de incorporación: idioma, versión, base fiable de plantilla original, repositorio remoto objetivo y rama predeterminada, commit inicial, alcance autorizado, rutas permitidas, verificación de pasos y estado de push. Verifica proyecto nuevo propio de plantilla, nunca plantilla de origen (incluido nombre anterior, sin distinguir mayúsculas); direcciones de lectura y push deben identificar el mismo repositorio y rama actual ser la predeterminada. Primera ejecución exige árbol limpio, sincronizado y origen demostrable. Al recuperar, solo cambios registrados; detén operación afectada e informa cambios del usuario, divergencia remota o ambigüedad. HEAD actual solo no prueba archivos intactos.
+- Instala reglas, convierte README intacto y conserva contenido personalizado. Compara cada archivo de idioma y README alternativo con base fiable antes de eliminar; elimina fuente AGENTS.md elegida después de instalar en raíz. Inspecciona sistema de archivos real, incluidos ocultos, y elimina subdirectorios de idioma vacíos de abajo arriba y languages vacío; Git no rastrear directorios vacíos no justifica omitir. Conserva directorios no vacíos con archivos del usuario e informa por qué; sin borrado recursivo forzado. Recupera originales faltantes desde base fiable; no inventes reglas ni sobrescribas cambios.
+- Crea entradas reales de ambos mapas y subíndices necesarios; verifica cobertura, enlaces, versión/idioma, README, limpieza, todo, ausencia de secretos y cambios funcionales. En GitHub, si description de About objetivo está vacía o es demostrablemente la original de plantilla, reemplázala por información confirmada; si solo conoces nombre del repositorio, usa ese nombre, sin inventar funciones ni estado. Conserva descripción personalizada; no cambies homepage, topics, visibilidad ni otros ajustes. Verifica resultado con herramientas GitHub ya autorizadas; falta de permiso o verificación es bloqueo, no ampliación de permisos ni éxito. Ajustes exclusivos GitHub no aplican a otros remotos.
+- Tras aceptación local y verificación aplicable de descripción remota, archiva todo (indica verificación remota pendiente), prepara solo rutas permitidas, revisa diff por alcance y secretos, haz commit y push normal sin force a rama predeterminada verificada. Antes de push revisa commits remotos inesperados; nunca sobrescribas trabajo remoto, eludas protección, reescribas historia, cambies remoto ni crees release. Consulta commit y árbol remotos reales después de push, verifica igualdad con HEAD local, árbol limpio, reglas/README/mapas/archivo presentes y copias de plantilla eliminadas. Declara inicialización completa solo al superar todo y About aplicable. Archivo registra pasos previos a push realizados, no éxito remoto prematuro. Si push falla o resultado desconocido, conserva commits locales y progreso real, informa incompleto; recupera con registro (incluso todo candidato archivado) y estado remoto real, actualizando registros con commit nuevo normal si hace falta, sin repetir pasos completos.
+- Si se pide solo local, informa finalización local y pasos remotos no ejecutados. Sin remoto o permiso, informa bloqueo salvo autorización solo local. Detente tras inicializar, espera nueva tarea funcional, no otra aprobación; no desarrolles antes de completar. Otros proyectos conservan aprobación inicial y autorización independiente de commit/push.
 
+- Explicita el criterio de archivo: pasos locales verificados; cierre remoto demostrado por el commit de inicialización que introduce el archivo alcanzable desde la rama remota predeterminada indicada (primer push aún exige igualdad HEAD/árbol). Avances remotos posteriores normales no invalidan incorporación. No repitas push, limpieza ni About tras completar. Solo local explícito no exige comprobar dirección remota/rama predeterminada; omite operaciones remotas expresamente prohibidas e informa.
 ## 2. Mapa de código (code-map)
 
 - `docs/code-map/INDEX.md`: entrada única a directorios reales, archivos importantes e índices hijos; agrupa por áreas reales sin duplicar cobertura detallada.
@@ -162,7 +168,7 @@ Estado: estado real
 
 ## 5. Diseño legible y comentarios
 
-- docs/design/README.md es entrada de conocimiento; docs/design/product/README.md y docs/design/technical/README.md son navegación. Genera tras aprobar incorporación y según necesidades reales, sin módulos predefinidos.
+- docs/design/README.md es entrada de conocimiento; docs/design/product/README.md y docs/design/technical/README.md son navegación. Genera tras completar incorporación y según necesidades reales, sin módulos predefinidos.
 - Producto: objetivos, usuarios/usos, requisitos, comportamiento, reglas, límites, decisiones/motivos, aceptación y estado. Investigación y competencia opcionales.
 - Técnica: arquitectura, módulos, infraestructura reutilizable, principios, alternativas, interfaces, datos, algoritmos/fórmulas, restricciones, excepciones, riesgos y verificación pertinentes.
 - Dominios independientes en carpetas con README; subdominios complejos anidados; temas independientes en archivos; detalles simples en secciones. Objetivo ≤ 300 líneas por documento, divide por tema.
@@ -175,7 +181,7 @@ Estado: estado real
 - Diseños son conocimiento vigente, no copia de mapas. Registra decisiones funcionales/técnicas confirmadas e impactos necesarios para evitar cambios silenciosos de requisitos anteriores.
 - Genera navegación y subdocumentos según necesidades reales; no precrees autenticación, pagos ni módulos concretos.
 
-- Al inicializar, sustituye el README.md intacto de la plantilla por la presentación del proyecto real. Retira promoción, navegación de idiomas e instrucciones de la plantilla. Usa solo nombre y hechos confirmados; si faltan datos basta el título. No inventes funciones, tecnología, comandos de instalación ni estado de desarrollo. Conserva README personalizado. Sincroniza documentación pública pertinente cuando cambien funciones, uso o instalación reales; no impongas traducciones ni cambies GitHub About sin autorización.
+- Al inicializar, sustituye el README.md intacto de la plantilla por la presentación del proyecto real. Retira promoción, navegación de idiomas e instrucciones de la plantilla. Usa solo nombre y hechos confirmados; si faltan datos basta el título. No inventes funciones, tecnología, comandos de instalación ni estado de desarrollo. Conserva README personalizado. Sincroniza documentación pública pertinente cuando cambien funciones, uso o instalación reales; no impongas traducciones; modifica GitHub About solo con autorización de inicialización de sección 1 o autorización explícita independiente.
 
 ## 6. todo y aceptación
 

@@ -28,7 +28,7 @@ A free GitHub template for AI coding agents. Start your own project with a ready
 Read AGENTS.md and initialize this project in English.
 ```
 
-The agent installs the English rules, verifies them, removes only unchanged template language copies, builds real indexes and reports results. Approve the index setup before asking for business development. GitHub does not run this automatically. If your tool does not automatically read AGENTS.md (for example, Claude Code), explicitly ask it to read that file. For chat-only tools, supply files or use an agent with workspace access.
+The agent installs the selected rules, removes unchanged template copies and empty language directories, builds real maps, converts README, sets the applicable GitHub description, archives setup, commits and pushes to your own repository, verifies remote/local consistency, reports and stops. The initialization instruction authorizes only these steps; no second approval is needed, and it does not authorize later development pushes or releases. Permission blockers or user limits are reported honestly. GitHub itself does not run initialization; the instruction above also works with tools that do not automatically read AGENTS.md.
 
 During initialization, the agent replaces an unchanged template README.md with your own project introduction, using confirmed facts only; it preserves a customized README.
 

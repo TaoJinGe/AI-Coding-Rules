@@ -28,7 +28,7 @@ Una plantilla gratuita de GitHub para agentes de programación con IA. Crea tu p
 Lee AGENTS.md e inicializa este proyecto en español.
 ```
 
-El agente instala las reglas en español, las verifica, elimina solo copias de idioma no modificadas de la plantilla, crea índices reales e informa. Aprueba la incorporación antes del desarrollo funcional. GitHub no ejecuta esto automáticamente. Si la herramienta no lee AGENTS.md automáticamente (p. ej. Claude Code), pídeselo expresamente; en chat sin acceso al proyecto, proporciona archivos o usa un agente con acceso.
+El agente instala reglas elegidas, elimina copias intactas y directorios de idioma vacíos, crea mapas reales, convierte README, configura descripción GitHub aplicable, archiva incorporación, hace commit y push a tu repositorio, verifica coincidencia remota/local, informa y se detiene. La instrucción autoriza solo esos pasos sin otra aprobación, no push de desarrollo posterior ni releases. Informa bloqueos de permisos o límites del usuario. GitHub no ejecuta inicialización; la instrucción anterior también sirve si la herramienta no lee AGENTS.md automáticamente.
 
 Durante la inicialización, el agente sustituye el README.md intacto de la plantilla por la presentación de tu proyecto, solo con hechos confirmados; conserva un README personalizado.
 
