@@ -7,6 +7,7 @@
 <p align="center"><strong>让AI少走弯路，让开发不再失控</strong></p>
 
 <p align="center">
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -31,6 +32,16 @@
 AI 自动安装所选规则、清理未修改的模板文件及空语言目录、生成真实索引、转换README、设置适用的GitHub仓库简介、归档初始化任务、提交并推送到自己的仓库，核验远程与本地一致后汇报并停止。上述初始化指令即授予本次限定操作权限，无需重复确认；不授权后续开发推送或发布。权限不足或用户限制时如实报告未完成事项。GitHub本身不会执行初始化；不自动读取AGENTS.md的工具也可直接使用上述指令。
 
 初始化时，AI 会将未修改的模板 README.md 替换为你自己的项目简介；仅使用已确认的信息，已有自定义 README 保留。
+
+## 已初始化项目如何升级
+
+规则升级与首次初始化完全独立，不会重建项目。默认不自动联网或升级。用户可在 [Releases](https://github.com/TaoJinGe/AI-Coding-Rules/releases) 查看正式版本、更新日志，或订阅发布通知。
+
+```text
+检查 AI Coding Rules 的最新正式版本（https://github.com/TaoJinGe/AI-Coding-Rules/releases），如有新版，读取新版对应语言规则的升级流程，安全合并至本项目 AGENTS.md 与 docs/RULES.md，保留全部项目属性和自定义要求，不重新初始化、不修改其他文件、不自动提交推送；冲突先报告。
+```
+
+已有旧版项目也可使用上述指令。仅检查时不修改文件；升级前核对旧版可信基线和新版正式标签对应提交，遇到冲突先报告。新用户仍按上方初始化方式使用，无需安装 Skill 或额外工具。
 
 ## 为什么使用它？
 
@@ -73,6 +84,8 @@ docs/
 两类地图都从 `INDEX.md` 开始，AI根据真实目录和功能逐级创建子索引；每份最多300行，可以不断拆分，无需一次读取全部索引。
 
 模板在 `languages/` 中保存五种语言规则，并提供五份 README。这个目录仅用于分发多语言模板，不是你的业务代码目录。首次初始化时，AI 会将 `languages/zh-CN/AGENTS.md` 和 `languages/zh-CN/RULES.md` 安装到根目录 `AGENTS.md` 与 `docs/RULES.md`，只清理未修改的模板语言副本。清理完毕且没有用户自建文件时，`languages/` 目录也会消失。此操作仅在你新建的项目中执行，不影响本模板仓库。模板中的地图、todo和设计目录仅预置占位文件；初始化后生成地图总入口；具体业务模块按真实需求生成。实际项目的对外README和界面可独立决定是否多语言。
+
+需要页面原型时按需创建 `docs/design/prototypes/`；一次性临时文件使用工具临时位置或 `.tmp/`，完成后安全清理。正式源码与设计参考分离，根目录仅保留必要文件。新任务、上下文压缩或任务恢复时复核规则，连续执行不机械重读全文。
 
 ## 兼容性与使用边界
 

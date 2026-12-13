@@ -1,7 +1,10 @@
 # プロジェクト指示 — AI Coding Rules
 
-<!-- AI Coding Rules v2.3 | locale: ja | initialized rules -->
+<!-- AI Coding Rules v2.4 | locale: ja | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
 - 編集前にdocs/RULES.md第0～8節と該当する第9～13節を読む。欠落/不完全なら編集を停止し報告する。代替ルールを捏造しない。
+- 新セッション初回開発、独立新タスク、ルール変更、観測可能なコンテキスト圧縮、復旧、記憶不確実時は入口と必須・該当節を再読し関連todo復元。重大変更・受入前は関連原文を再確認。継続タスクで機械的に全文再読しない（第1節）。
+- 上流：https://github.com/TaoJinGe/AI-Coding-Rules。明示依頼時のみdocs/RULES.md第1節の独立更新手順で開発ルール確認・更新。属性とカスタム保持、再初期化・機能編集・自動commit/push禁止。
+- 第4～5節に従いルートと専用ディレクトリを管理。原型は必要時 docs/design/prototypes/、使い捨てはツール一時位置または .tmp/、正式文書と本番コードを汚さない。
 - 進行中・保管済み導入todoと実状態を確認。テンプレート新規プロジェクトはdocs/RULES.md第1節の初期化完結手順（限定About更新、commit/push、リモート検証含む）に従い、未完了のみ復旧。ルール設置や候補todo保管のみで成功としない。完了前機能開発禁止。
 - 関連する未完了の `todo` を確認。`docs/code-map/INDEX.md` から関連下位索引をたどりファイルを特定し、`docs/flow-map/INDEX.md` から機能依存を調べ、関連設計を読む。最小限のソースを依存に沿って読む。
 - 索引欠落時は実索引と導入todoのみ作成・修復し、機能コード変更や捏造禁止。テンプレート新規プロジェクトは初期化完結手順、他の既存プロジェクトは報告・承認後に開発。空プロジェクトはフローなし可、部分欠落のみ修復。
