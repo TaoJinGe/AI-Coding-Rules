@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -15,6 +15,8 @@
 </p>
 
 ---
+
+v2.5 restaura límite duro de 300 líneas y responsabilidad única, define commits de hitos verificados, push autorizado, permiso permanente de release, incrementos y publicación ligada a push. Sin autorización por defecto de commit/push/release. Actualización solo dos archivos de reglas, sin reinicializar ni refactor funcional automático.
 
 ## Empieza aquí
 

@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -15,6 +15,8 @@
 </p>
 
 ---
+
+v2.5 restores the hard 300-line source limit and single business responsibility, defines verified-stage commits, authorized pushes, standing release authorization, version increments and push-triggered releases. No default commit/push/release grant. Rules upgrades still change only two rules files, without reinitialization or automatic business refactoring.
 
 ## Get started
 
