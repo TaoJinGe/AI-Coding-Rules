@@ -7,6 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -31,6 +32,16 @@ Lee AGENTS.md e inicializa este proyecto en español.
 El agente instala reglas elegidas, elimina copias intactas y directorios de idioma vacíos, crea mapas reales, convierte README, configura descripción GitHub aplicable, archiva incorporación, hace commit y push a tu repositorio, verifica coincidencia remota/local, informa y se detiene. La instrucción autoriza solo esos pasos sin otra aprobación, no push de desarrollo posterior ni releases. Informa bloqueos de permisos o límites del usuario. GitHub no ejecuta inicialización; la instrucción anterior también sirve si la herramienta no lee AGENTS.md automáticamente.
 
 Durante la inicialización, el agente sustituye el README.md intacto de la plantilla por la presentación de tu proyecto, solo con hechos confirmados; conserva un README personalizado.
+
+## Actualizar un proyecto inicializado
+
+Actualizar reglas es independiente de inicializar y no reconstruye el proyecto. Sin comprobación de red ni actualización automática por defecto. Consulta [Releases](https://github.com/TaoJinGe/AI-Coding-Rules/releases) para versiones formales, notas o suscribirte a avisos.
+
+```text
+Comprueba la última versión formal de AI Coding Rules (https://github.com/TaoJinGe/AI-Coding-Rules/releases). Si hay nueva versión, lee su procedimiento de actualización en mi idioma y fusiona de forma segura AGENTS.md y docs/RULES.md del proyecto conservando todas las propiedades y personalizaciones. No reinicialices, edites otros archivos ni hagas commit/push automático; informa conflictos primero.
+```
+
+Proyectos con versiones anteriores pueden usar la instrucción. Solo comprobar no cambia archivos; verifica base anterior fiable y commit de la nueva etiqueta formal antes de actualizar, informa conflictos. Usuarios nuevos inicializan como arriba sin instalar Skill ni herramientas extra.
 
 ## ¿Por qué usarlo?
 
@@ -73,6 +84,8 @@ docs/
 Ambos mapas empiezan en `INDEX.md`; el agente crea índices hijos según directorios y dominios reales, máximo 300 líneas por archivo y división recursiva sin límite fijo. Lee solo índices pertinentes.
 
 La plantilla incluye cinco paquetes de reglas en languages/ y cinco README. Solo se instala el idioma elegido en AGENTS.md y docs/RULES.md; las demás copias no modificadas se limpian una vez. La plantilla solo incluye marcadores en mapas, todo y diseño; la inicialización crea las entradas; módulos reales según necesidades. El README público y la interfaz pueden localizarse independientemente.
+
+Crea `docs/design/prototypes/` cuando necesites prototipos de páginas; usa temporales de herramientas o `.tmp/` para desechables y limpia de forma segura. Separa código de producción de referencias y conserva solo archivos raíz necesarios. Revisa reglas en nuevas tareas, compactación y recuperación sin releer mecánicamente toda una tarea continua.
 
 ## Compatibilidad y límites
 

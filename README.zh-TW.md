@@ -7,6 +7,7 @@
 <p align="center"><strong>讓AI少走彎路，讓開發不再失控</strong></p>
 
 <p align="center">
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -31,6 +32,16 @@
 AI 自動安裝所選規則、清理未修改的範本檔案及空語言目錄、建立真實索引、轉換README、設定適用的GitHub儲存庫簡介、歸檔導入任務、提交並推送至自己的儲存庫，核驗遠端與本機一致後回報並停止。上述初始化指令授權本次限定操作，無須再確認，不授權後續開發推送或發布。權限不足或使用者限制時如實回報未完成事項。GitHub本身不會初始化；不自動讀取AGENTS.md的工具也可直接使用上述指令。
 
 初始化時，AI 會將未修改的範本 README.md 替換為自己的專案簡介；僅使用已確認資訊，保留既有自訂 README。
+
+## 已初始化專案如何升級
+
+規則升級與首次初始化獨立，不會重建專案。預設不自動連網或升級。可至 [Releases](https://github.com/TaoJinGe/AI-Coding-Rules/releases) 查看正式版本、更新紀錄或訂閱發布通知。
+
+```text
+檢查 AI Coding Rules 最新正式版本（https://github.com/TaoJinGe/AI-Coding-Rules/releases），如有新版，讀取對應語言的升級流程，安全合併至本專案 AGENTS.md 與 docs/RULES.md，保留全部屬性和自訂要求；不重新初始化、不改其他檔案、不自動提交推送，衝突先回報。
+```
+
+既有舊版專案也可使用上述指令。僅檢查不修改檔案；升級前核實可信舊基準和新版正式標籤對應提交，衝突先回報。新使用者仍按上方初始化，無須安裝Skill或額外工具。
 
 ## 為何使用？
 
@@ -73,6 +84,8 @@ docs/
 兩類地圖都從 `INDEX.md` 開始，AI依真實目錄及功能逐級建立子索引；每份最多300行，可持續拆分，無須一次讀取全部索引。
 
 範本在 languages/ 保存五種語言規則，並提供五份README。只安裝所選工作語言到 AGENTS.md 與 docs/RULES.md，其他未修改的範本語言副本只清理一次。範本地圖、todo及設計目錄僅預置佔位檔；初始化後產生地圖入口；功能模組依真實需求產生。實際專案的對外README及介面可獨立決定多語言。
+
+頁面原型按需建立 `docs/design/prototypes/`；一次性檔案使用工具暫存位置或 `.tmp/` 並安全清理。正式程式碼與參考設計分離，根目錄只保留必要檔案。新任務、上下文壓縮或恢復時複核規則，連續執行不機械重讀全文。
 
 ## 相容性與使用界線
 

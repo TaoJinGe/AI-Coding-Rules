@@ -7,6 +7,7 @@
 <p align="center"><strong>AIの遠回りを減らし、開発をコントロールする</strong></p>
 
 <p align="center">
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -31,6 +32,16 @@ AGENTS.md を読み、日本語でこのプロジェクトを初期化してく�
 AIは選択ルール設置、未変更テンプレート副本と空言語ディレクトリ整理、実マップ作成、README変換、該当GitHub説明設定、導入記録保管、自己リポジトリへのcommit/push、リモート・ローカル一致確認を行い報告して停止します。上記指示はこの限定操作のみ承認し再承認不要、後続開発pushやリリースは対象外。権限不足や利用者制限は正直に報告します。GitHub自体は初期化しません。AGENTS.mdを自動読込しないツールにも上記指示を使用できます。
 
 初期化時に未変更のテンプレート README.md を自分のプロジェクト紹介に置き換えます。確認済みの情報のみを使い、カスタマイズ済み README は保持します。
+
+## 初期化済みプロジェクトの更新
+
+ルール更新は初期化と独立しプロジェクトを再構築しません。既定で自動通信確認・更新なし。[Releases](https://github.com/TaoJinGe/AI-Coding-Rules/releases) で正式版、変更履歴を確認し通知を購読できます。
+
+```text
+AI Coding Rules の最新正式版（https://github.com/TaoJinGe/AI-Coding-Rules/releases）を確認し、新版があれば対応言語の更新手順を読み、このプロジェクトの AGENTS.md と docs/RULES.md に安全に統合してください。全属性・カスタム要求を保持し、再初期化、他ファイル変更、自動commit/pushは禁止。競合は先に報告してください。
+```
+
+旧版プロジェクトでも上記指示を使えます。確認のみでは変更せず、更新前に信頼旧基準と新正式タグのcommitを確認し、競合を報告します。新規利用者は上記初期化のみ、Skillや追加ツール導入不要です。
 
 ## なぜ使うのか？
 
@@ -73,6 +84,8 @@ docs/
 両マップは `INDEX.md` から始まり、実ディレクトリ・機能領域に応じ下位索引を作成します。各300行以下、固定上限なく分割し関連索引のみ読みます。
 
 テンプレートには languages/ の5言語ルールと5つのREADMEがあります。選んだ作業言語だけを AGENTS.md と docs/RULES.md に導入し、未変更の他言語コピーは一度だけ整理します。テンプレートのマップ・todo・設計はプレースホルダーのみで、初期化時に入口を作成し、実要求に従い機能を作成。公開READMEとUIの多言語化は別途選択できます。
+
+ページ原型は必要時 `docs/design/prototypes/` を作成。使い捨てはツール一時位置または `.tmp/` で安全整理。本番コードと参考設計を分離しルートに必要ファイルのみ置きます。新タスク、コンテキスト圧縮、復旧時にルール再確認し継続中は機械的全文再読しません。
 
 ## 互換性と限界
 

@@ -1,6 +1,6 @@
 # AI Coding Rules — project rules
 
-<!-- AI Coding Rules v2.3 | locale: en -->
+<!-- AI Coding Rules v2.4 | locale: en | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
 Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to the relevant project properties and task. AGENTS.md is the execution entry, not a second rule source. No rule authorizes an action outside the user's request.
 
 ## 0. Project properties and applicability
@@ -65,6 +65,24 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - If expressly local-only, report local completion and remote steps unperformed. Without a remote or permission, report a blocker unless local-only was authorized. Stop after initialization, awaiting a new business task, not another setup approval; no business development before completion. Other projects still require their original first-setup approval and separate commit/push authorization.
 
 - State the archive completion predicate explicitly: local steps verified; remote closure is evidenced by the initialization commit introducing the archive being reachable from the specified remote default branch (first push still requires HEAD/tree equality). Later normal development advancing the remote does not invalidate setup. Do not repeat push, cleanup or About updates after completion. Explicit local-only setup does not require remote address/default branch verification; skip any explicitly forbidden remote operation and report it as unperformed.
+
+### 1.2 Rule review and context recovery
+
+- Before the first development action in each new session, actually read root AGENTS.md, RULES.md sections 0–8 and applicable optional sections. Do not assume the tool has fully auto-loaded them or treat memory or a previous-session summary as the source text.
+- At each independent new task, rule-file change, observable context compaction, interruption recovery, session or agent handoff, or whenever rule availability is uncertain, reread AGENTS.md, mandatory rules and applicable sections; recover relevant todo and verified progress. Even without a compaction notification, reread before editing whenever rule recall is incomplete or uncertain.
+- Within one continuous task, do not reread everything for every thought, tool call or individual file edit. Before expanding scope or changing shared/high-impact structure, review relevant original rules and risks. Before acceptance, archiving and authorized commit, review task-relevant original rules against actual changes, maps, design, todo and necessary checks. Remedy authorized omissions; report anything unverifiable.
+- Briefly record the rules version, applicable sections, key constraints and acceptance evidence in existing todo; update medium/large tasks at verified milestones to aid recovery. Do not duplicate the full rules or create a redundant memory file. Original rules take precedence over summaries; a checked box or claim of reading is not evidence of compliance.
+
+### 1.3 Development rules upgrades (independent of initialization)
+
+- This section upgrades AI Coding Rules itself, independently of project initialization and software automatic updates (section 13). No automatic network checks or upgrades by default; access upstream only on explicit user request to check or upgrade. A check-only request must not change files.
+- Trusted upstream: https://github.com/TaoJinGe/AI-Coding-Rules. Obtain formal versions from its GitHub Releases; select only published non-prerelease versions (highest stable version by default, or the user-specified version). Resolve the tag to an exact commit and verify target locale, files and version markers. Candidate branches are for explicitly authorized testing of an exact specified commit only, never a formal release. Do not run upstream scripts or install additional tools.
+- Before upgrading, verify the project is already initialized; read local AGENTS.md, docs/RULES.md and setup records to determine current version, locale and trusted old source commit. Prefer the recorded source commit or trusted version tag; for historical v2.3 without a Release, check upstream commit `07f136c813c16d0a17ef11ce9ff6719d19885897`; locate other old versions in trusted history. Never assume a baseline from version text, filenames or current HEAD alone. If the baseline is unknown, versions/locales disagree, initialization is unfinished, or the target is upstream itself, stop automatic upgrade and report. Never reinitialize as part of upgrading.
+- An explicit upgrade request authorizes local edits only to root AGENTS.md and docs/RULES.md. Inspect the worktree and existing changes; never overwrite uncommitted user edits, stage other files, reset, clean, force-push or commit/push automatically. Compare local files and the new official files against the matching old official files for the same locale; replace only where there are no custom differences, otherwise use a three-way merge (Git merge facilities or equivalent section-by-section comparison).
+- Preserve all user-customized rules, actual project property values, working language and existing constraints. For conflicts, ambiguous semantics or new rules requiring changes to user constraints, present the conflict and recommendation first; do not apply conflicting versions or advance markers without explicit approval. Validate both candidate files together in memory or safe temporary storage before updating both; on failure undo only your own writes, not user files.
+- Upgrading does not reinitialize, rebuild maps, modify business code, README, About, LICENSE, project settings, initialization history, existing todo or design; do not migrate directories or create new structure beyond temporary storage. Any later structural alignment or business changes needed for new rules require a separate authorized task, not an implicit migration.
+- Verify only the two rules files changed as intended, version/locale/references/completeness agree, and project properties and custom content remain. Update both version markers and provenance (exact target commit, no credentials); retain a traceable old baseline in Git history or a reviewable diff. Same version needs no change absent migration authorization; downgrades, same-version different source and locale migration require separate approval. Report old/new version, source commit, retained content, conflicts, checks and rollback method; leave local changes by default, commit/push only with separate explicit authorization.
+
 ## 2. Code map (code-map)
 
 - `docs/code-map/INDEX.md`: single entry to real directories, important files and child indexes; group by actual areas without overlapping detailed coverage.
@@ -159,6 +177,8 @@ Status: actual status
 - Never compress code, remove useful comments or mechanically cut files to meet a number. Preserve behavior and clear dependencies; avoid cyclic dependencies. Existing oversize files are not permission for unrelated refactoring.
 - Generated output, vendor code and lockfiles are excluded from ordinary source-size limits; do not manually modify generated or third-party artifacts. If only an artifact is available, report the limitation and obtain explicit approval for a necessary exception.
 
+- Keep only project entry points, stack/toolchain requirements, necessary configuration and conventional engineering files (README, LICENSE, AGENTS.md, manifests, locks, CI entry points) at the root. Put new classifiable files in appropriate directories by actual responsibility; never use the root as a temporary dump or relocate tool-required paths just to reduce root file count. Before moving existing files, check callers, build, runtime, deployment and external conventions; obtain necessary authorization, update references/maps and verify. Do not create directories without real use.
+
 ### 4.1 Responsibility assessment before editing
 
 - Assess the target file's primary responsibility, unrelated functions, need for splitting and effects on other modules.
@@ -182,6 +202,10 @@ Status: actual status
 - Generate actual project navigation and subdocuments as needed; never pre-create login, payments or any other business-specific module.
 
 - During initialization, replace an unchanged template README.md with the actual project's introduction. Remove template promotion, language navigation and template setup instructions. Use only the confirmed project name and facts; if little is known, a title alone is enough. Do not invent features, stack, install commands or development status. Preserve user-customized README content. Keep relevant public documentation in sync when actual features, usage or installation change; do not force translations; change GitHub About only under section 1 initialization authorization or separate explicit authorization.
+
+- Dedicated directories contain only their assigned content and necessary navigation/attachments: docs/design/product/ for product design, docs/design/technical/ for technical design, docs/code-map/ and docs/flow-map/ for their respective maps, docs/todo/ for real tasks and archives. Do not mix unrelated docs, production source, temporary logs, experimental scripts, build outputs or duplicate backups. Classify other lasting documentation under appropriate docs/ paths by actual purpose; do not pre-create unused directories.
+- When retaining page HTML, UI samples, interactive prototypes, design drafts and attachments as development references, create docs/design/prototypes/ on demand and organize by topic. Mark as reference prototypes, isolate from production code, builds, routes and deployment; never treat as implemented functionality. Preserve useful long-term prototypes and provenance; do not delete user assets just because a task ended. Put real implementation in appropriate business directories.
+- For disposable debugging scripts, temporary verification files, logs and intermediate outputs, prefer tool-provided temporary storage or create .tmp/ in the project on demand. Confirm safe isolation and Git ignore status first (e.g. root pattern /.tmp/ in local .git/info/exclude, or existing ignore settings); no commit, deployment, secrets or business dependency by default. At task completion clean only files you generated for this task and verified unnecessary, plus their empty directories; preserve other tasks' or user files. If uncertain, report; no recursive forced deletion. Classify reusable scripts, tests, configuration and evidence by real responsibility and index as needed; temporary storage must not evade maintenance.
 
 ## 6. todo and completion
 
@@ -225,6 +249,8 @@ Acceptance: verifiable expected result
 
 - Report observed differences and evidence; do not automatically restore deleted files, delete new files or change behavior before investigation.
 - Make coverage, exceptions and results reviewable. A passing checker does not replace business tests, and reasonable exceptions do not justify unrelated restructuring.
+
+- When adding files and at acceptance, verify directory responsibility, root necessity, prototype/production isolation, temporary-file ignore and safe cleanup, map coverage and rule-review records. Use programs where applicable to verify paths, references, Git diff and ignore state; the agent evaluates semantics and execution evidence that cannot be checked mechanically. Do not claim checks guarantee compliance.
 
 ## 8. Change boundaries and reporting
 

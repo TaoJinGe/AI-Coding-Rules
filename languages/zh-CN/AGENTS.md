@@ -1,7 +1,10 @@
 # 项目工作规范 — AI Coding Rules
 
-<!-- AI Coding Rules v2.3 | locale: zh-CN | initialized rules -->
+<!-- AI Coding Rules v2.4 | locale: zh-CN | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
 - 修改项目前必读 docs/RULES.md 第0～8节；第9～13节仅按适用性读取。规则缺失或明显不完整时暂停修改并报告，不自建替代规则。
+- 新会话首次开发、独立新任务、规则变更、可观察的上下文压缩、中断恢复或规则记忆不确定时，重新读取本入口及必读规则和适用专项，恢复相关todo；重大变更前和任务验收前复核相关原文。同一连续任务内不机械重复读取全文（第1节）。
+- 上游：https://github.com/TaoJinGe/AI-Coding-Rules。只在用户明确要求时检查或升级开发规则，按 docs/RULES.md 第1节的独立升级流程保留项目属性和定制内容，不重新初始化、不改业务、不自动提交推送。
+- 按第4～5节管理根目录与专用目录；原型按需放 docs/design/prototypes/，一次性临时文件优先用工具临时位置或 .tmp/，不得污染正式文档及业务代码。
 - 检查进行中及已归档的接入todo与实际状态。模板新项目按 docs/RULES.md 第1节完成首次初始化闭环（含限定的About更新、提交推送和远程核验）；中断只恢复未完成步骤，不把已安装规则或已归档候选任务当作成功。初始化完成前不得开发业务。
 - 核对相关未完成的 `todo`；从 `docs/code-map/INDEX.md` 逐级查找相关文件，从 `docs/flow-map/INDEX.md` 逐级查找功能依赖，读取相关设计文档；优先读取最少必要源码，按实际依赖扩大范围。
 - 索引缺失时只建立或修复真实索引和接入todo，不编造文件或链路、不修改业务代码。模板新项目按首次初始化闭环处理；其他已有项目首次接入报告并取得用户确认后再开发。空项目可无业务链路，局部缺失只修复相关部分。

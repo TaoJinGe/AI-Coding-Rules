@@ -1,6 +1,6 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.3 | locale: es -->
+<!-- AI Coding Rules v2.4 | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
 Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean aplicables. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad
@@ -65,6 +65,24 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Si se pide solo local, informa finalización local y pasos remotos no ejecutados. Sin remoto o permiso, informa bloqueo salvo autorización solo local. Detente tras inicializar, espera nueva tarea funcional, no otra aprobación; no desarrolles antes de completar. Otros proyectos conservan aprobación inicial y autorización independiente de commit/push.
 
 - Explicita el criterio de archivo: pasos locales verificados; cierre remoto demostrado por el commit de inicialización que introduce el archivo alcanzable desde la rama remota predeterminada indicada (primer push aún exige igualdad HEAD/árbol). Avances remotos posteriores normales no invalidan incorporación. No repitas push, limpieza ni About tras completar. Solo local explícito no exige comprobar dirección remota/rama predeterminada; omite operaciones remotas expresamente prohibidas e informa.
+
+### 1.2 Revisión de reglas y recuperación del contexto
+
+- Antes del primer desarrollo de cada sesión nueva, lee realmente AGENTS.md raíz, secciones 0–8 de RULES.md y las opcionales aplicables. No presupongas carga automática completa ni sustituyas texto original por memoria o resumen de otra sesión.
+- En cada tarea nueva independiente, cambio de reglas, compactación observable de contexto, recuperación de interrupción, traspaso de sesión/agente o incertidumbre sobre las reglas disponibles, relee AGENTS.md, reglas obligatorias y pertinentes, recupera todo y progreso verificado. Incluso sin aviso de compactación, si el recuerdo es incompleto o dudoso relee antes de editar.
+- En una tarea continua no releas todo por cada pensamiento, llamada de herramienta o archivo editado. Antes de ampliar alcance o modificar funciones compartidas/estructura de alto impacto, revisa originales pertinentes y riesgos; antes de aceptación, archivo y commit autorizado, contrasta reglas pertinentes con cambios reales, mapas, diseño, todo y comprobaciones necesarias. Corrige omisiones autorizadas e informa lo no verificable.
+- Registra brevemente versión, secciones aplicables, restricciones clave y pruebas de aceptación en todo existente; actualiza tareas medianas/grandes en hitos verificados para recuperar. No dupliques reglas completas ni crees otro archivo de memoria redundante. Original prevalece sobre resumen; marcar una casilla o afirmar lectura no demuestra cumplimiento.
+
+### 1.3 Actualización de reglas (independiente de la inicialización)
+
+- Esta sección actualiza AI Coding Rules, no la inicialización ni las actualizaciones del software (sección 13). No compruebes ni actualices por red automáticamente; accede al origen solo a petición explícita de comprobación o actualización. Solo comprobar no cambia archivos.
+- Origen fiable: https://github.com/TaoJinGe/AI-Coding-Rules. Obtén versiones formales de GitHub Releases; solo publicadas y no preliminares (mayor estable por defecto, o versión indicada). Resuelve etiqueta a commit exacto, verifica idioma, archivos y marcadores. Ramas candidatas solo para pruebas explícitamente autorizadas con commit exacto indicado, no versiones formales. No ejecutes scripts del origen ni instales herramientas adicionales.
+- Antes de actualizar, verifica inicialización terminada y lee AGENTS.md local, docs/RULES.md y registro de incorporación para identificar versión, idioma y commit de origen anterior fiable. Prioriza commit registrado o etiqueta fiable; para v2.3 histórica sin Release, comprueba commit de origen `07f136c813c16d0a17ef11ce9ff6719d19885897`; otras versiones antiguas, consulta historia fiable. No deduzcas base solo por texto de versión, nombres o HEAD actual. Si base desconocida, versión/idioma incoherentes, inicialización pendiente o destino es origen, detén actualización automática e informa; nunca reinicialices.
+- Una solicitud explícita de actualización solo autoriza edición local de AGENTS.md raíz y docs/RULES.md. Revisa árbol y cambios existentes; no sobrescribas cambios sin commit del usuario, prepares otros archivos, hagas reset, clean, force-push ni commit/push automático. Compara locales y nuevos oficiales con ambos archivos oficiales anteriores del mismo idioma como base común; sustituye solo sin diferencias personalizadas; si ambos lados cambian, fusiona a tres vías (Git o comparación equivalente por secciones).
+- Conserva reglas personalizadas, valores reales de propiedades, idioma de trabajo y restricciones existentes. Si hay conflicto, semántica ambigua o cambio necesario de restricciones del usuario, muestra conflicto y propuesta; sin aprobación explícita no apliques versiones en conflicto ni adelantes marcadores. Valida ambos candidatos juntos en memoria o ubicación temporal segura antes de actualizar; si falla, revierte solo tus escrituras, no archivos del usuario.
+- No reinicialices, reconstruyas mapas, modifiques código funcional, README, About, LICENSE, configuración, registro de inicialización, todo existente o diseño; no migres directorios ni crees nueva estructura excepto almacenamiento temporal. Alinear estructura o aplicar normas nuevas que exijan cambios funcionales requiere tarea aparte autorizada, no migración implícita.
+- Verifica que solo cambian las dos reglas como previsto, versión/idioma/referencias/integridad coinciden y propiedades/personalizaciones se conservan. Actualiza ambos marcadores y procedencia (commit exacto, sin credenciales), conserva base anterior trazable mediante historial Git o diff revisable. Misma versión no cambia sin autorización de migración; bajar versión, mismo número con origen distinto o cambiar idioma requiere aprobación aparte. Informa versión anterior/nueva, commit, contenido conservado, conflictos, verificaciones y reversión; por defecto deja diff local, commit/push solo con autorización explícita separada.
+
 ## 2. Mapa de código (code-map)
 
 - `docs/code-map/INDEX.md`: entrada única a directorios reales, archivos importantes e índices hijos; agrupa por áreas reales sin duplicar cobertura detallada.
@@ -159,6 +177,8 @@ Estado: estado real
 - No comprimas código, borres comentarios útiles ni cortes mecánicamente. Preserva comportamiento, dependencias claras y evita ciclos. Archivos antiguos grandes no autorizan refactorización ajena.
 - Generados, terceros y archivos de bloqueo excluidos; no edites manualmente generados ni terceros. Si solo hay artefacto, informa y obtiene autorización para excepción necesaria.
 
+- Mantén en raíz solo entradas del proyecto, requisitos de tecnología/herramientas, configuración necesaria y archivos convencionales (README, LICENSE, AGENTS.md, manifiestos, locks, entradas CI). Clasifica nuevos archivos por responsabilidad real; no uses raíz como almacén temporal ni muevas rutas exigidas por herramientas solo por reducir archivos. Antes de mover existentes, revisa llamadas, compilación, ejecución, despliegue y convenciones externas; consigue autorización necesaria, sincroniza referencias/mapas y verifica. No crees directorios sin uso real.
+
 ### 4.1 Evaluación de responsabilidades
 
 - Evalúa responsabilidad principal, funciones ajenas, necesidad de dividir e impacto en otros módulos.
@@ -182,6 +202,10 @@ Estado: estado real
 - Genera navegación y subdocumentos según necesidades reales; no precrees autenticación, pagos ni módulos concretos.
 
 - Al inicializar, sustituye el README.md intacto de la plantilla por la presentación del proyecto real. Retira promoción, navegación de idiomas e instrucciones de la plantilla. Usa solo nombre y hechos confirmados; si faltan datos basta el título. No inventes funciones, tecnología, comandos de instalación ni estado de desarrollo. Conserva README personalizado. Sincroniza documentación pública pertinente cuando cambien funciones, uso o instalación reales; no impongas traducciones; modifica GitHub About solo con autorización de inicialización de sección 1 o autorización explícita independiente.
+
+- Directorios dedicados solo contienen su responsabilidad y navegación/adjuntos necesarios: docs/design/product/ diseño de producto, docs/design/technical/ diseño técnico, docs/code-map/ y docs/flow-map/ sus mapas, docs/todo/ tareas reales y archivo. No mezcles documentos ajenos, código de producción, logs temporales, scripts experimentales, compilados ni respaldos duplicados. Clasifica otra documentación duradera bajo docs/ según finalidad; no precrees directorios inútiles.
+- Para conservar HTML de páginas, muestras UI, prototipos interactivos, borradores y adjuntos como referencias, crea docs/design/prototypes/ cuando se necesite y organiza por tema. Marca prototipos de referencia y aísla de código, compilación, rutas y despliegue de producción; no los trates como funcionalidad implementada. Conserva prototipos útiles y procedencia, no borres recursos del usuario al terminar; implementación real en directorios funcionales.
+- Scripts de depuración desechables, verificaciones temporales, logs e intermedios: usa almacenamiento temporal de herramientas o .tmp/ bajo demanda. Primero confirma aislamiento e ignorado Git (p. ej. patrón raíz /.tmp/ en .git/info/exclude local o configuración existente); por defecto sin commit, despliegue, secretos ni dependencias funcionales. Al finalizar limpia solo archivos que generaste para esta tarea y confirmaste innecesarios, y sus directorios vacíos; conserva archivos de otras tareas/usuario. Ante duda informa, sin borrado recursivo forzado. Clasifica scripts reutilizables, pruebas, configuración y evidencias por responsabilidad e indexa cuando proceda; no eludas mantenimiento mediante temporales.
 
 ## 6. todo y aceptación
 
@@ -225,6 +249,8 @@ Aceptación: resultado verificable
 
 - Informa diferencias observadas y evidencia; no restaures ni borres archivos ni cambies comportamiento antes de investigar.
 - Cobertura, excepciones y resultados revisables; comprobador aprobado no sustituye pruebas funcionales, excepciones razonables no autorizan reestructuración ajena.
+
+- Al añadir archivos y en aceptación, comprueba responsabilidad de directorios, necesidad en raíz, aislamiento prototipo/producción, ignorado y limpieza segura temporal, cobertura de mapas y registro de revisión de reglas. Usa programas si aplica para rutas, referencias, diff Git e ignorado; el agente verifica semántica y evidencias no automatizables. No afirmes cumplimiento absoluto por pasar comprobaciones.
 
 ## 8. Límites e informe
 

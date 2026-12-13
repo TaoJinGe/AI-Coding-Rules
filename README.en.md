@@ -7,6 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -31,6 +32,16 @@ Read AGENTS.md and initialize this project in English.
 The agent installs the selected rules, removes unchanged template copies and empty language directories, builds real maps, converts README, sets the applicable GitHub description, archives setup, commits and pushes to your own repository, verifies remote/local consistency, reports and stops. The initialization instruction authorizes only these steps; no second approval is needed, and it does not authorize later development pushes or releases. Permission blockers or user limits are reported honestly. GitHub itself does not run initialization; the instruction above also works with tools that do not automatically read AGENTS.md.
 
 During initialization, the agent replaces an unchanged template README.md with your own project introduction, using confirmed facts only; it preserves a customized README.
+
+## Upgrading an initialized project
+
+Rules upgrades are independent of initialization; they never rebuild the project. No automatic network checks or upgrades by default. See [Releases](https://github.com/TaoJinGe/AI-Coding-Rules/releases) for formal versions and release notes, or subscribe to release notifications.
+
+```text
+Check the latest formal AI Coding Rules release (https://github.com/TaoJinGe/AI-Coding-Rules/releases). If a new version exists, read its upgrade procedure for my locale and safely merge into this project's AGENTS.md and docs/RULES.md, preserving all project properties and custom requirements. Do not reinitialize, edit other files or automatically commit/push; report conflicts first.
+```
+
+Existing older projects can also use this instruction. A check alone changes no files; verify the trusted old baseline and commit behind the new official tag before upgrading, and report conflicts. New users still initialize as above without installing a Skill or extra tools.
 
 ## Why use it?
 
@@ -73,6 +84,8 @@ docs/
 Both maps start at `INDEX.md`. The agent creates child indexes by actual directories and functional domains, each at most 300 lines, recursively without a fixed limit. Read only relevant indexes.
 
 The template stores five localized rule packs in languages/ and five README versions. Only the chosen working language is installed into AGENTS.md and docs/RULES.md; other unchanged template copies are cleaned up once. The template ships only placeholders in map, todo and design directories; initialization creates map entries; business modules are created from actual needs. Your project's public README/UI may independently be multilingual.
+
+Create `docs/design/prototypes/` on demand for page prototypes; use tool temporary storage or `.tmp/` for disposable files and safely clean afterward. Separate production source from design references and keep only necessary root files. Review rules at new tasks, context compaction and recovery rather than mechanically rereading throughout a continuous task.
 
 ## Compatibility and limits
 
