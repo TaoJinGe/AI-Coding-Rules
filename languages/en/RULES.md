@@ -1,6 +1,6 @@
 # AI Coding Rules — project rules
 
-<!-- AI Coding Rules v2.4 | locale: en | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
+<!-- AI Coding Rules v2.5 | locale: en | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
 Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to the relevant project properties and task. AGENTS.md is the execution entry, not a second rule source. No rule authorizes an action outside the user's request.
 
 ## 0. Project properties and applicability
@@ -14,6 +14,11 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 | Public README localization | Pending | Pending |
 | Installer releases | Pending | Pending |
 | Automatic software updates | Pending | Pending |
+| Git commit authorization | Not authorized | This project and specified branch |
+| Git push authorization | Not authorized | This project and specified remote/branch |
+| Formal release authorization | Not authorized | This project and specified release target |
+| Formal release policy | Manual | Release after every accepted push to designated release branch (explicit opt-in) |
+| Release notes localization | Pending | Formal release notes |
 
 - Record actual properties after first index setup and before business development. Types may include website, desktop, mobile, server, library, CLI or other; multiple types are allowed.
 - Set each optional property to enabled, disabled, partially enabled (specify area), not applicable or pending. Do not assume from technology alone; HTML/WebView does not imply SEO.
@@ -26,6 +31,12 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Commit project properties with the project. Record explicit requirements directly rather than asking repeatedly.
 
 - Fixed subsystem identifiers and directory names: `code-map` (code navigation), `flow-map` (functional navigation), `todo` (task tracking). Use these exact lowercase names when referring to the subsystems or paths in project documents; do not alternate spellings or casing. Natural-language explanations do not alter paths. Do not rename existing source-code comment markers because of this convention.
+
+### 0.1 Project-level authorization and applicability
+
+- Authorize Git commit, Git push and formal release separately: unauthorized, one-time or standing authorization. Record standing authorization only when explicitly granted by the user, in project properties and any necessary project notes, with date, repository, remote, branch, operations, conditions and exceptions. Never inherit another repository's authorization or infer it from tool permissions, enabled features or past actions. The user may revoke or narrow it at any time; latest explicit instruction prevails; after revocation use one-time approval.
+- Within valid standing scope no repeated confirmation is needed. Confirm out-of-scope work, high-risk migration, breaking changes, major version upgrades or an explicit pause first. Authorization excludes force-push, history rewriting, bypassing protection, deleting user data, visibility changes and deployment unless separately explicitly authorized and safe. Initialization keeps section 1's one-time limited grant; rules upgrades remain local-only per 1.3, never automatically committed or pushed under standing authorization.
+- Retain disabled or inapplicable optional rule text; skip execution only. Template synchronization must preserve confirmed properties, project constraints and grants. Whenever release policy or authorization is relevant, read section 13.2 even without installers; other optional sections remain applicability-based.
 
 ## 1. Scope, navigation and change workflow
 
@@ -47,13 +58,15 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 4. Read minimum necessary source, complete impact analysis, determine affected modules and required map/design/test updates.
 5. Define the plan and acceptance, create/update todo, then edit business code.
 6. Implement, verify and tick each item; sync affected maps/design/comments and run necessary checks.
-7. Archive after acceptance, commit as authorized and report failed or unrun checks.
+7. Archive todo after acceptance; save verified progress per 6.2, perform applicable authorized release policies, and report failed or skipped checks.
 
 - Do not bypass relevant existing maps to guess source locations or edit code. Repair only relevant missing/stale maps; targeted reads for repair are not full scans.
 - Do not edit business code before impact analysis and todo are complete.
 - Before editing, identify affected files, FLOW_IDs, shared areas/external contracts and which code navigation index, detailed code index, flow navigation index and detailed flow index must change.
 - Record actual index setup and acceptance in the setup todo. Template-created new projects use the initialization closure checks; other projects require user approval. Empty flow maps are valid for projects without functions; do not repeat setup.
 - For explicitly requested full compliance, do not claim success from maps alone. Perform necessary authorized restructuring and verification, reporting unresolved issues and exceptions individually.
+- Before changing any managed project file (source, configuration, scripts, docs, etc.), assess impact proportionately to risk. Behavioral changes require checking related entry points, shared areas, interfaces, state, data and dependencies. Keep low-risk docs work brief; no irrelevant specialist analysis. Do not edit before impact analysis and applicable todo preparation; initial setup, index repair and rule upgrades follow their dedicated procedures without expanding authorization.
+
 
 - After setup, `docs/code-map/INDEX.md` and `docs/flow-map/INDEX.md` must exist; a valid entry explicitly recording an empty state is not missing.
 
@@ -99,6 +112,7 @@ Sections 0–8 are mandatory for project edits. Sections 9–13 apply only to th
 - Preserve actual project layout; do not create framework-style folders or move existing files merely to match an example. Explain reasons, affected files/build/deploy, index updates and verification; obtain approval for directory migration.
 
 - Every in-scope real source file, configuration and other project file that needs navigation must be reachable as a specific file record from `code-map/INDEX.md`; directory summaries cannot substitute for required detail. Record exclusions and reasons; verify coverage, real paths and parent-child reachability during setup and subsequent changes. Never map index files within `docs/code-map/` or `docs/flow-map/` as business source or recursively map rules, design and task documents; brief references at the entry are sufficient.
+- The agent must not unilaterally exclude real business source, runtime configuration or necessary scripts. A necessary exclusion requires explicit user approval or established project rules, with scope and reason recorded. Existing legitimate exclusions for dependencies, generated or temporary files remain; maps do not recursively index themselves.
 - Parent indexes primarily navigate. Even below 300 lines, a directory with more than five files, complex structure or frequent changes must have a separate detailed child index. Do not combine unrelated modules to reduce file count.
 
 ### 2.1 Record format and splitting
@@ -135,6 +149,7 @@ detailed code index (covers app/):
 - Applicable fields must describe actual behavior; plans are explicitly marked planned, never presented as implemented. Non-UI projects use their real entries, not invented frontend/backend fields.
 - Before changing an action, route, command, form, link, popup, upload/download, authentication, save/delete, API, data, state, administration or other flow, inspect its map and linked flows; identify affected interfaces, dependencies and verification.
 - Update affected code-map and flow-map indexes at every relevant level after changes to files, entry points, behavior, API, data/state, permissions, links or relationships. A purely local edit with no map change needs only confirmation, not pointless rewrites.
+- For each functional change, check code navigation/detailed indexes, flow navigation/detailed indexes and related flows individually, even without a new file. Update records whenever actual content changes. If no update is needed, briefly record affected FLOW_IDs (including new/deprecated/none), relevant index paths, check results and necessary evidence in existing todo. Claims of synchronization alone do not constitute acceptance. Do not rewrite unchanged records or create duplicate documents.
 - Preserve obsolete flow records with status deprecated, replacement FLOW_ID (or none), and reason. Historic paths may remain as historical references, not live dependencies.
 - Do not treat a relationship map as the product or architecture specification.
 
@@ -236,6 +251,16 @@ Acceptance: verifiable expected result
 
 - Large tasks use linked IDs such as 002-main-task.md and 002-01-subtask.md; do not tick the parent prematurely.
 
+### 6.2 Git progress checkpoints and synchronization
+
+- Save verified outcomes, not fixed-minute intervals: after each independent accepted task or independently reversible verified stage, preserve code, related maps, design and todo. Commit promptly when authorized; medium/large tasks get reversible commits at verified milestones, not only at project end. Without commit authorization retain local diff, report and request approval as needed; ordinary development requests do not automatically authorize commits.
+- Stage only authorized task paths; inspect Git status, diffs, secrets and required checks. Do not mix user or other-task changes, commit unverified code as completed work, reset or force-push. Use truthful messages; retain unfinished todo, no false archive.
+- With applicable one-time or standing push authorization, normally push after each such valid commit to the designated remote and branch. Before pushing verify destination, local/remote relationship, protection and applicable release policy. No force-push, unilateral default branch switch or bypass of review. Without authorization retain local progress and report, without blocking unrelated development.
+- After push verify remote contains target commit. On failure/unknown result retain local commit, record reason and pending sync; at next authorized work recovery check actual state and safely retry, never duplicate synced pushes. Report divergence/protection/pause, never overwrite. Push, release and deployment are independent; when 13.2's push-triggered release is enabled, complete its closure.
+- If push-triggered release is enabled, read 13.2 before pushing; check release authorization, version availability, release preparation and existing pending releases. If closure is already known to be impossible (missing authorization, user pause, known unavailable release prerequisites), do not push that release branch; retain local commit and report. If blocked only after push, recover per 13.2, never rewrite remote history. Stop affected releases on mismatched targets or concurrent version conflicts.
+- If a linked release is pending for the same release branch, resolve it or report the blocker before another push; never stack pushes unilaterally. Routine successful remote verification may be recorded in the report; do not create repetitive commits just to record successful pushes/releases and trigger endless releases. Recover pending sync/release from existing todo, Git and actual remote state.
+- Verify local task acceptance separately from remote synchronization/release. An authorized commit may contain an accepted task archive, but do not claim remote closure until verified; keep a recoverable task record and do not tick unverified remote items early.
+
 ## 7. Automated checks and tool lifecycle
 
 - Prefer deterministic tools for mechanical checks; the agent interprets anomalies and verifies semantics. Reuse existing linters, tests, build tools and checkers first; create a project-specific script only for recurring checks with practical benefit. No prescribed runtime, script directory or tool dependency.
@@ -251,6 +276,9 @@ Acceptance: verifiable expected result
 - Make coverage, exceptions and results reviewable. A passing checker does not replace business tests, and reasonable exceptions do not justify unrelated restructuring.
 
 - When adding files and at acceptance, verify directory responsibility, root necessity, prototype/production isolation, temporary-file ignore and safe cleanup, map coverage and rule-review records. Use programs where applicable to verify paths, references, Git diff and ignore state; the agent evaluates semantics and execution evidence that cannot be checked mechanically. Do not claim checks guarantee compliance.
+
+- When maintaining/upgrading rules, trace each old and user-supplied original clause to its new location, recording preserved/equivalent/strengthened/weakened/omitted/intentional change and reason. Never weaken mandatory wording, drop conditions, defaults, exceptions or authorization boundaries through compression/translation; semantic changes need explicit maintainer approval. Verify corresponding clauses across five locales, traceability, actual diff and applicable tests before release. Audit records may live in upstream PR; no mandatory extra downstream file.
+- Verify applicable section 4 sizing and responsibility rules, map synchronization evidence, and actual authorized commit/push/release results. For full compliance work inspect all editable source within authorized scope. Plans, checkboxes and claims are not substitutes for actual results.
 
 ## 8. Change boundaries and reporting
 
@@ -307,9 +335,9 @@ State each result; mark N/A where appropriate. Do not replace acceptance with �
 
 ## 12. Public GitHub README localization (only when enabled)
 
-- Public project docs are independent from the internal working language. Agree on supported languages and one source of truth; if using the five-language convention: README.md (chosen base), README.en.md, README.zh-CN.md, README.zh-TW.md, README.es.md, README.ja.md as applicable, no duplicate base language. Existing projects may keep their own names.
+- Public README localization is independent of working language. When enabled, default to five complete languages: README.md (Simplified Chinese source), README.en.md, README.zh-TW.md, README.es.md, README.ja.md. Follow any explicitly agreed alternative languages/base; do not duplicate the base. Preserve existing naming and confirmed languages.
 - Keep navigation order and relative links consistent, mark current language, sync feature/install/use/config/security content from the chosen base, check links and missing translations. Do not change software UI languages merely because README is translated.
-- The upstream AI Coding Rules template itself maintains five complete translations; derived projects do not inherit a requirement to maintain five.
+- AI Coding Rules upstream always maintains five complete translations. Derived projects follow the five-language default or explicitly agreed languages only when localization is enabled; otherwise no mandatory translations.
 
 - For the template's five-language convention, default order is 简体中文 · English · 繁體中文 · Español · 日本語; other projects may adjust for agreed languages.
 - Center the language navigation at the top of each version, bold the current language, use clickable relative links for others, and support mutual switching.
@@ -317,8 +345,8 @@ State each result; mark N/A where appropriate. Do not replace acceptance with �
 
 ## 13. Release and automatic updates (only when enabled and authorized)
 
-- Use SemVer and vX.Y.Z tags for installer releases. Upon explicit release authorization, prefer GitHub Actions for tests/build/package/verification/release when appropriate. A normal commit is not release approval.
-- If CI quota/service fails, use an available equivalent local native environment, Docker or other suitable build environment, preserving the same checks. Upload verified artifacts to GitHub Releases as authorized; never skip checks or claim success if blocked. Report concrete blockers. Create/push formal tags only with release authorization.
+- Formal software releases use SemVer and vX.Y.Z tags. With one-time or valid standing release authorization, default to GitHub Actions automated testing, building, packaging, checking and publishing installers. A normal commit is not a release action or extra authorization; follow the authorized policy in 13.2.
+- If CI quota/service is unavailable, automatically attempt available equivalent native local, Docker or other suitable environments at the same test/build/package/check standards. After local validation upload artifacts to GitHub Releases as authorized; report concrete blockers if impossible, never lower standards or fabricate success. Create/push formal tags only with release approval.
 - Build only supported OS/CPU combinations. Put installers in Release Assets, not Git source history. Release notes cover features, fixes, improvements, downloads, install/update and security; provide direct real asset links categorized by supported OS/architecture and installer/portable formats, with recommended versions when applicable.
 - When public release localization is enabled, prepare localized notes under docs/releases/vX.Y.Z/ before tagging, link to the same tag and back to official release; use ordinary links, not unsupported native language switching or custom JS.
 - Generate/upload SHA256SUMS.txt; verify version, tag, names, checksums, links and actual test/build/release. No false success; protect signing keys/tokens, avoid changing visibility, account for private download authorization and CI permissions/costs; never embed private tokens in client.
@@ -328,8 +356,15 @@ State each result; mark N/A where appropriate. Do not replace acceptance with �
 ### 13.1 Release notes and download acceptance
 
 - With installer releases enabled and authorized, default to GitHub Actions; if quota or service fails, attempt available equivalent local builds, never abandon or reduce checks merely because CI failed.
-- For localized release notes, match README language navigation; write from the agreed base and sync enabled languages.
+- When release notes localization is enabled, default to Simplified Chinese and four other languages; top navigation matches README. Follow an explicitly agreed base or languages. Prepare and commit all translations before tagging; verify same-tag links.
 - Categorize actual assets: Windows by architecture and installer/portable; macOS by supported Universal, Apple Silicon, Intel; Linux by supported architecture and package format.
-- Mark common/recommended versions where applicable; each link goes to a real current-release asset. Do not rely solely on the Assets list.
+- When download artifacts exist, clearly mark common and recommended versions, link directly to real current-version attachments, never rely solely on Assets. If no recommendation is possible, state that truthfully.
 - Never invent platforms, installers, download links, signatures or test results.
 - Use a trusted release source for updates (normally GitHub Releases for GitHub projects); preserve the old version on failure and protect user data, configuration and credentials.
+
+### 13.2 Release authorization, version increments and push-triggered releases
+
+- Manual release is default. Execute release after every designated release-branch push only if user explicitly enables the policy and grants applicable release authorization. Usually main; record actual branch. Standing release authorization is limited to explicit repository/branch/actions/conditions, revocable, and does not authorize push. Otherwise follow separately authorized release tasks.
+- When linked policy is enabled, every authorized push to the designated release branch (fixes, UI adjustments, new features, etc.) must be followed immediately by formal release after acceptance; do not normally finish with pushed code but an old version. Before push determine version/plan and prepare applicable version files and localized notes. After push verify target commit and cloud CI (equivalent local verification if unavailable), tag, publish and validate as authorized; no premature success. Non-installer projects release real applicable source/docs versions without inventing assets.
+- Increment SemVer from actual highest published stable version and all changes: compatible fixes, UI adjustments/optimizations without new functionality increment Z; compatible user-visible new features increment Y and reset Z; incompatible APIs or breaking major changes increment X and reset Y/Z. Mixed changes take highest level; never reuse/overwrite existing versions. Standing authorization covers patch/minor without repeated version/release confirmation; major, breaking changes (data migration, incompatible protocols, removal), unclear authorization or user pause require confirmation. The rules template itself may retain existing vX.Y tags; do not force installer conventions on docs templates.
+- Report actual version, tagged commit, release link, applicable assets/SHA256, CI or equivalent local validation, real signing status and remote verification. If no signing key, state unsigned truthfully; never bypass required signature checks or claim signed. For release failure/network/unknown result report 'pushed, release blocked' where applicable, target commit/version/reason, record pending release in existing todo. On next authorized work recovery verify actual tag, Release and artifacts and safely complete pending release if still authorized; no duplicate publication or moving published tags. Stop on revocation or unknown remote changes.

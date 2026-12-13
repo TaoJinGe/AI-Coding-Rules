@@ -1,6 +1,6 @@
 # AI Coding Rules — 模板初始化入口
 
-<!-- AI Coding Rules v2.4 | template bootstrap | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
+<!-- AI Coding Rules v2.5 | template bootstrap | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
 这是**尚未初始化的多语言模板**，不是已经接入的开发项目。由拥有项目读写权限的 AI Agent 执行；无需安装特定软件或指定脚本环境。初始化完整验证前不得开发业务，无权限时报告阻塞。
 
 ## 选择工作语言 / Choose your working language

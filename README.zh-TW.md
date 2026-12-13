@@ -7,7 +7,7 @@
 <p align="center"><strong>讓AI少走彎路，讓開發不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -15,6 +15,8 @@
 </p>
 
 ---
+
+v2.5 保留彈性程式碼行數、模組化及按需讀取策略；新增階段進度保存、獨立提交/推送/發布授權、可選推送聯動發版、版本遞增及失敗恢復，強化索引同步驗收。預設不自動授權提交、推送或發布；規則升級仍只更新兩份規則。
 
 ## 立即開始
 

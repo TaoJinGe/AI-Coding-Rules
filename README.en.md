@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -15,6 +15,8 @@
 </p>
 
 ---
+
+v2.5 retains adaptive source sizing, modularity and scoped reading. It adds verified progress checkpoints, separate commit/push/release authorization, optional push-triggered releases, version increments and failure recovery, plus stronger map-sync verification. No default commit/push/release grant; rule upgrades still update only two rules files.
 
 ## Get started
 

@@ -1,10 +1,11 @@
 # 專案工作規範 — AI Coding Rules
 
-<!-- AI Coding Rules v2.4 | locale: zh-TW | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
+<!-- AI Coding Rules v2.5 | locale: zh-TW | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
 - 修改專案前必讀 docs/RULES.md 第0～8節；第9～13節僅依適用性讀取。規則缺失或明顯不完整時暫停修改並回報，不自建替代規則。
 - 新工作階段首次開發、獨立新任務、規則變更、可觀察的上下文壓縮、中斷恢復或記憶不確定時，重讀本入口及必讀和適用專項，恢復相關todo；重大變更、驗收前複核相關原文。同一連續任務不機械重讀全文（第1節）。
 - 上游：https://github.com/TaoJinGe/AI-Coding-Rules。僅明確要求時檢查或升級規則，依 docs/RULES.md 第1節獨立升級流程保留屬性和自訂，不重新初始化、不改功能、不自動提交推送。
 - 依第4～5節管理根目錄及專用目錄；原型按需放 docs/design/prototypes/，一次性檔案優先用工具暫存位置或 .tmp/，不污染正式文件與功能程式碼。
+- 依第6.2節保存已驗證開發進度，遵守第0.1節提交、推送及發布授權；正式發布策略適用時（含無安裝包專案）讀第13.2節。規則升級仍只修改本機兩份規則，不自動提交推送。
 - 檢查進行中及已歸檔的導入todo與實際狀態。範本新專案依 docs/RULES.md 第1節完成首次初始化閉環（含限定About更新、提交推送及遠端核驗）；中斷僅恢復未完成步驟。規則已安裝或候選todo已歸檔不代表成功，完成前不開發功能。
 - 核對相關未完成的 `todo`；從 `docs/code-map/INDEX.md` 逐級查找相關檔案，從 `docs/flow-map/INDEX.md` 逐級查找功能相依，讀取相關設計文件；優先讀取最少必要原始碼，依實際相依擴大範圍。
 - 索引缺失時只建立或修復真實索引及導入todo，不捏造檔案或流程、不修改功能程式碼。範本新專案依首次初始化閉環處理；其他既有專案首次導入回報並取得確認後才開發。空專案可無流程，局部缺失只修復相關部分。

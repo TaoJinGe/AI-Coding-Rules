@@ -1,6 +1,6 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.4 | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: v2.4 -->
+<!-- AI Coding Rules v2.5 | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
 Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean aplicables. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad
@@ -14,6 +14,11 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 | README público multilingüe | Pendiente | Pendiente |
 | Publicación de instaladores | Pendiente | Pendiente |
 | Actualización automática | Pendiente | Pendiente |
+| Autorización de commit Git | No autorizada | Proyecto y rama indicada |
+| Autorización de push Git | No autorizada | Proyecto y remoto/rama indicados |
+| Autorización de release formal | No autorizada | Proyecto y destino indicado |
+| Política de release | Manual | Publicar tras cada push aceptado en rama de release (activación explícita) |
+| Localización de notas de release | Pendiente | Notas formales |
 
 - Registra propiedades reales tras la incorporación de índices y antes del desarrollo funcional. Tipos: web, escritorio, móvil, servidor, biblioteca, CLI u otros; pueden coexistir.
 - Indica activado, desactivado, parcial (con área), no aplicable o pendiente. No deduzcas necesidades de la tecnología: HTML/WebView no implica SEO.
@@ -26,6 +31,12 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Guarda las propiedades en Git; registra requisitos explícitos sin preguntar repetidamente.
 
 - Identificadores y directorios fijos: `code-map` (mapa de código), `flow-map` (mapa funcional), `todo` (gestión de tareas). Usa estos nombres exactos en minúsculas al referirte a mecanismos o rutas en documentos; no alternes grafías. Las explicaciones no cambian rutas. No renombres marcas existentes en comentarios de código por esta convención.
+
+### 0.1 Autorización y alcance del proyecto
+
+- Autoriza commit, push y release formal por separado: sin autorización, una vez o permanente. Registra autorización permanente solo si el usuario la concede explícitamente, en propiedades/notas necesarias, con fecha, repositorio, remoto, rama, operaciones, condiciones y excepciones. No heredes permisos de otros repositorios ni los deduzcas de herramientas, funciones activadas o acciones pasadas. Usuario puede revocar o limitar en cualquier momento; última instrucción explícita prevalece; tras revocar vuelve a autorización puntual.
+- Dentro de autorización permanente válida no se repite confirmación. Confirma antes trabajo fuera de alcance, migración de alto riesgo, cambios incompatibles, versión mayor o pausa explícita. No incluye force-push, reescribir historia, eludir protección, borrar datos del usuario, visibilidad o despliegue salvo autorización separada explícita y segura. Inicialización mantiene permiso limitado único de sección 1; actualización de reglas solo local según 1.3, sin commit/push automático por permiso permanente.
+- Conserva texto opcional desactivado/no aplicable, omite solo ejecución. Sincronización de plantilla preserva propiedades confirmadas, restricciones y permisos. Si política o autorización de release es relevante, lee 13.2 incluso sin instaladores; otras secciones según aplicabilidad.
 
 ## 1. Alcance, navegación y ejecución
 
@@ -47,13 +58,15 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 4. Lee código mínimo necesario, completa análisis de impacto, determina módulos y actualizaciones de mapas/diseño/pruebas.
 5. Define plan y aceptación, crea/actualiza todo y luego edita código funcional.
 6. Implementa, verifica y marca cada punto; sincroniza mapas/diseño/comentarios y ejecuta comprobaciones necesarias.
-7. Archiva tras aceptación, realiza commit autorizado e informa verificaciones fallidas o no realizadas.
+7. Archiva todo tras aceptación; guarda progreso verificado según 6.2, ejecuta políticas de release aplicables autorizadas e informa comprobaciones fallidas u omitidas.
 
 - No omitas mapas pertinentes para adivinar ubicaciones o editar. Repara solo mapas faltantes/desactualizados pertinentes; lectura dirigida no es escaneo total.
 - No modifiques código funcional antes de completar análisis y todo.
 - Identifica archivos, FLOW_ID, zonas comunes/contratos externos y qué índice general de código, índice detallado de código, índice general de flujos y índice detallado de flujos deben actualizarse.
 - Registra estado real y aceptación en el todo de incorporación. Los proyectos nuevos de la plantilla siguen las verificaciones del cierre de inicialización; otros requieren aprobación. Los mapas de flujo vacíos son válidos sin funciones; no repitas incorporación.
 - Para conformidad completa solicitada, no declares éxito solo por crear mapas; realiza reestructuración autorizada y verificación, informa excepciones y problemas pendientes individualmente.
+- Antes de modificar cualquier archivo gestionado (fuente, configuración, scripts, docs, etc.), analiza impacto proporcional al riesgo. Cambios de comportamiento requieren comprobar entradas, áreas comunes, contratos, estado, datos y dependencias. Tareas documentales de bajo riesgo se simplifican, sin análisis ajeno. No edites antes de análisis y preparación de todo aplicable; incorporación, reparación de índices y actualización de reglas siguen procedimientos propios sin ampliar autorización.
+
 
 - Tras la incorporación deben existir `docs/code-map/INDEX.md` y `docs/flow-map/INDEX.md`; una entrada válida que documenta estado vacío no se considera ausente.
 
@@ -99,6 +112,7 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Respeta la estructura real; no impongas carpetas de frameworks. Antes de migrar, explica motivo, archivos/compilación/despliegue afectados, índices y verificación; pide aprobación.
 
 - Todo archivo real de código, configuración y demás archivos del proyecto en alcance que requieran navegación debe localizarse como registro concreto desde `code-map/INDEX.md`; resúmenes de directorios no sustituyen detalle exigido. Documenta exclusiones y motivos; verifica cobertura, rutas reales y acceso padre-hijo durante incorporación y cambios. Nunca indexar como código los propios índices de `docs/code-map/` o `docs/flow-map/` ni cartografiar recursivamente reglas, diseño y tareas; basta una referencia breve en la entrada.
+- La IA no excluirá unilateralmente código funcional real, configuración de ejecución ni scripts necesarios. Exclusión necesaria exige autorización explícita o reglas de proyecto confirmadas; registra alcance y motivo. Conserva exclusiones legítimas de dependencias, generados y temporales; mapas no se indexan recursivamente.
 - Índices padres sirven principalmente para navegar. Aun por debajo de 300 líneas, directorios con más de cinco archivos, complejos o de cambios frecuentes requieren un índice hijo detallado independiente. No mezcles módulos ajenos para reducir archivos.
 
 ### 2.1 Formato y división de registros
@@ -135,6 +149,7 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Refleja comportamiento real; planes identificados como tales. No inventes frontend/backend para proyectos sin interfaz.
 - Antes de cambiar acciones, rutas, comandos, formularios, enlaces, diálogos, subida/descarga, autenticación, guardado/borrado, API, datos, estado o administración, consulta mapas y flujos relacionados, interfaces e impacto.
 - Sincroniza los índices pertinentes de code-map y flow-map en cada nivel afectado afectados si cambian archivos, entradas, comportamiento, API, datos/estado, permisos, enlaces o relaciones. Confirma sin reescribir cuando un cambio local no afecta mapas.
+- Cada cambio funcional exige comprobar individualmente índices generales/detallados de código y flujos y relaciones, incluso sin nuevo archivo. Sincroniza registros que cambien. Si no requieren actualización, anota brevemente FLOW_ID afectados (nuevos, obsoletos o ninguno), rutas de índices, resultado y evidencia necesaria en todo existente. No aceptes solo una afirmación de sincronización; no reescribas registros iguales ni dupliques documentos.
 - Conserva flujos obsoletos con estado deprecated, FLOW_ID sustituto (o ninguno) y motivo; rutas históricas no son dependencias vigentes.
 - Los mapas no sustituyen diseño de producto ni arquitectura.
 
@@ -236,6 +251,16 @@ Aceptación: resultado verificable
 
 - Tareas grandes: 002-tarea-principal.md, 002-01-subtarea.md, IDs y enlaces relativos; no marques padre prematuramente.
 
+### 6.2 Puntos de control y sincronización Git
+
+- Guarda resultados verificados, no por minutos: después de cada tarea independiente aceptada o etapa reversible verificada guarda código, mapas, diseño y todo. Con autorización de commit hazlo pronto; tareas medianas/grandes tienen commits reversibles en hitos, no solo al final. Sin permiso conserva diff local, informa y solicita según necesidad; desarrollo normal no autoriza commit automáticamente.
+- Prepara solo rutas autorizadas; revisa estado Git, diff, secretos y comprobaciones necesarias. No mezcles cambios del usuario/otras tareas, no hagas commit de código no verificado como terminado, reset ni force-push. Mensaje veraz, pendientes en todo, no archivo falso.
+- Con permiso puntual o permanente aplicable, push normal tras cada commit válido al remoto y rama indicados. Verifica destino, relación local/remoto, protección y política de release. Sin force-push, cambio unilateral de rama por defecto ni elusión de revisión. Sin permiso conserva progreso local e informa, no bloquees tareas ajenas.
+- Tras push verifica remoto contiene commit objetivo. Fallo/desconocido: conserva commit local, registra motivo y sincronización pendiente; al recuperar trabajo autorizado verifica estado y reintenta con seguridad, no dupliques push sincronizado. Informa divergencia/protección/pausa, no sobrescribas. Push, release y despliegue independientes; si 13.2 activado completa su ciclo.
+- Si release ligado a push está activado, lee 13.2 antes del push; verifica autorización de release, disponibilidad de versión, preparación y releases pendientes. Si ya sabes que no puede completarse (falta permiso, pausa, prerrequisitos no disponibles), no hagas push a esa rama; conserva commit local e informa. Si bloqueo surge después, recupera según 13.2 sin reescribir remoto. Detén releases afectados por destino incorrecto o conflicto concurrente de versión.
+- Si hay release ligado pendiente en la misma rama, resuélvelo o informa bloqueo antes de otro push; no acumules pushes unilateralmente. Verificación remota ordinaria exitosa puede registrarse en informe; no crees commits repetitivos para registrar éxito y provocar releases infinitos. Recupera sincronización/release pendientes desde todo existente, Git y estado remoto real.
+- Verifica aceptación local separada de sincronización/release remoto. Commit autorizado puede incluir archivo de tarea aceptada, pero no declares cierre remoto sin verificar; conserva registro recuperable y no marques pasos remotos sin comprobar.
+
 ## 7. Comprobaciones y herramientas
 
 - Prioriza herramientas deterministas; IA interpreta anomalías y semántica. Reutiliza lint, tests, compilación y comprobadores; crea scripts específicos solo si recurrentes y útiles. Sin runtime, carpeta o dependencia obligatoria.
@@ -251,6 +276,9 @@ Aceptación: resultado verificable
 - Cobertura, excepciones y resultados revisables; comprobador aprobado no sustituye pruebas funcionales, excepciones razonables no autorizan reestructuración ajena.
 
 - Al añadir archivos y en aceptación, comprueba responsabilidad de directorios, necesidad en raíz, aislamiento prototipo/producción, ignorado y limpieza segura temporal, cobertura de mapas y registro de revisión de reglas. Usa programas si aplica para rutas, referencias, diff Git e ignorado; el agente verifica semántica y evidencias no automatizables. No afirmes cumplimiento absoluto por pasar comprobaciones.
+
+- Al mantener/actualizar reglas traza cada cláusula anterior y original aportada a nueva ubicación, registra preservada/equivalente/reforzada/debilitada/omitida/cambio intencional y motivo. No rebajes obligaciones ni elimines condiciones, valores por defecto, excepciones o límites de permiso por compresión/traducción; cambios semánticos requieren aprobación explícita del mantenedor. Verifica cláusulas de cinco idiomas, trazabilidad, diff y pruebas aplicables antes de release; registro puede quedar en PR de origen, no archivos extra obligatorios en derivados.
+- Verifica reglas aplicables de tamaño y responsabilidad de sección 4, evidencia de sincronización y resultados reales de commit/push/release autorizados. Cumplimiento integral comprueba toda fuente editable del alcance autorizado; planes, casillas y declaraciones no sustituyen resultados.
 
 ## 8. Límites e informe
 
@@ -307,9 +335,9 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 
 ## 12. README público multilingüe (si activado)
 
-- Independiente del idioma interno. Acuerda idiomas y base única; convención de cinco idiomas: README.md (base), README.en.md, README.zh-CN.md, README.zh-TW.md, README.es.md, README.ja.md según necesidad sin duplicar base; conserva convenciones existentes.
+- README público independiente del idioma interno. Si localización activada, cinco idiomas completos por defecto: README.md (chino simplificado base), README.en.md, README.zh-TW.md, README.es.md, README.ja.md. Respeta otros idiomas/base explícitamente acordados, sin duplicar base; conserva convenciones e idiomas confirmados.
 - Orden y enlaces relativos coherentes, idioma actual marcado; sincroniza funciones, instalación, uso, configuración y seguridad; comprueba enlaces/traducciones. No alteres UI por traducir README.
-- La plantilla original mantiene cinco traducciones completas; derivados no están obligados.
+- AI Coding Rules origen mantiene siempre cinco traducciones completas. Derivados siguen cinco idiomas por defecto o alcance acordado solo si localización activada; si no, no se exige.
 
 - Para la convención de cinco idiomas de la plantilla: 简体中文 · English · 繁體中文 · Español · 日本語; otros proyectos adaptan según idiomas acordados.
 - Centra navegación arriba de cada versión; idioma actual en negrita, otros con enlaces relativos clicables; todas las versiones se interconectan.
@@ -317,8 +345,8 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 
 ## 13. Release y actualización (si activado y autorizado)
 
-- Instaladores: SemVer y tags vX.Y.Z. Con autorización explícita, prioriza GitHub Actions para probar, compilar, empaquetar, verificar y publicar si conviene. Commit normal no autoriza release.
-- Si CI sin cuota/servicio, usa entorno local nativo, Docker u otro equivalente disponible, mismos estándares. Sube artefactos verificados a GitHub Releases según autorización; no omitas comprobaciones ni inventes éxito; informa bloqueos. Tags formales solo con autorización.
+- Releases formales de software usan SemVer y tags vX.Y.Z. Con permiso puntual o permanente válido, GitHub Actions por defecto prueba, compila, empaqueta, verifica y publica instaladores. Commit normal no es release ni permiso adicional; sigue política autorizada 13.2.
+- Si CI sin cuota/servicio, intenta automáticamente entornos equivalentes disponibles nativos locales, Docker u otros, con mismos estándares de pruebas/compilación/empaquetado/verificación. Tras validación local sube artefactos a GitHub Releases según autorización; si imposible informa bloqueo, no bajes estándares ni inventes éxito. Tags formales solo con release autorizado.
 - Solo SO/CPU compatibles; instaladores en Release Assets, no historial fuente. Notas: novedades, correcciones, mejoras, descargas, instalación, actualización, seguridad; enlaces directos reales por SO/arquitectura/formato instalador/portable y versión recomendada si aplica.
 - Si notas multilingües activadas, prepara traducciones docs/releases/vX.Y.Z/ antes del tag; enlaza mismo tag y release oficial, sin JS ni selector nativo inexistente.
 - Genera/sube SHA256SUMS.txt; verifica versión, tag, nombres, sumas, enlaces y pruebas/build/release reales. Protege claves de firma/tokens, visibilidad, autorización de descargas privadas, permisos/costes CI; no incrustes tokens privados en cliente.
@@ -328,8 +356,15 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 ### 13.1 Notas y aceptación de descargas
 
 - Con instaladores activados y release autorizado, GitHub Actions por defecto; si falla cuota/servicio intenta build local equivalente disponible, sin abandonar ni bajar estándares.
-- Notas localizadas: navegación igual a README; escribe desde base acordada y sincroniza idiomas activos.
+- Localización de notas activada: chino simplificado y otros cuatro idiomas por defecto; navegación superior igual a README. Si base/idiomas acordados distintos, sincronízalos. Prepara y versiona traducciones antes del tag y verifica enlaces al mismo tag.
 - Clasifica archivos reales: Windows por arquitectura e instalador/portable; macOS Universal, Apple Silicon, Intel según soporte; Linux por arquitectura/formato soportado.
-- Marca versiones comunes/recomendadas cuando proceda; enlaces directos a archivos reales de la versión actual, no solo lista Assets.
+- Con artefactos descargables, marca claramente versiones comunes/recomendadas; enlaces directos a adjuntos reales actuales, no solo Assets. Sin recomendación posible, indícalo.
 - No inventes plataformas, instaladores, enlaces, firmas ni pruebas.
 - Usa fuente confiable de actualización (normalmente GitHub Releases para proyectos GitHub); conserva versión anterior ante fallo y protege datos, configuración y credenciales.
+
+### 13.2 Autorización de release, incrementos y publicación ligada a push
+
+- Release manual por defecto. Publicar tras cada push a rama de release solo con activación explícita del usuario y autorización aplicable. Normalmente main; registra rama real. Permiso permanente limitado a repositorio/rama/operaciones/condiciones explícitos, revocable, no autoriza push. Sin enlace, sigue tareas de release autorizadas.
+- Si política activada, cada push autorizado a rama indicada (arreglos, UI, nuevas funciones, etc.) requiere release formal inmediato tras aceptación; no termines normalmente con código subido y versión antigua. Antes de push decide versión/plan, prepara archivos de versión y notas localizadas aplicables. Tras push verifica commit y CI nube (local equivalente si no disponible), etiqueta, publica y valida según autorización; no declares éxito antes. Sin instaladores publica versión real de código/docs aplicable sin inventar adjuntos.
+- Desde mayor versión estable realmente publicada y todos los cambios, incrementa SemVer: correcciones compatibles/ajustes UI u optimización sin función nueva incrementan Z; nuevas funciones visibles compatibles incrementan Y y reinician Z; API incompatible o cambios mayores incompatibles incrementan X y reinician Y/Z. Cambios mixtos toman nivel mayor, no reutilices/sobrescribas versiones. Permiso permanente cubre patch/minor sin confirmar repetidamente; major, cambios incompatibles (migración de datos, protocolos, eliminación), permiso dudoso o pausa requieren confirmar. Plantilla de reglas puede conservar tags vX.Y, no impongas normas de instalador a docs.
+- Reporta versión real, commit etiquetado, enlace de release, adjuntos/SHA256 aplicables, CI o validación local equivalente, estado real de firma y verificación remota. Sin clave indica sin firma; no eludas verificación exigida ni inventes firma. Fallo/red/resultado desconocido: informa 'push realizado, release bloqueado' si aplica, commit/versión/motivo, registra pendiente en todo existente. Al recuperar trabajo autorizado verifica tag, Release y artefactos y completa si aún autorizado; sin duplicar ni mover tags publicados. Detén ante revocación o cambios remotos desconocidos.

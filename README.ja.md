@@ -7,7 +7,7 @@
 <p align="center"><strong>AIの遠回りを減らし、開発をコントロールする</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.4</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -15,6 +15,8 @@
 </p>
 
 ---
+
+v2.5は柔軟な行数、モジュール化、必要範囲読込を維持。検証済進捗、個別commit/push/公開承認、任意push連動公開、版増分、失敗復旧を追加し索引同期検証を強化。既定でcommit/push/公開を承認しない。ルール更新は2ファイルのみ。
 
 ## すぐ始める
 
