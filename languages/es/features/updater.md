@@ -1,0 +1,5 @@
+## Actualización de software
+- Ajustes muestra versión actual, comprobación manual, nueva versión, cambios y botón de descargar/instalar. Al pulsarlo, descarga el instalador estable de plataforma/arquitectura correcta, muestra progreso/cancelación, verifica origen, versión, firma/integridad y abre el asistente nativo.
+- No instales sin consentimiento. Informa fallos de red, integridad, firma, permisos o instalación y conserva versión anterior y datos. No ejecutes artefactos sin verificar, incluyas tokens privados ni eludas firmas. Las apps gestionadas por tiendas usan el canal oficial sin duplicar autoactualización.
+- Actualización automática activada: tecnología y origen confiables, verifica firma/integridad, distingue firma de paquete y del SO, conserva versión anterior ante fallo y protege datos/configuración/credenciales. No inventes estado de firma.
+- Usa fuente confiable de actualización (normalmente GitHub Releases para proyectos GitHub); conserva versión anterior ante fallo y protege datos, configuración y credenciales.

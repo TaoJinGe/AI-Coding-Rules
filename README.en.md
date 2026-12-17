@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6 candidate · v2.5 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.5 retains adaptive source sizing, modularity and scoped reading. It adds verified progress checkpoints, separate commit/push/release authorization, optional push-triggered releases, version increments and failure recovery, plus stronger map-sync verification. No default commit/push/release grant; rule upgrades still update only two rules files.
+The v2.6 candidate retains v2.5 core rules and adds deterministic product/platform/capability assembly, five-language project READMEs, local-first CI and unified release notes. Not a formal release.
 
 ## Get started
 
@@ -25,15 +25,15 @@ A free GitHub template for AI coding agents. Start your own project with a ready
 1. On this repository's GitHub page, click **Use this template → Create a new repository**.
 2. Enter your own project name, choose public or private, and create it. You now own an independent repository, not a fork.
 3. Clone your new repository to your computer (GitHub's **Code** button gives the clone URL), then open the project in your AI coding tool.
-4. Send the following instruction to an agent with file read/write access:
+4. Send your first actionable development task (with target and platform), or explicitly request setup:
 
 ```text
 Read AGENTS.md and initialize this project in English.
 ```
 
-The agent installs the selected rules, removes unchanged template copies and empty language directories, builds real maps, converts README, sets the applicable GitHub description, archives setup, commits and pushes to your own repository, verifies remote/local consistency, reports and stops. The initialization instruction authorizes only these steps; no second approval is needed, and it does not authorize later development pushes or releases. Permission blockers or user limits are reported honestly. GitHub itself does not run initialization; the instruction above also works with tools that do not automatically read AGENTS.md.
+The agent selects modules using a fixed manifest, assembles exact text and verifies it, cleans unchanged unused originals, builds real maps and five project READMEs, sets applicable GitHub About, archives, commits, pushes and verifies. Stop if setup alone was requested; otherwise continue the original authorized task. The first actionable task or explicit setup authorizes only these operations, subject to user/tool limits, not later commits/pushes/releases/deployments. GitHub does not execute setup; agents that do not automatically read AGENTS.md need an explicit instruction.
 
-During initialization, the agent replaces an unchanged template README.md with your own project introduction, using confirmed facts only; it preserves a customized README.
+Generate five README languages by default; preserve custom content and use confirmed facts. About is one field in the public language or concise bilingual form. Explicit opt-outs and alternative languages are supported.
 
 ## Upgrading an initialized project
 
@@ -85,15 +85,15 @@ docs/
 
 Both maps start at `INDEX.md`. The agent creates child indexes by actual directories and functional domains, each at most 300 lines, recursively without a fixed limit. Read only relevant indexes.
 
-The template stores five localized rule packs in languages/ and five README versions. Only the chosen working language is installed into AGENTS.md and docs/RULES.md; other unchanged template copies are cleaned up once. The template ships only placeholders in map, todo and design directories; initialization creates map entries; business modules are created from actual needs. Your project's public README/UI may independently be multilingual.
+languages/ holds five localized cores and product/platform/capability modules; bootstrap/ holds the manifest and assembler/verifier. Read only selected locale/applicable modules, copy exact text, then remove verified unchanged unused template originals and empty directories. Retain only root AGENTS.md and docs/RULES.md as rules. Maps, todo and design follow actual needs. Upgrades still edit only two rules without reinitializing.
 
 Create `docs/design/prototypes/` on demand for page prototypes; use tool temporary storage or `.tmp/` for disposable files and safely clean afterward. Separate production source from design references and keep only necessary root files. Review rules at new tasks, context compaction and recovery rather than mechanically rereading throughout a continuous task.
 
 ## Compatibility and limits
 
-Stack-agnostic: web, desktop, mobile, backend, libraries, CLI and other maintained projects. Works with agents that can read and edit project files (such as Codex, Cursor and Claude Code with explicit AGENTS.md instructions as needed). No forced runtime or checker script; reuse existing tooling and create recurring checks only when useful. Rules guide agents; they do not guarantee compliance, lower token use or bug-free code. Small demos may not need the full workflow.
+Stack-agnostic; mixed projects select multiple and unknown types use common rules. The assembler uses Python 3.8+ stdlib, not a project runtime dependency. Report blockers if verification is unavailable. No guarantee of absolute compliance, token savings or bug-free code.
 
-[Read the complete English rules](languages/en/RULES.md)
+[English core rules](languages/en/RULES.md) · [Module selection and assembly](bootstrap/README.md)
 
 ## License
 

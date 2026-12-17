@@ -1,7 +1,7 @@
 # Instrucciones del proyecto — AI Coding Rules
 
-<!-- AI Coding Rules v2.5 | locale: es | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
-- Antes de editar, lee docs/RULES.md 0–8 y solo las secciones 9–13 aplicables. Si faltan reglas, detén ediciones e informa.
+<!-- AI Coding Rules v2.6-candidate | locale: es | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+- Antes de editar lee docs/RULES.md 0–8 y módulos ensamblados aplicables; incorpora módulos necesarios solo con permiso separado y fuente confiable según 1.3. Si faltan reglas, detén e informa; no inventes sustitutos.
 - Al comenzar desarrollo en sesión nueva, tarea independiente, cambio de reglas, compactación observable, recuperación o recuerdo dudoso, relee esta entrada y reglas obligatorias/pertinentes, recupera todo; revisa originales antes de cambios mayores y aceptación. No releas mecánicamente todo en tarea continua (sección 1).
 - Origen: https://github.com/TaoJinGe/AI-Coding-Rules. Comprueba o actualiza reglas solo a petición explícita, siguiendo procedimiento independiente de sección 1 de docs/RULES.md; conserva propiedades/personalizaciones, sin reinicializar, editar funcionalidad ni commit/push automático.
 - Gestiona raíz y directorios dedicados según secciones 4–5; prototipos en docs/design/prototypes/ bajo demanda, desechables en temporales de herramientas o .tmp/, sin contaminar documentos ni código de producción.

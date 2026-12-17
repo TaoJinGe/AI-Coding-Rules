@@ -1,7 +1,7 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.5 | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
-Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean aplicables. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
+<!-- AI Coding Rules v2.6-candidate | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+Lee las secciones 0–8 antes de editar; lee los módulos ensamblados solo cuando sean aplicables a las propiedades y tarea. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad
 
@@ -9,6 +9,10 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 | --- | --- | --- |
 | Idioma de trabajo | Español | Documentos internos, índices, todo |
 | Tipo de proyecto | Pendiente | Pendiente |
+| Plataformas objetivo | Pendiente | Destinos reales, selección múltiple |
+| Módulos | Pendiente de incorporación | Manifiesto fijo; registra selección/exclusiones en procedencia y todo |
+| Idiomas de interfaz | Pendiente | Cinco por defecto para software instalable, ajustable |
+| CI | Local primero | Nube complementaria cuando aplique |
 | SEO | Pendiente | Pendiente |
 | Navegación en pestaña nueva | Pendiente | Pendiente |
 | README público multilingüe | Pendiente | Pendiente |
@@ -21,6 +25,7 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 | Localización de notas de release | Pendiente | Notas formales |
 
 - Registra propiedades reales tras la incorporación de índices y antes del desarrollo funcional. Tipos: web, escritorio, móvil, servidor, biblioteca, CLI u otros; pueden coexistir.
+- En la primera inicialización determina producto, plataformas y capacidades a partir de tarea explícita y hechos verificables. Selecciona mediante bootstrap/manifest.json y excepciones explícitas; varios tipos pueden coexistir, tipos desconocidos usan reglas comunes. Pregunta solo por hechos esenciales ambiguos; no infieras plataformas del entorno o tecnología. Valores por defecto documentados no autorizan releases.
 - Indica activado, desactivado, parcial (con área), no aplicable o pendiente. No deduzcas necesidades de la tecnología: HTML/WebView no implica SEO.
 - Consulta propiedades antes de modificar y verifica después. Pregunta solo por incógnitas pertinentes; no actives funciones opcionales sin confirmar ni bloquees trabajo ajeno.
 - Cambia propiedades establecidas solo por solicitud expresa. Al actualizar la plantilla conserva propiedades y extensiones reales.
@@ -36,7 +41,7 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 
 - Autoriza commit, push y release formal por separado: sin autorización, una vez o permanente. Registra autorización permanente solo si el usuario la concede explícitamente, en propiedades/notas necesarias, con fecha, repositorio, remoto, rama, operaciones, condiciones y excepciones. No heredes permisos de otros repositorios ni los deduzcas de herramientas, funciones activadas o acciones pasadas. Usuario puede revocar o limitar en cualquier momento; última instrucción explícita prevalece; tras revocar vuelve a autorización puntual.
 - Dentro de autorización permanente válida no se repite confirmación. Confirma antes trabajo fuera de alcance, migración de alto riesgo, cambios incompatibles, versión mayor o pausa explícita. No incluye force-push, reescribir historia, eludir protección, borrar datos del usuario, visibilidad o despliegue salvo autorización separada explícita y segura. Inicialización mantiene permiso limitado único de sección 1; actualización de reglas solo local según 1.3, sin commit/push automático por permiso permanente.
-- Conserva texto opcional desactivado/no aplicable, omite solo ejecución. Sincronización de plantilla preserva propiedades confirmadas, restricciones y permisos. Si política o autorización de release es relevante, lee 13.2 incluso sin instaladores; otras secciones según aplicabilidad.
+- Instala solo módulos aplicables en proyectos derivados, sin copiar texto ajeno; lee los instalados según tarea. Conserva propiedades, restricciones y permisos confirmados al sincronizar. Lee 13.2 si hay política/autorización de release; si falta un módulo necesario, incorpóralo desde fuente confiable con autorización separada según 1.3, sin inventarlo.
 
 ## 1. Alcance, navegación y ejecución
 
@@ -70,12 +75,13 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 
 - Tras la incorporación deben existir `docs/code-map/INDEX.md` y `docs/flow-map/INDEX.md`; una entrada válida que documenta estado vacío no se considera ausente.
 
-- **Primera inicialización de proyecto nuevo de plantilla (autorización limitada única)**: La solicitud explícita de inicializar autoriza instalar reglas elegidas, eliminar copias de plantilla verificadas intactas y directorios de idioma vacíos, convertir README, crear mapas reales y todo, actualizar descripción del repositorio objetivo, hacer commit y push normal de estos cambios. No requiere segunda aprobación. Prevalecen límites explícitos (solo local, sin push, etc.). No autoriza migraciones de proyectos existentes, desarrollo posterior, releases, despliegues ni otros repositorios.
+- **Primera inicialización de proyecto nuevo de plantilla (autorización limitada única)**: La solicitud explícita de inicializar o la primera solicitud de desarrollo efectiva en un proyecto nuevo de plantilla propio y verificado, sin restricción contraria, autoriza instalar reglas elegidas, eliminar copias de plantilla verificadas intactas y directorios de idioma vacíos, convertir README, crear mapas reales y todo, actualizar descripción del repositorio objetivo, hacer commit y push normal de estos cambios. No requiere segunda aprobación. Prevalecen límites explícitos (solo local, sin push, etc.). No autoriza migraciones de proyectos existentes, desarrollo posterior, releases, despliegues ni otros repositorios.
 - Crea o recupera todo de incorporación: idioma, versión, base fiable de plantilla original, repositorio remoto objetivo y rama predeterminada, commit inicial, alcance autorizado, rutas permitidas, verificación de pasos y estado de push. Verifica proyecto nuevo propio de plantilla, nunca plantilla de origen (incluido nombre anterior, sin distinguir mayúsculas); direcciones de lectura y push deben identificar el mismo repositorio y rama actual ser la predeterminada. Primera ejecución exige árbol limpio, sincronizado y origen demostrable. Al recuperar, solo cambios registrados; detén operación afectada e informa cambios del usuario, divergencia remota o ambigüedad. HEAD actual solo no prueba archivos intactos.
-- Instala reglas, convierte README intacto y conserva contenido personalizado. Compara cada archivo de idioma y README alternativo con base fiable antes de eliminar; elimina fuente AGENTS.md elegida después de instalar en raíz. Inspecciona sistema de archivos real, incluidos ocultos, y elimina subdirectorios de idioma vacíos de abajo arriba y languages vacío; Git no rastrear directorios vacíos no justifica omitir. Conserva directorios no vacíos con archivos del usuario e informa por qué; sin borrado recursivo forzado. Recupera originales faltantes desde base fiable; no inventes reglas ni sobrescribas cambios.
+- Instala reglas y convierte README intactos; genera por defecto cinco README de proyecto según sección 12, conservando personalizaciones. Compara cada archivo de idioma, módulo, archivo bootstrap y README alternativo no usado con base confiable; elimina solo originales intactos ya innecesarios, nunca README convertidos. Instala AGENTS.md raíz y verifica reglas/procedencia antes de limpiar; inspecciona ocultos y elimina directorios vacíos de abajo arriba. Conserva archivos del usuario e informa, sin borrado recursivo forzado. Recupera originales ausentes de base confiable, sin inventar ni sobrescribir.
+- Usa manifiesto fijo y ensamblador determinista para seleccionar texto original exacto de base confiable; prohíbe a IA reformular, resumir, reordenar o renumerar. Solo rellena propiedades explícitas y procedencia. Verifica hashes Git, SHA-256, orden, dependencias y referencias; registra IDs, exclusiones, commit exacto, hash de salida y comando reproducible. Genera y verifica candidatos byte a byte antes de instalar/limpiar; informa bloqueos si faltan herramientas o verificación, sin reemplazar por resumen manual.
 - Crea entradas reales de ambos mapas y subíndices necesarios; verifica cobertura, enlaces, versión/idioma, README, limpieza, todo, ausencia de secretos y cambios funcionales. En GitHub, si description de About objetivo está vacía o es demostrablemente la original de plantilla, reemplázala por información confirmada; si solo conoces nombre del repositorio, usa ese nombre, sin inventar funciones ni estado. Conserva descripción personalizada; no cambies homepage, topics, visibilidad ni otros ajustes. Verifica resultado con herramientas GitHub ya autorizadas; falta de permiso o verificación es bloqueo, no ampliación de permisos ni éxito. Ajustes exclusivos GitHub no aplican a otros remotos.
 - Tras aceptación local y verificación aplicable de descripción remota, archiva todo (indica verificación remota pendiente), prepara solo rutas permitidas, revisa diff por alcance y secretos, haz commit y push normal sin force a rama predeterminada verificada. Antes de push revisa commits remotos inesperados; nunca sobrescribas trabajo remoto, eludas protección, reescribas historia, cambies remoto ni crees release. Consulta commit y árbol remotos reales después de push, verifica igualdad con HEAD local, árbol limpio, reglas/README/mapas/archivo presentes y copias de plantilla eliminadas. Declara inicialización completa solo al superar todo y About aplicable. Archivo registra pasos previos a push realizados, no éxito remoto prematuro. Si push falla o resultado desconocido, conserva commits locales y progreso real, informa incompleto; recupera con registro (incluso todo candidato archivado) y estado remoto real, actualizando registros con commit nuevo normal si hace falta, sin repetir pasos completos.
-- Si se pide solo local, informa finalización local y pasos remotos no ejecutados. Sin remoto o permiso, informa bloqueo salvo autorización solo local. Detente tras inicializar, espera nueva tarea funcional, no otra aprobación; no desarrolles antes de completar. Otros proyectos conservan aprobación inicial y autorización independiente de commit/push.
+- Si se pide solo local, informa finalización local y pasos remotos no ejecutados. Sin remoto o permiso, informa bloqueo salvo autorización solo local. Si solo se pidió inicialización, detente al terminar; si ya se autorizó desarrollo, continúa la tarea original tras verificar la incorporación. No repitas aprobación de inicialización; no desarrolles antes de completar. Otros proyectos conservan aprobación inicial y autorización independiente de commit/push.
 
 - Explicita el criterio de archivo: pasos locales verificados; cierre remoto demostrado por el commit de inicialización que introduce el archivo alcanzable desde la rama remota predeterminada indicada (primer push aún exige igualdad HEAD/árbol). Avances remotos posteriores normales no invalidan incorporación. No repitas push, limpieza ni About tras completar. Solo local explícito no exige comprobar dirección remota/rama predeterminada; omite operaciones remotas expresamente prohibidas e informa.
 
@@ -95,6 +101,7 @@ Lee las secciones 0–8 antes de editar; las secciones 9–13 solo cuando sean a
 - Conserva reglas personalizadas, valores reales de propiedades, idioma de trabajo y restricciones existentes. Si hay conflicto, semántica ambigua o cambio necesario de restricciones del usuario, muestra conflicto y propuesta; sin aprobación explícita no apliques versiones en conflicto ni adelantes marcadores. Valida ambos candidatos juntos en memoria o ubicación temporal segura antes de actualizar; si falla, revierte solo tus escrituras, no archivos del usuario.
 - No reinicialices, reconstruyas mapas, modifiques código funcional, README, About, LICENSE, configuración, registro de inicialización, todo existente o diseño; no migres directorios ni crees nueva estructura excepto almacenamiento temporal. Alinear estructura o aplicar normas nuevas que exijan cambios funcionales requiere tarea aparte autorizada, no migración implícita.
 - Verifica que solo cambian las dos reglas como previsto, versión/idioma/referencias/integridad coinciden y propiedades/personalizaciones se conservan. Actualiza ambos marcadores y procedencia (commit exacto, sin credenciales), conserva base anterior trazable mediante historial Git o diff revisable. Misma versión no cambia sin autorización de migración; bajar versión, mismo número con origen distinto o cambiar idioma requiere aprobación aparte. Informa versión anterior/nueva, commit, contenido conservado, conflictos, verificaciones y reversión; por defecto deja diff local, commit/push solo con autorización explícita separada.
+- Actualización modular: reconstruye base oficial instalada antigua desde commit confiable exacto y selección/exclusiones registradas; versiones no modulares usan dos archivos oficiales originales. Genera candidato nuevo con el mismo alcance/propiedades confirmados y rastrea cláusulas antiguas; nuevos defaults no sustituyen decisiones previas. Fusión de tres vías solo conserva personalizaciones confirmadas, no reescribe módulos libremente. Añadir/quitar módulos requiere autorización separada, ensamblaje de manifiesto confiable y verificación de dependencias; conserva cambios, actualiza procedencia, no reinicialices ni borres archivos funcionales automáticamente.
 
 ## 2. Mapa de código (code-map)
 
@@ -216,7 +223,7 @@ Estado: estado real
 - Diseños son conocimiento vigente, no copia de mapas. Registra decisiones funcionales/técnicas confirmadas e impactos necesarios para evitar cambios silenciosos de requisitos anteriores.
 - Genera navegación y subdocumentos según necesidades reales; no precrees autenticación, pagos ni módulos concretos.
 
-- Al inicializar, sustituye el README.md intacto de la plantilla por la presentación del proyecto real. Retira promoción, navegación de idiomas e instrucciones de la plantilla. Usa solo nombre y hechos confirmados; si faltan datos basta el título. No inventes funciones, tecnología, comandos de instalación ni estado de desarrollo. Conserva README personalizado. Sincroniza documentación pública pertinente cuando cambien funciones, uso o instalación reales; no impongas traducciones; modifica GitHub About solo con autorización de inicialización de sección 1 o autorización explícita independiente.
+- Al inicializar, sustituye el README.md intacto de la plantilla por la presentación del proyecto real. Retira promoción, navegación de idiomas e instrucciones de la plantilla. Usa solo nombre y hechos confirmados; si faltan datos basta el título. No inventes funciones, tecnología, comandos de instalación ni estado de desarrollo. Conserva README personalizado. Sincroniza documentación pública pertinente cuando cambien funciones, uso o instalación reales; usa cinco idiomas por defecto según sección 12 salvo exclusión o alternativa explícita; modifica GitHub About solo con autorización de inicialización de sección 1 o autorización explícita independiente.
 
 - Directorios dedicados solo contienen su responsabilidad y navegación/adjuntos necesarios: docs/design/product/ diseño de producto, docs/design/technical/ diseño técnico, docs/code-map/ y docs/flow-map/ sus mapas, docs/todo/ tareas reales y archivo. No mezcles documentos ajenos, código de producción, logs temporales, scripts experimentales, compilados ni respaldos duplicados. Clasifica otra documentación duradera bajo docs/ según finalidad; no precrees directorios inútiles.
 - Para conservar HTML de páginas, muestras UI, prototipos interactivos, borradores y adjuntos como referencias, crea docs/design/prototypes/ cuando se necesite y organiza por tema. Marca prototipos de referencia y aísla de código, compilación, rutas y despliegue de producción; no los trates como funcionalidad implementada. Conserva prototipos útiles y procedencia, no borres recursos del usuario al terminar; implementación real en directorios funcionales.
@@ -264,7 +271,7 @@ Aceptación: resultado verificable
 ## 7. Comprobaciones y herramientas
 
 - Prioriza herramientas deterministas; IA interpreta anomalías y semántica. Reutiliza lint, tests, compilación y comprobadores; crea scripts específicos solo si recurrentes y útiles. Sin runtime, carpeta o dependencia obligatoria.
-- Según alcance: tamaño, cobertura/rutas inválidas/duplicación de mapas, definiciones FLOW_ID únicas y referencias válidas, enlaces locales, ID/archivo/casillas todo, secretos, diff, dependencias inválidas/cíclicas, sintaxis/tipos, pruebas/compilación. Secciones 9–13 según propiedades.
+- Según alcance: tamaño, cobertura/rutas inválidas/duplicación de mapas, definiciones FLOW_ID únicas y referencias válidas, enlaces locales, ID/archivo/casillas todo, secretos, diff, dependencias inválidas/cíclicas, sintaxis/tipos, pruebas/compilación. Módulos instalados según propiedades.
 - Compara rutas reales con cobertura declarada; distingue resúmenes de entradas, referencias de definiciones e historia obsoleta de enlaces activos. Respeta exclusiones/excepciones. Diferencia no implica error ni obliga a restaurar/borrar.
 - Comprobadores solo informan por defecto, sin correcciones o borrados automáticos, lecturas masivas por IA ni secretos en salida. Resultados breves y accionables; IA investiga, corrige código o documentos pertinentes y repite comprobación afectada.
 - Prueba comprobadores nuevos/modificados con casos normales, anómalos y excluidos: altas/bajas/movimientos con y sin mapa actualizado, ID duplicado, referencia repetida válida, flujo obsoleto, archivo exento. Compara esperado/real; documenta cobertura, límites y uso; no prometas exactitud total.
@@ -302,69 +309,3 @@ Indica cada resultado o no aplicable; “todo hecho” no sustituye aceptación.
 - todo completado, verificado y archivado.
 - Propiedades y reglas opcionales aplicables.
 - Riesgos restantes, revisión manual y estado commit/push.
-
-## 9. Frontend y zonas comunes (si aplica)
-
-- Identifica fuente, plantilla/estilo/script común o privado y generado. Temas, layout, navegación, cabecera/pie/lateral, diálogos, formularios, subida, historial, API, selector de idioma, tarjetas y botones reutilizables tienen impacto amplio; marca páginas afectadas.
-- Prefiere estilo privado para cambios locales; común solo para reutilización semántica. No contamines estilos comunes; comprueba dependencias de selectores.
-- Sin aprobación no alteres jerarquía DOM común, class/id/data-*, nombres de campos, significado/destino de botones, compatibilidad ni contenido privado en plantilla común.
-- Conserva estilo, móvil, diálogos, subida, historial, configuración API, campos/parámetros/rutas de envío, navegación y coherencia entre idiomas; verifica variantes afectadas.
-- Pestaña nueva solo en áreas activadas que necesitan preservar página anterior. Navegación normal, login/registro, anclas, tabs, diálogos y flujos continuos mantienen comportamiento. Usa noopener, conserva destinos e idiomas; no es técnica SEO.
-
-- Antes de editar estilos comunes evalúa varias páginas, móvil e interacciones compartidas; verifica primero si bastan estilos privados.
-- índice detallado de código debe identificar páginas o áreas controladas por cada zona común.
-- Para nueva pestaña usa, cuando proceda, `<a target="_blank" rel="noopener">` o `window.open(url, '_blank', 'noopener')`; verifica comportamiento según tecnología.
-
-## 10. SEO (si activado)
-
-- Contenido público indexable: title, description, H1 semántico, canonical, hreflang si variantes, sitemap, robots y datos estructurados pertinentes. Verifica acceso, rastreo, enlaces y alcance.
-- Sistemas internos, áreas autenticadas, UI de software y API normalmente sin SEO; no añadas configuración especial fuera del objetivo; títulos, semántica, accesibilidad y seguridad normales siguen aplicando.
-- Páginas públicas no indexables: noindex según necesidad; datos privados con autenticación/control de acceso. robots/noindex no son seguridad.
-- No alteres campos SEO, estrategia, analítica/anuncios sin autorización. Explica páginas, presentación de búsqueda y verificación; automatiza URL/metadatos cuando convenga.
-
-- SEO solo en áreas activadas; verifica proyectos mixtos por área, sin aplicar reglas de áreas autenticadas al contenido público.
-
-## 11. Backend, compilación e interfaces (si aplica)
-
-- Distingue administración local, compilador, frontend y backend real; separa responsabilidades ajenas de compilación/UI/API/configuración/datos/terceros, sin imponer capas.
-- Aplica sección 4; protege contratos, datos/estado y permisos. Verifica rutas/parámetros/respuestas, migraciones y build; no expongas datos sensibles.
-- Usa fuentes y procesos reales; no edites dependencias o generados por defecto.
-
-- Verifica dependencias reales de configuración, build, preview y despliegue; no migres código solo para adaptar estructura de framework.
-- No codifiques saldos, precios, IDs de tareas, URL temporales de imágenes, credenciales u otros valores reales de ejecución/sensibles en contenido público o commits; usa origen adecuado.
-
-## 12. README público multilingüe (si activado)
-
-- README público independiente del idioma interno. Si localización activada, cinco idiomas completos por defecto: README.md (chino simplificado base), README.en.md, README.zh-TW.md, README.es.md, README.ja.md. Respeta otros idiomas/base explícitamente acordados, sin duplicar base; conserva convenciones e idiomas confirmados.
-- Orden y enlaces relativos coherentes, idioma actual marcado; sincroniza funciones, instalación, uso, configuración y seguridad; comprueba enlaces/traducciones. No alteres UI por traducir README.
-- AI Coding Rules origen mantiene siempre cinco traducciones completas. Derivados siguen cinco idiomas por defecto o alcance acordado solo si localización activada; si no, no se exige.
-
-- Para la convención de cinco idiomas de la plantilla: 简体中文 · English · 繁體中文 · Español · 日本語; otros proyectos adaptan según idiomas acordados.
-- Centra navegación arriba de cada versión; idioma actual en negrita, otros con enlaces relativos clicables; todas las versiones se interconectan.
-- Actualiza primero la base acordada y luego traducciones activadas; en discrepancias manda la base.
-
-## 13. Release y actualización (si activado y autorizado)
-
-- Releases formales de software usan SemVer y tags vX.Y.Z. Con permiso puntual o permanente válido, GitHub Actions por defecto prueba, compila, empaqueta, verifica y publica instaladores. Commit normal no es release ni permiso adicional; sigue política autorizada 13.2.
-- Si CI sin cuota/servicio, intenta automáticamente entornos equivalentes disponibles nativos locales, Docker u otros, con mismos estándares de pruebas/compilación/empaquetado/verificación. Tras validación local sube artefactos a GitHub Releases según autorización; si imposible informa bloqueo, no bajes estándares ni inventes éxito. Tags formales solo con release autorizado.
-- Solo SO/CPU compatibles; instaladores en Release Assets, no historial fuente. Notas: novedades, correcciones, mejoras, descargas, instalación, actualización, seguridad; enlaces directos reales por SO/arquitectura/formato instalador/portable y versión recomendada si aplica.
-- Si notas multilingües activadas, prepara traducciones docs/releases/vX.Y.Z/ antes del tag; enlaza mismo tag y release oficial, sin JS ni selector nativo inexistente.
-- Genera/sube SHA256SUMS.txt; verifica versión, tag, nombres, sumas, enlaces y pruebas/build/release reales. Protege claves de firma/tokens, visibilidad, autorización de descargas privadas, permisos/costes CI; no incrustes tokens privados en cliente.
-- Actualización automática activada: tecnología y origen confiables, verifica firma/integridad, distingue firma de paquete y del SO, conserva versión anterior ante fallo y protege datos/configuración/credenciales. No inventes estado de firma.
-- Web, servidor, bibliotecas y proyectos sin instaladores/actualizaciones omiten cláusulas no aplicables.
-
-### 13.1 Notas y aceptación de descargas
-
-- Con instaladores activados y release autorizado, GitHub Actions por defecto; si falla cuota/servicio intenta build local equivalente disponible, sin abandonar ni bajar estándares.
-- Localización de notas activada: chino simplificado y otros cuatro idiomas por defecto; navegación superior igual a README. Si base/idiomas acordados distintos, sincronízalos. Prepara y versiona traducciones antes del tag y verifica enlaces al mismo tag.
-- Clasifica archivos reales: Windows por arquitectura e instalador/portable; macOS Universal, Apple Silicon, Intel según soporte; Linux por arquitectura/formato soportado.
-- Con artefactos descargables, marca claramente versiones comunes/recomendadas; enlaces directos a adjuntos reales actuales, no solo Assets. Sin recomendación posible, indícalo.
-- No inventes plataformas, instaladores, enlaces, firmas ni pruebas.
-- Usa fuente confiable de actualización (normalmente GitHub Releases para proyectos GitHub); conserva versión anterior ante fallo y protege datos, configuración y credenciales.
-
-### 13.2 Autorización de release, incrementos y publicación ligada a push
-
-- Release manual por defecto. Publicar tras cada push a rama de release solo con activación explícita del usuario y autorización aplicable. Normalmente main; registra rama real. Permiso permanente limitado a repositorio/rama/operaciones/condiciones explícitos, revocable, no autoriza push. Sin enlace, sigue tareas de release autorizadas.
-- Si política activada, cada push autorizado a rama indicada (arreglos, UI, nuevas funciones, etc.) requiere release formal inmediato tras aceptación; no termines normalmente con código subido y versión antigua. Antes de push decide versión/plan, prepara archivos de versión y notas localizadas aplicables. Tras push verifica commit y CI nube (local equivalente si no disponible), etiqueta, publica y valida según autorización; no declares éxito antes. Sin instaladores publica versión real de código/docs aplicable sin inventar adjuntos.
-- Desde mayor versión estable realmente publicada y todos los cambios, incrementa SemVer: correcciones compatibles/ajustes UI u optimización sin función nueva incrementan Z; nuevas funciones visibles compatibles incrementan Y y reinician Z; API incompatible o cambios mayores incompatibles incrementan X y reinician Y/Z. Cambios mixtos toman nivel mayor, no reutilices/sobrescribas versiones. Permiso permanente cubre patch/minor sin confirmar repetidamente; major, cambios incompatibles (migración de datos, protocolos, eliminación), permiso dudoso o pausa requieren confirmar. Plantilla de reglas puede conservar tags vX.Y, no impongas normas de instalador a docs.
-- Reporta versión real, commit etiquetado, enlace de release, adjuntos/SHA256 aplicables, CI o validación local equivalente, estado real de firma y verificación remota. Sin clave indica sin firma; no eludas verificación exigida ni inventes firma. Fallo/red/resultado desconocido: informa 'push realizado, release bloqueado' si aplica, commit/versión/motivo, registra pendiente en todo existente. Al recuperar trabajo autorizado verifica tag, Release y artefactos y completa si aún autorizado; sin duplicar ni mover tags publicados. Detén ante revocación o cambios remotos desconocidos.

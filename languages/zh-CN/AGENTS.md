@@ -1,7 +1,7 @@
 # 项目工作规范 — AI Coding Rules
 
-<!-- AI Coding Rules v2.5 | locale: zh-CN | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
-- 修改项目前必读 docs/RULES.md 第0～8节；第9～13节仅按适用性读取。规则缺失或明显不完整时暂停修改并报告，不自建替代规则。
+<!-- AI Coding Rules v2.6-candidate | locale: zh-CN | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+- 修改项目前必读 docs/RULES.md 第0～8节及已组装的适用专项；需新增专项时按第1.3节可信来源及独立授权处理。规则缺失或明显不完整时暂停修改并报告，不自建替代规则。
 - 新会话首次开发、独立新任务、规则变更、可观察的上下文压缩、中断恢复或规则记忆不确定时，重新读取本入口及必读规则和适用专项，恢复相关todo；重大变更前和任务验收前复核相关原文。同一连续任务内不机械重复读取全文（第1节）。
 - 上游：https://github.com/TaoJinGe/AI-Coding-Rules。只在用户明确要求时检查或升级开发规则，按 docs/RULES.md 第1节的独立升级流程保留项目属性和定制内容，不重新初始化、不改业务、不自动提交推送。
 - 按第4～5节管理根目录与专用目录；原型按需放 docs/design/prototypes/，一次性临时文件优先用工具临时位置或 .tmp/，不得污染正式文档及业务代码。

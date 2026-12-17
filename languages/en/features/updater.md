@@ -1,0 +1,5 @@
+## Software updates
+- Settings shows current version, manual update check, new version, notes and download/install action. On user click download the matching stable platform/architecture installer, show progress and cancellation, verify trusted source, version, signature/integrity and open the native installer wizard.
+- Never install without user consent. Report network, integrity, signature, permission or installation failures and preserve the previous version/data; never execute unverified artifacts, embed private access tokens or bypass platform signing. Store-managed apps use the official store update channel rather than duplicate self-updates.
+- Automatic update, if enabled, uses appropriate stack and trusted release source, verifies signatures and integrity, distinguishes package signing from OS code signing, preserves old version on failure and protects user data/config/credentials. No fake signing claims.
+- Use a trusted release source for updates (normally GitHub Releases for GitHub projects); preserve the old version on failure and protect user data, configuration and credentials.

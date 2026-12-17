@@ -1,7 +1,7 @@
 # Project instructions — AI Coding Rules
 
-<!-- AI Coding Rules v2.5 | locale: en | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.5 -->
-- Before any project edit, read docs/RULES.md sections 0–8 (mandatory), and only applicable sections 9–13. If missing or incomplete, stop edits and report; do not invent replacement rules.
+<!-- AI Coding Rules v2.6-candidate | locale: en | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+- Before editing read docs/RULES.md sections 0–8 and applicable assembled modules; add needed modules only under separate authorization from a trusted source per 1.3. If rules are missing/incomplete, stop and report; never invent replacements.
 - At first development in a new session, independent new task, rule change, observable context compaction, recovery or uncertain recall, reread this entry and mandatory/applicable rules, restore relevant todo; review relevant original rules before major changes and acceptance. Do not mechanically reread everything within one continuous task (section 1).
 - Upstream: https://github.com/TaoJinGe/AI-Coding-Rules. Check or upgrade development rules only on explicit request, using the independent upgrade process in docs/RULES.md section 1; preserve project properties/customizations, no reinitialization, business edits or automatic commit/push.
 - Manage root and dedicated directory responsibilities per sections 4–5; use docs/design/prototypes/ on demand for prototypes and tool temporary storage or .tmp/ for disposable files, never pollute formal docs or production code.

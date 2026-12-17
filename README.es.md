@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.5</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6 candidate · v2.5 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.5 conserva tamaño adaptable, modularidad y lectura acotada. Añade hitos verificados, autorizaciones separadas de commit/push/release, publicación opcional ligada a push, incrementos de versión y recuperación, y refuerza verificación de mapas. Sin permiso por defecto de commit/push/release; actualización solo dos archivos de reglas.
+La candidata v2.6 conserva el núcleo v2.5 y añade ensamblaje determinista de producto/plataforma/capacidad, README en cinco idiomas, CI local primero y notas unificadas. No es un release formal.
 
 ## Empieza aquí
 
@@ -25,15 +25,15 @@ Una plantilla gratuita de GitHub para agentes de programación con IA. Crea tu p
 1. En la página GitHub de este repositorio, pulsa **Use this template → Create a new repository**.
 2. Escribe el nombre de tu proyecto, elige público o privado y créalo. Es un repositorio independiente, no un fork.
 3. Obtén la URL con **Code** en tu nuevo repositorio, clónalo y abre el proyecto con tu herramienta de IA.
-4. Envía esta instrucción a un agente con acceso de lectura y escritura:
+4. Envía la primera tarea real (objetivo y plataforma) a un agente con acceso, o solicita inicializar:
 
 ```text
 Lee AGENTS.md e inicializa este proyecto en español.
 ```
 
-El agente instala reglas elegidas, elimina copias intactas y directorios de idioma vacíos, crea mapas reales, convierte README, configura descripción GitHub aplicable, archiva incorporación, hace commit y push a tu repositorio, verifica coincidencia remota/local, informa y se detiene. La instrucción autoriza solo esos pasos sin otra aprobación, no push de desarrollo posterior ni releases. Informa bloqueos de permisos o límites del usuario. GitHub no ejecuta inicialización; la instrucción anterior también sirve si la herramienta no lee AGENTS.md automáticamente.
+El agente selecciona módulos con manifiesto fijo, ensambla texto exacto, verifica, limpia originales intactos innecesarios, crea mapas y cinco README reales, configura About aplicable, archiva, hace commit/push y verifica. Si solo se pidió inicializar se detiene; de lo contrario continúa la tarea ya autorizada. Primera tarea real o inicialización explícita solo autoriza estas operaciones, bajo límites del usuario/herramienta; no commits/push/releases/despliegues posteriores. GitHub no ejecuta inicialización; agentes que no leen AGENTS.md necesitan instrucción.
 
-Durante la inicialización, el agente sustituye el README.md intacto de la plantilla por la presentación de tu proyecto, solo con hechos confirmados; conserva un README personalizado.
+Genera cinco README por defecto, conserva personalizaciones y usa hechos confirmados. About es un campo en idioma público o bilingüe breve. Se permiten otros idiomas o exclusión.
 
 ## Actualizar un proyecto inicializado
 
@@ -85,15 +85,15 @@ docs/
 
 Ambos mapas empiezan en `INDEX.md`; el agente crea índices hijos según directorios y dominios reales, máximo 300 líneas por archivo y división recursiva sin límite fijo. Lee solo índices pertinentes.
 
-La plantilla incluye cinco paquetes de reglas en languages/ y cinco README. Solo se instala el idioma elegido en AGENTS.md y docs/RULES.md; las demás copias no modificadas se limpian una vez. La plantilla solo incluye marcadores en mapas, todo y diseño; la inicialización crea las entradas; módulos reales según necesidades. El README público y la interfaz pueden localizarse independientemente.
+languages/ contiene cinco núcleos y módulos por producto/plataforma/capacidad; bootstrap/ manifiesto y ensamblador/verificador. Lee solo idioma y módulos aplicables, copia texto exacto, limpia originales intactos y directorios vacíos después de verificar. Conserva solo AGENTS.md raíz y docs/RULES.md como reglas. Mapas, todo y diseño siguen necesidades reales. Actualizar reglas solo modifica dos archivos sin reinicializar.
 
 Crea `docs/design/prototypes/` cuando necesites prototipos de páginas; usa temporales de herramientas o `.tmp/` para desechables y limpia de forma segura. Separa código de producción de referencias y conserva solo archivos raíz necesarios. Revisa reglas en nuevas tareas, compactación y recuperación sin releer mecánicamente toda una tarea continua.
 
 ## Compatibilidad y límites
 
-Independiente de la tecnología: web, escritorio, móvil, backend, bibliotecas, CLI y proyectos mantenidos. Para agentes con acceso a archivos (Codex, Cursor, Claude Code; pide leer AGENTS.md cuando sea necesario). Sin runtime ni scripts obligatorios: reutiliza herramientas y crea comprobaciones recurrentes solo si aportan valor. Las reglas orientan, no garantizan cumplimiento, menor uso de tokens ni ausencia de errores. Los demos pequeños pueden simplificar el flujo.
+Sin tecnología de proyecto obligatoria; mixtos seleccionan varios, desconocidos usan reglas comunes. El ensamblador usa biblioteca estándar Python 3.8+, no dependencia de ejecución del proyecto. Informa bloqueos; no garantiza cumplimiento absoluto, ahorro de tokens ni ausencia de errores.
 
-[Leer las reglas completas en español](languages/es/RULES.md)
+[Reglas comunes en español](languages/es/RULES.md) · [Selección y ensamblaje](bootstrap/README.md)
 
 ## Licencia
 

@@ -1,0 +1,4 @@
+## Software de escritorio
+- Ofrece por defecto ajustes, versión actual y dos opciones persistentes e independientes: inicio al iniciar sesión e inicio silencioso; este oculta la ventana principal, mantiene las tareas de fondo activadas y permite recuperar la interfaz desde la bandeja o entrada del sistema.
+- Las aplicaciones residentes ofrecen bandeja cuando se admite, instancia única y cierre seguro; guarda estado, detén tareas y libera recursos antes de cerrar o actualizar. Evita renderizado continuo y sondeo innecesario en segundo plano.
+- Por defecto admite instalación, actualización, desinstalación, comprobación de actualizaciones en la aplicación y localización; registra excepciones de portabilidad, plataforma o requisitos explícitos. No impongas framework, instalador ni compatibilidad multiplataforma.
