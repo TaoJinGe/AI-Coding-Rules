@@ -536,6 +536,7 @@ class AssemblyTests(unittest.TestCase):
                 ('products/ai.md', 'aceptación del respaldo'),
                 ('products/data.md', 'Fija pasos de procesamiento, dependencias y semillas'),
                 ('platforms/windows.md', 'el orden fijo del asistente'),
+                ('platforms/windows.md', 'Si ambas no están disponibles, usa una unidad fija local apta y escribible; si ninguna está disponible, informa del error.'),
             ],
             'ja': [
                 ('RULES.md', '一方を有効にしても他方を自動的に有効にしない'),
