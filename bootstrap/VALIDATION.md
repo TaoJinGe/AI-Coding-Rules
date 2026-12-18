@@ -1,46 +1,61 @@
 # v2.6 candidate validation status
 
 Baseline: 4b056849be900cc173a9557720b3114931385bfb (v2.5 main).
-Validated code commit: f8b0577209bed8190121bcf4932a543a195e1ebf (this file is the validation record committed after that code commit).
+Validated code commit: 0ef9174a7a64d2b48212a3c9fc44774c93edc5d1 (this record is committed after that code commit).
+Candidate marker: `v2.6-candidate` / `release: pending`. This is not a formal release. Main remains unchanged; no merge, tag, release or publication is part of this validation.
 
-- The candidate is not a formal release. Main remains unchanged; no merge, tag, release or publication is part of this validation.
-- Distribution check: 36 module IDs per locale, five locales, 190 Git blob hashes. `bootstrap/test_assemble.py` verifies every hash and the 36-module file set.
-- `python -B bootstrap/test_assemble.py`: 14 tests pass on this checkout.
-- Real-checkout tests were run in disposable projects outside this repository. The candidate rules and bootstrap files are unchanged by those tests.
+## Result
 
-## Old-rule trace
+The independent review report `acr-v26-review/REVIEW-REPORT.md` found blocking bilingual semantic regressions, an authorization-property interface gap, insufficient permanent tests and unverified GitHub-specific behavior. The candidate now includes fixes for the confirmed P1/P2 issues and the confirmed v2.5 legacy deviations, an explicit authorization/release-policy property interface, and permanent initialization/upgrade workflow tests. The candidate still has the external-environment limits listed at the end.
 
-- RULES: 19 old non-empty v2.5 lines are absent per locale: old lines 3, 4, 39, 73, 75, 78, 91, 92, 219, 267, 336, 338, 340, 348, 349, 351, 358, 359, 368. zh-TW additionally has old line 333. Every other old non-empty RULES line is present in that locale's core/modules.
-- The old-line differences are the documented intentional changes:
-  - 3, 4: version marker/header and the change from fixed sections 9–13 to installed modules.
-  - 39: optional-module retention is replaced by "install only applicable modules".
-  - 73, 75, 78: one-time initialization authorization, cleanup scope and continuation after setup.
-  - 219: README conversion and five-language default.
-  - 267: checks apply to installed modules rather than "sections 9–13".
-  - 91, 92: section 1.3 no longer points at section 13 for software updates (updater clauses moved to the updater module), and a verified upstream assembler/verifier may run for modular upgrades.
-  - 336, 338, 340, 348, 349, 351, 358, 359, 368: section 12/13 README and release-note defaults, local-first CI and the linked-release verification wording.
-  - zh-TW 333: corrected a pre-existing v2.5 build mistranslation ("not only" → "do not migrate") to match the other four locales.
-- Installed language AGENTS: only old lines 3 and 4 (version marker and the old section-reference bullet) are replaced per locale; all other old lines are present.
-- Root AGENTS is the bootstrap entry, not an installed rule file. It was intentionally revised for the modular flow and now includes a full English guide; 11 old bootstrap lines were rewritten (3, 4, 14, 19, 20, 21, 22, 23, 25, 27, 29). Their obligations were reviewed and retained in the revised Chinese and expanded English guides.
-- The two v2.5 updater clauses are present in the updater module; release authorization 13.2 remains in the required release module. Stable sections 9–11 are preserved in their modules.
+## Review issue resolution
 
-## Additional review fixes
+- **P1-1 release normal-commit boundary:** restored the explicit clause in `languages/en/features/release.md`, `languages/es/features/release.md` and `languages/ja/features/release.md`: a normal commit is neither a release action nor extra authorization, and section 13.2 still applies. Evidence: `bootstrap/test_assemble.py::test_semantic_regression_anchors`.
+- **P1-2 mandatory prohibition weakened to advice:** `languages/en/features/i18n.md` and `languages/es/features/i18n.md` now prohibit hardcoded visible text; `languages/en/products/extension.md` and `languages/es/products/extension.md` now prohibit unrelated collection; `languages/zh-TW/products/extension.md` uses an explicit prohibition. Evidence: the same cross-language anchor test.
+- **P2-1 Skill non-applicability scope:** `languages/en/products/skill.md`, `languages/es/products/skill.md`, `languages/ja/products/skill.md` and `languages/zh-TW/products/skill.md` require applicability and non-applicability. Evidence: anchor test.
+- **P2-2 all selected modules and fixed order:** core rule 81 in `languages/en/RULES.md`, `languages/es/RULES.md`, `languages/ja/RULES.md` and `languages/zh-TW/RULES.md` now states all selected modules, SHA-256, fixed order, dependencies and references. Evidence: anchor test.
+- **P2-3 Spanish AI fallback acceptance:** `languages/es/products/ai.md` now requires `aceptación del respaldo`, not alternatives. Evidence: anchor test.
+- **P2-4 Spanish Windows fallback:** `languages/es/platforms/windows.md` now uses the fixed local writable-drive fallback and reports an error only when neither fallback is available. Evidence: anchor test.
+- **P2-5 Japanese module semantics:** `languages/ja/features/i18n.md` now allows switching and saving; `languages/ja/products/mcp.md` verifies disconnection and reconnection; `languages/ja/products/embedded.md` verifies firmware-update rollback; `languages/ja/features/readme.md` uses the actual project name. Evidence: anchor test.
+- **P2-6 zh-TW gaps:** `languages/zh-TW/platforms/windows.md` restores the default old-path update case; `languages/zh-TW/products/skill.md` and `products/extension.md` restore non-applicability/prohibition wording. Evidence: anchor test.
+- **v2.5 legacy en/es authorization wording:** `languages/en/RULES.md` and `languages/es/RULES.md` no longer use "silently relax"; the authorization condition is explicit. Related en/es authorization and condition wording (rules 35, 111, 219, 223, etc.) was aligned, and en/es README localization no longer silently changes UI language. Evidence: anchor test.
+- **v2.5 legacy Spanish design obligation and sensitive information:** `languages/es/AGENTS.md` restores the requirement for proportionate product and technical design for new or materially changed functionality; `languages/es/RULES.md` restores product/technical design and `información comercial sensible`. Evidence: anchor test.
+- **v2.5 legacy Japanese clauses:** `languages/ja/RULES.md` restores the real entry for projects without UI and changes `調査前に` to `判断せずに`; `languages/ja/features/build.md` restores following the real architecture. Evidence: anchor test.
+- **Additional cross-locale audit:** `languages/ja/features/frontend.md` restores the mandatory detailed-index note; `languages/ja/features/build.md`, `en/es/ja features/seo.md` and `en/es/ja products/data.md` restore mandatory/default/pinned semantics. Evidence: anchor test.
+- **Authorization and release-policy property interface:** `bootstrap/assemble.py` now accepts `git_commit_auth`, `git_push_auth`, `release_auth` and `release_policy`. The first three default to `unauthorized`, `release_policy` defaults to `manual`, and `linked` requires standing release authorization. Standing entries require a detail string, are recorded separately as `auth_details`, and are rejected for empty/overlong content, `|`, line breaks or control characters. Linked policy does not grant push authorization. `bootstrap/manifest.json` has the localized row labels and values, and UTF-8 BOM property files are accepted. `bootstrap/README.md`, Chinese/English root `AGENTS.md` and the manifest document the protocol. Evidence: `test_authorization_defaults`, `test_authorization_standing_and_linked_policy`, `test_linked_policy_does_not_grant_push`, `test_authorization_invalid_inputs` and `test_cli_properties_accepts_utf8_bom`.
+- **Product metadata:** an unknown project type now records `properties.product = "other"` as well as the localized table value. Evidence: `test_unknown_project_type_records_other`.
 
-- Assembly: dependency-added products now receive their default modules; property "Scope" is descriptive rather than a copy of the status; `partial` requires a short non-sensitive area in `areas`; unknown/mixed project types can record `product: other`; `new_tab` is not applicable without `features/frontend` and cannot be enabled without it.
-- The contradictory `ci=cloud_first` value was removed; CI is `local_first` or `pending`. Game and extension defaults now include product UI localization, matching the installable-software rule.
-- `--source` must not be the all-zero placeholder; the assembler records the supplied commit but does not fetch or verify it. Tests derive the source from the checkout HEAD and verify that commit contains candidate modules. The README now states the trust boundary explicitly.
-- English now calls the table "Assembled modules"; the stale "Optional modules" label was only in English. The English bootstrap guide was expanded to mirror the Chinese eight steps.
-- Cross-locale review fixed the Spanish destructive-command default, missing exclusivity ("only") in README/Android/documentation clauses, the Japanese security heading, Spanish switching wording, and the zh-TW build prohibition. Release local-first wording now applies to formal releases in all five locales. Tests and manifest hashes were updated after each change.
+## Permanent test coverage
 
-## Assembly and CLI checks
+`python -B bootstrap/test_assemble.py` now has 24 tests:
 
-- 14 passing tests cover: 190 hashes, 36-module file sets, profiles, reversed-selection determinism, required/omitted/dependency errors, default cascade from a selected feature to its product defaults, explicit omission of a default, property defaults/scopes, partial areas, product Other with known products, game/extension localization defaults, provenance, source placeholder rejection, path containment, CRLF canonicalization, missing-final-newline rejection, modified-file rejection, CLI output/verify/no-overwrite, and CLI `--omit`/`--properties`.
-- Independent checks confirmed: all five locales have the three release-note icons 🔧/💡/⚡; release asset classification (Windows/macOS/Linux, SHA256SUMS.txt) is present; local-first CI text is present; all five root READMEs link to all five language files; all 190 blobs match Git; all 36-module file sets match.
-- The root READMEs now state that the template itself needs no installation but the assembler needs Python 3.8+; the README project tree lists all five README files.
+- exact closure for all 15 products, empty and platform-only selections, default omission, dependency-added products and reversed-selection determinism;
+- selected module bytes present and unselected module bytes absent;
+- all 190 locale blobs in the `--source` commit verified against the manifest, plus `bootstrap/manifest.json` and `bootstrap/assemble.py` compared with the working tree;
+- authorization defaults, explicit standing details, linked policy, independent push authorization, invalid inputs and BOM property files;
+- cross-language semantic anchors for the review findings and v2.5 legacy fixes, five-locale structure alignment and candidate-version markers;
+- existing integrity, path, newline, provenance, CLI and property tests.
+
+`python -B bootstrap/test_workflow.py` adds 3 tests:
+
+- eight disposable initialization scenarios using temporary projects and local bare remotes only: desktop-windows-zh, website-seo-en, mobile-android-zh-tw, mcp-ja, unknown-es, mixed-en, recovery-library-en and first-task-cli-en;
+- v2.5 → v2.6 upgrade preserving custom sections, custom entry lines, custom property values and other project files, with only `AGENTS.md` and `docs/RULES.md` changed and no automatic commit;
+- module-based v2.6 → synthetic v2.7 upgrade: reconstruct the old official baseline, perform a three-way merge, require and resolve the provenance-boundary conflict, preserve custom content, adopt the new provenance and version marker, and change only the two rule files. The synthetic v2.7 fixture is for merge testing only, not a proposed release.
+
+The workflow tests cover template cleanup, preservation of user files and user-modified template files, removal of unmodified template and unused README copies, recovery after deleting key template/tooling originals, first-push rejection by a pre-receive hook followed by recovery, local-only non-push behavior, allowed staged paths, clean final worktrees, archived setup todo, maps, READMEs, no secret-like content and remote commit/tree consistency.
+
+## Validation runs
+
+- `python -B bootstrap/test_assemble.py`: 24 tests passed.
+- `python -B bootstrap/test_workflow.py`: 3 tests passed; the initialization test includes the eight scenario subtests.
+- `ai-coding-rules-v26-validation/run_validation.py`: 8/8 initialization scenarios passed at the validated source; results in `results/latest.json`.
+- `ai-coding-rules-v26-validation/run_upgrade_validation.py`: 2/2 upgrade scenarios passed; the synthetic fixture also passed the 24-test assembler suite; results in `results/upgrades.json`.
+- `ai-coding-rules-v26-validation/audit_final.py`: all structural checks passed; results in `results/audit.json`.
+- The validation harness was adjusted only to match the new permanent tests: the synthetic fixture now updates the root entry version and adds its synthetic clause to all five locales, and the structural audit expects the intentional Spanish AGENTS line 12 restoration.
 
 ## Initialization simulations (disposable projects)
 
-Eight projects were initialized from the candidate commit; all passed local checks and allowed-path/secret/user-file checks. The two local-only projects were verified not to push. Results:
+Results from the external validation run:
 
 - desktop-windows-zh (zh-CN): 13 modules; desktop/windows defaults; push to a local bare remote verified; `PROJECT-NOTES.md` preserved.
 - website-seo-en (en): selecting only `features/seo` pulled the website product and its defaults; 9 modules; local-only with remote configured; remote stayed at the baseline; custom `README.en.md` and `languages/user-notes.txt` preserved.
@@ -48,22 +63,27 @@ Eight projects were initialized from the candidate commit; all passed local chec
 - mcp-ja (ja): 6 modules; no frontend, so `new_tab` is not applicable; push verified.
 - unknown-es (es): no product module; project type recorded Other; README languages explicitly limited to zh-CN/en with `readme=partial` and an area; unused README copies removed; push verified.
 - mixed-en (en): website+desktop and two platforms; 16 modules; `product=other` preserved alongside known products; a user-modified template module was preserved and reported; push verified.
-- recovery-library-en (en): interrupted after partial cleanup; missing template originals restored from the trusted baseline; candidate re-verified byte-for-byte; push rejected by a pre-receive hook, local commit retained and remote unchanged, then recovered and verified.
+- recovery-library-en (en): interrupted after partial cleanup; missing template/tooling originals restored from the trusted baseline; candidate re-verified byte-for-byte; push rejected by a pre-receive hook, local commit retained and remote unchanged, then recovered and verified.
 - first-task-cli-en (en): first actionable development task scenario, local-only; setup closure completed before any business code; no push. The trigger itself is policy text; this scenario records the first-task context rather than a runtime event.
 
-All non-exception cases ended with a clean worktree, archived setup todo, real maps, the expected README set, only allowed paths staged, no secret-like content and no unmodified `languages/`/`bootstrap/` copies. User files and modified template files were preserved. The local bare remotes verified commit/tree equality, installed rules, READMEs, maps, archive and cleanup. GitHub-specific About was not exercised because no explicitly authorized GitHub test repository was available; non-GitHub remotes do not require it.
+All non-exception cases ended with a clean worktree, archived setup todo, real maps, the expected README set, only allowed paths staged, no secret-like content and no unmodified `languages/` or `bootstrap/` copies. User files and modified template files were preserved. Local bare remotes verified commit/tree equality, installed rules, READMEs, maps, archive and cleanup. GitHub-specific About was not exercised because no explicitly authorized GitHub test repository was available; non-GitHub remotes do not require it.
 
 ## Upgrade simulations
 
-- v2.5 → v2.6 (zh-CN): constructed a v2.5 initialized project with custom property values (Git commit/push authorization, desktop/README/new-tab/installer/updater/SEO settings) and a custom rule section. The v2.6 official files were assembled for the same established scope; the section-by-section merge preserved the custom section, custom root-entry line and changed property values, and applied the new v2.6 rules. Only `AGENTS.md` and `docs/RULES.md` changed; README, maps, todo and design were untouched; no upgrade commit was created.
-- Module-based v2.6 → synthetic v2.7 (zh-CN): reconstructed the old official baseline from the recorded source/selection/properties and matched it byte-for-byte. The synthetic future version is a test fixture only, not a proposed release. A three-way merge of the custom baseline and the new official files produced one conflict at the custom-section/provenance boundary; no other official change conflicted. The test resolved that conflict under explicit test authorization by preserving the custom section and adopting the new official provenance. The result contains the new version marker, new module rule, custom rule/property and new provenance; only `AGENTS.md` and `docs/RULES.md` changed; no upgrade commit or push occurred. A real project must report this conflict and obtain confirmation before applying it, per section 1.3.
+- **v2.5 → v2.6 (zh-CN):** a v2.5 initialized project with custom property values (Git commit/push authorization, desktop/README/new-tab/installer/updater/SEO settings) and a custom rule section was upgraded using v2.6 official files assembled for the same established scope. The custom section, custom root-entry line and changed property values were preserved; only `AGENTS.md` and `docs/RULES.md` changed; README, maps, todo and design were untouched; no upgrade commit was created.
+- **Module-based v2.6 → synthetic v2.7 (zh-CN):** the old official baseline was reconstructed from the recorded source/selection/properties and matched byte-for-byte. A three-way merge produced one conflict at the custom-section/provenance boundary and no other conflict. The test resolved that conflict under explicit test authorization by preserving the custom section and adopting the new official provenance. The result contains the new version marker, new module clause, custom rule/property and new provenance; only `AGENTS.md` and `docs/RULES.md` changed; no upgrade commit or push occurred. A real project must report this conflict and obtain confirmation before applying it, per section 1.3.
 
-The synthetic fixture itself passes the same 14 assembly tests.
+## Old-rule trace
 
-## Remaining limitations
+The independent audit reports these counts of non-empty v2.5 rule lines not present verbatim in the current locale's core/modules: zh-CN 19, en 34, zh-TW 23, es 39, ja 33. The documented intentional changes (version markers/header, modular section selection, one-time initialization authorization, cleanup scope, README/release defaults, local-first CI, updater relocation and corrected pre-existing mistranslations) account for the differences. The installed language `AGENTS.md` files differ from v2.5 at old lines 3, 4 and, only for Spanish, line 12 (the restored design obligation). The root `AGENTS.md` was intentionally rewritten for the modular initialization flow and includes a full English guide. This trace is structural evidence only; the clause-level semantic fixes above are the authoritative review response.
 
-- No formal release, merge to main, tag or publication was performed.
-- GitHub About/remote setup was not exercised; only local non-GitHub bare remotes were used for remote commit/tree verification.
-- The module-based upgrade used a synthetic future version solely to exercise merge mechanics. The observed provenance-boundary conflict is a real merge behavior; the documented policy is to report conflicts and apply only after confirmation.
-- The v2.5 upgrade used an equivalent section-by-section semantic merge rather than a clean Git line merge, because the v2.6 structure moves sections 9–13 into modules.
+## Remaining limitations and unverified items
+
+- No formal release, merge to main, tag, push to the upstream repository or publication was performed. The candidate remains local and remote CI has not run it.
+- GitHub About, real GitHub permissions, default branch, branch protection, GitHub CI and GitHub Release behavior were not exercised. Only local non-GitHub bare remotes were used.
+- Real AI triggering on the first actionable development task and the quality of generated five-language README translations were not verified; the workflow tests validate the documented file process.
+- Real desktop installers, Windows wizard order, automatic updates, five-language UI, GitHub Release assets, checksums, signing and verification were not exercised; this validation is rule-text and workflow-level.
+- The v2.6 → future-version upgrade used a synthetic v2.7 fixture, not a real upstream release; the observed provenance-boundary conflict is real merge behavior and still requires reporting and confirmation in a real project.
+- The assembler still records the supplied `--source` commit without fetching or proving it. The permanent test verifies that the local `--source` commit contains all manifest blobs and that the manifest/assembler match the checkout; it does not prove an arbitrary remote commit.
+- The optional provenance improvement (recording manifest/assembler digests) was not added.
 - The template's `docs/` `.gitkeep` placeholders remain after initialization. Current cleanup rules remove unused `languages/`, `bootstrap/` and template README copies, not documentation placeholders; the empty design directories still need placeholders. No unmodified language, bootstrap or template README copies remained in the tested projects.
