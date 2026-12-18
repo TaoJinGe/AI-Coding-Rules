@@ -20,7 +20,7 @@ La candidata v2.6 conserva el núcleo v2.5 y añade ensamblaje determinista de p
 
 ## Empieza aquí
 
-Una plantilla gratuita de GitHub para agentes de programación con IA. Crea tu propio proyecto con navegación precisa, conocimiento persistente y cambios verificados. No requiere instalar software.
+Una plantilla gratuita de GitHub para agentes de programación con IA. Crea tu propio proyecto con navegación precisa, conocimiento persistente y cambios verificados. La plantilla no requiere instalación; el ensamblador de inicialización usa la biblioteca estándar de Python 3.8+ y notifica un bloqueo si no está disponible.
 
 1. En la página GitHub de este repositorio, pulsa **Use this template → Create a new repository**.
 2. Escribe el nombre de tu proyecto, elige público o privado y créalo. Es un repositorio independiente, no un fork.
@@ -69,6 +69,10 @@ Reglas → mapas/diseño pertinentes → impacto → todo → implementación y 
 ```text
 AGENTS.md
 README.md
+README.en.md
+README.zh-TW.md
+README.es.md
+README.ja.md
 LICENSE
 docs/
 ├── RULES.md

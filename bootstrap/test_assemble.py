@@ -7,12 +7,20 @@ import sys
 import tempfile
 import unittest
 
-from assemble import assemble, choose, digest, read_checked
+from assemble import assemble, blob_hash, choose, digest, read_checked
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = json.loads((ROOT / 'bootstrap/manifest.json').read_text(encoding='utf-8'))
-SOURCE = '4b056849be900cc173a9557720b3114931385bfb'
-BASELINE = SOURCE
+
+
+def head_commit():
+    result = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError('bootstrap tests require a Git checkout')
+    return result.stdout.strip()
+
+
+SOURCE = head_commit()
 
 
 class AssemblyTests(unittest.TestCase):
@@ -23,6 +31,7 @@ class AssemblyTests(unittest.TestCase):
         for locale, spec in MANIFEST['locales'].items():
             with self.subTest(locale=locale):
                 self.assertEqual(set(spec['blobs']), {'RULES.md', 'AGENTS.md'} | {x + '.md' for x in MANIFEST['order']})
+                self.assertEqual(set(spec.get('scopes', {})), {'seo', 'new_tab', 'readme', 'installer', 'updater'})
                 for path, blob in spec['blobs'].items():
                     read_checked(ROOT, 'languages/' + locale + '/' + path, blob)
 
@@ -70,8 +79,22 @@ class AssemblyTests(unittest.TestCase):
                 assemble(ROOT, MANIFEST, locale, SOURCE, selected, [], {'updater': 'disabled'})
             with self.assertRaises(ValueError):
                 assemble(ROOT, MANIFEST, locale, SOURCE, [], [], {'commit': 'enabled'})
+            with self.assertRaises(ValueError):
+                assemble(ROOT, MANIFEST, locale, SOURCE, [], [], {'ci': 'cloud_first'})
+            with self.assertRaises(ValueError):
+                assemble(ROOT, MANIFEST, locale, SOURCE, [], [], {'readme': 'partial'})
+            with self.assertRaises(ValueError):
+                assemble(ROOT, MANIFEST, locale, SOURCE, [], [],
+                         {'readme': 'enabled', 'areas': {'readme': 'only one language'}})
+            with self.assertRaises(ValueError):
+                assemble(ROOT, MANIFEST, locale, SOURCE, [], [],
+                         {'readme': 'partial', 'areas': {'readme': 'bad|area'}})
+            with self.assertRaises(ValueError):
+                assemble(ROOT, MANIFEST, locale, SOURCE, [], [], {'product': 'desktop'})
         with self.assertRaises(ValueError):
             assemble(ROOT, MANIFEST, 'zh-CN', 'bad', [], [], {})
+        with self.assertRaises(ValueError):
+            assemble(ROOT, MANIFEST, 'zh-CN', '0' * 40, [], [], {})
         with self.assertRaises(ValueError):
             assemble(ROOT, MANIFEST, 'unknown', SOURCE, [], [], {})
 
@@ -93,6 +116,7 @@ class AssemblyTests(unittest.TestCase):
             with self.subTest(locale=locale):
                 rows = MANIFEST['locales'][locale]['rows']
                 words = MANIFEST['locales'][locale]['values']
+                scopes = MANIFEST['locales'][locale]['scopes']
                 out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], {})
                 self.assertEqual(report['properties']['new_tab'], 'not_applicable')
                 lines = out.decode('utf-8').splitlines()
@@ -100,7 +124,7 @@ class AssemblyTests(unittest.TestCase):
                     row = next(line for line in lines if line.startswith('| ' + rows[key] + ' | '))
                     fields = row.split('|')
                     self.assertEqual(fields[2].strip(), words['not_applicable'])
-                    self.assertEqual(fields[3].strip(), words['not_applicable'])
+                    self.assertEqual(fields[3].strip(), scopes[key])
                 with self.assertRaises(ValueError):
                     assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [],
                              {'new_tab': 'enabled'})
@@ -109,7 +133,16 @@ class AssemblyTests(unittest.TestCase):
                 self.assertEqual(report['properties']['new_tab'], 'enabled')
                 row = next(line for line in out.decode('utf-8').splitlines()
                            if line.startswith('| ' + rows['new_tab'] + ' | '))
-                self.assertEqual(row.split('|')[3].strip(), words['enabled'])
+                self.assertEqual(row.split('|')[2].strip(), words['enabled'])
+                self.assertEqual(row.split('|')[3].strip(), scopes['new_tab'])
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [],
+                                       {'readme': 'partial', 'areas': {'readme': 'Chinese and English only'}})
+                self.assertEqual(report['properties']['readme'], 'partial')
+                self.assertEqual(report['areas'], {'readme': 'Chinese and English only'})
+                row = next(line for line in out.decode('utf-8').splitlines()
+                           if line.startswith('| ' + rows['readme'] + ' | '))
+                self.assertEqual(row.split('|')[2].strip(), words['partial'])
+                self.assertEqual(row.split('|')[3].strip(), 'Chinese and English only')
         out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE,
                                ['products/desktop', 'platforms/windows'], [], {})
         self.assertEqual(report['properties']['new_tab'], 'pending')
@@ -127,6 +160,39 @@ class AssemblyTests(unittest.TestCase):
                 fields = row.split('|')
                 self.assertEqual(fields[2].strip(), words['other'])
                 self.assertEqual(fields[3].strip(), words['other'])
+
+    def test_mixed_unknown_product_and_known_product(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                rows = MANIFEST['locales'][locale]['rows']
+                words = MANIFEST['locales'][locale]['values']
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE,
+                                       ['products/website', 'features/seo'], [],
+                                       {'product': 'other'})
+                self.assertEqual(report['properties']['product'], 'other')
+                row = next(line for line in out.decode('utf-8').splitlines()
+                           if line.startswith('| ' + rows['product'] + ' | '))
+                fields = row.split('|')
+                expected = 'website, ' + words['other']
+                self.assertEqual(fields[2].strip(), expected)
+                self.assertEqual(fields[3].strip(), expected)
+
+    def test_game_and_extension_ui_localization(self):
+        for locale in MANIFEST['locales']:
+            for product in ('products/game', 'products/extension'):
+                with self.subTest(locale=locale, product=product):
+                    out, report = assemble(ROOT, MANIFEST, locale, SOURCE, [product], [], {})
+                    self.assertIn('features/i18n', report['modules'])
+                    self.assertEqual(report['properties']['ui_i18n'], 'enabled')
+
+    def test_source_commit_contains_candidate_modules(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                result = subprocess.run(
+                    ['git', 'cat-file', '-e', SOURCE + ':languages/' + locale + '/features/ci.md'],
+                    cwd=ROOT, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0)
 
     def test_provenance_and_property_override(self):
         out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE,
@@ -159,6 +225,40 @@ class AssemblyTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), original)
             path.write_bytes(original + b'\nmodified\n')
             self.assertNotEqual(run('--verify', str(path)), 0)
+
+    def test_path_and_newline_checks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'crlf.md').write_bytes(b'line one\r\nline two\r\n')
+            self.assertEqual(read_checked(root, 'crlf.md', blob_hash(b'line one\nline two\n')),
+                             b'line one\nline two\n')
+            (root / 'no-newline.md').write_bytes(b'no newline')
+            with self.assertRaises(ValueError):
+                read_checked(root, 'no-newline.md', blob_hash(b'no newline'))
+            with self.assertRaises(ValueError):
+                read_checked(root, '../outside.md', '0' * 40)
+
+    def test_cli_properties_and_omit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            path = folder / 'candidate.md'
+            properties = folder / 'properties.json'
+            properties.write_text(json.dumps({
+                'readme': 'partial',
+                'areas': {'readme': 'zh-CN and en only'},
+            }), encoding='utf-8')
+            command = [sys.executable, str(ROOT / 'bootstrap/assemble.py'), '--locale', 'en',
+                       '--source', SOURCE, '--select', 'products/desktop',
+                       '--omit', 'features/updater', '--properties', str(properties)]
+            result = subprocess.run(command + ['--output', str(path)], capture_output=True,
+                                    text=True, encoding='utf-8')
+            self.assertEqual(result.returncode, 0)
+            report = json.loads(result.stdout)
+            self.assertNotIn('features/updater', report['modules'])
+            self.assertEqual(report['properties']['readme'], 'partial')
+            self.assertIn(b'zh-CN and en only', path.read_bytes())
+            verified = subprocess.run(command + ['--verify', str(path)], capture_output=True)
+            self.assertEqual(verified.returncode, 0)
 
 
 if __name__ == '__main__':

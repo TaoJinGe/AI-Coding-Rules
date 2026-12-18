@@ -20,7 +20,7 @@ v2.6候補はv2.5のコアを保持し、製品・OS・能力別決定的組立�
 
 ## すぐ始める
 
-AI開発エージェント向けの無料GitHubテンプレートです。正確なコード探索、知識の継承、変更検証の仕組みを備えた自分のプロジェクトを作成できます。ソフトのインストールは不要です。
+AI開発エージェント向けの無料GitHubテンプレートです。正確なコード探索、知識の継承、変更検証の仕組みを備えた自分のプロジェクトを作成できます。テンプレート自体のインストールは不要です。初期化の組立ツールはPython 3.8+標準ライブラリを使用し、利用できない場合は阻害を報告します。
 
 1. このGitHubリポジトリで **Use this template → Create a new repository** をクリック。
 2. 自分のプロジェクト名を入力し、公開/非公開を選択して作成します。Forkではなく独立したリポジトリです。
@@ -69,6 +69,10 @@ AI Coding Rules の最新正式版（https://github.com/TaoJinGe/AI-Coding-Rules
 ```text
 AGENTS.md
 README.md
+README.en.md
+README.zh-TW.md
+README.es.md
+README.ja.md
 LICENSE
 docs/
 ├── RULES.md

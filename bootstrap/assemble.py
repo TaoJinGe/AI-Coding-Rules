@@ -67,10 +67,22 @@ def choose(manifest, selected, omitted):
     return [item for item in order if item in chosen]
 
 
+def valid_area(value):
+    return (
+        isinstance(value, str)
+        and bool(value.strip())
+        and len(value.strip()) <= 120
+        and not any(ch in value for ch in '|\r\n\u2028\u2029')
+        and not any(ord(ch) < 32 for ch in value)
+    )
+
+
 def fill_properties(core, manifest, locale, chosen, requested):
     labels = manifest['locales'][locale]['rows']
     words = manifest['locales'][locale]['values']
-    allowed = {'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n', 'release_notes', 'ci'}
+    scopes = manifest['locales'][locale].get('scopes', {})
+    allowed = {'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n',
+               'release_notes', 'ci', 'product', 'areas'}
     if not isinstance(requested, dict) or set(requested) - allowed:
         raise ValueError('unknown property or non-object property input')
     flags = {'seo': 'features/seo', 'installer': 'features/installer', 'updater': 'features/updater', 'ui_i18n': 'features/i18n'}
@@ -81,8 +93,16 @@ def fill_properties(core, manifest, locale, chosen, requested):
         new_tab=('pending' if 'features/frontend' in chosen else 'not_applicable'),
         ci='local_first',
     )
+    areas = requested.get('areas', {})
+    if not isinstance(areas, dict):
+        raise ValueError('areas must be an object')
+    status_keys = set(statuses)
+    if set(areas) - status_keys:
+        raise ValueError('area for unknown or unsupported property: ' + ', '.join(sorted(set(areas) - status_keys)))
     for k, v in requested.items():
-        valid = {'local_first', 'cloud_first', 'pending'} if k == 'ci' else {'enabled', 'disabled', 'pending', 'not_applicable', 'partial'}
+        if k in {'areas', 'product'}:
+            continue
+        valid = {'local_first', 'pending'} if k == 'ci' else {'enabled', 'disabled', 'pending', 'not_applicable', 'partial'}
         if not isinstance(v, str) or v not in valid:
             raise ValueError('invalid property: ' + k)
         if k in flags and v in {'enabled', 'partial'} and flags[k] not in chosen:
@@ -92,11 +112,28 @@ def fill_properties(core, manifest, locale, chosen, requested):
         if k == 'new_tab' and v in {'enabled', 'partial'} and 'features/frontend' not in chosen:
             raise ValueError('enabled property missing module: new_tab')
         statuses[k] = v
+    if 'product' in requested:
+        if requested['product'] != 'other':
+            raise ValueError('product property supports only other')
+        statuses['product'] = 'other'
+    cleaned_areas = {}
+    for k, area in areas.items():
+        if not valid_area(area):
+            raise ValueError('invalid area: ' + k)
+        if statuses[k] != 'partial':
+            raise ValueError('area without partial property: ' + k)
+        cleaned_areas[k] = area.strip()
+    for k, v in statuses.items():
+        if v == 'partial' and k not in cleaned_areas:
+            raise ValueError('partial property missing area: ' + k)
     types = [x.split('/')[1] for x in chosen if x.startswith('products/')]
     platforms = [x.split('/')[1] for x in chosen if x.startswith('platforms/')]
-    values = {k: words[v] for k, v in statuses.items()}
+    product_parts = list(types)
+    if statuses.get('product') == 'other':
+        product_parts.append(words.get('other', words['pending']))
+    values = {k: words[v] for k, v in statuses.items() if k != 'product'}
     values.update(
-        product=', '.join(types) or words.get('other', words['pending']),
+        product=', '.join(product_parts) or words.get('other', words['pending']),
         platform=', '.join(platforms) or words['pending'],
         modules=', '.join(chosen),
     )
@@ -113,15 +150,17 @@ def fill_properties(core, manifest, locale, chosen, requested):
         fields[2] = ' ' + value + ' '
         if key in {'product', 'platform'} and value != words['pending']:
             fields[3] = ' ' + value + ' '
-        elif key in statuses and fields[3].strip() == words['pending']:
-            fields[3] = ' ' + words[statuses[key]] + ' '
+        elif key in cleaned_areas:
+            fields[3] = ' ' + cleaned_areas[key] + ' '
+        elif key in scopes:
+            fields[3] = ' ' + scopes[key] + ' '
         lines[i] = '|'.join(fields)
-    return ''.join(lines).encode('utf-8'), statuses
+    return ''.join(lines).encode('utf-8'), statuses, cleaned_areas
 
 
 def assemble(root, manifest, locale, source, selected, omitted, properties):
-    if not re.fullmatch(r'[0-9a-f]{40}', source):
-        raise ValueError('source must be a verified exact 40-character upstream commit')
+    if not re.fullmatch(r'[0-9a-f]{40}', source) or source == '0' * 40:
+        raise ValueError('source must be an exact 40-character upstream commit, not a placeholder')
     if locale not in manifest['locales']:
         raise ValueError('unsupported locale')
     chosen = choose(manifest, selected, omitted)
@@ -129,7 +168,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
     prefix = 'languages/' + locale + '/'
     entry = read_checked(root, prefix + 'AGENTS.md', hashes['AGENTS.md'])
     original = read_checked(root, prefix + 'RULES.md', hashes['RULES.md'])
-    core, statuses = fill_properties(original, manifest, locale, chosen, properties)
+    core, statuses, areas = fill_properties(original, manifest, locale, chosen, properties)
     parts = [core]
     evidence = {'AGENTS.md': digest(entry), 'RULES.md': digest(original)}
     for item in chosen:
@@ -137,7 +176,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
         data = read_checked(root, prefix + name, hashes[name])
         parts.append(data)
         evidence[name] = digest(data)
-    meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'source_sha256': evidence}
+    meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'areas': areas, 'source_sha256': evidence}
     payload = b'\n'.join(parts) + b'\n<!-- AI-Coding-Rules provenance: ' + json.dumps(meta, ensure_ascii=True, sort_keys=True, separators=(',', ':')).encode('ascii') + b' -->\n'
     return payload, dict(meta, output_sha256=digest(payload), output_bytes=len(payload))
 

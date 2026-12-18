@@ -20,7 +20,7 @@ v2.6 候选版保留 v2.5 核心规则，新增按产品、平台、能力确定
 
 ## 立即开始
 
-这是一个免费的通用AI开发模板，不是需要安装的软件。你可以直接用它创建自己的项目。
+这是一个免费的通用AI开发模板，模板本身无需安装；初始化组装工具使用 Python 3.8+ 标准库，无法运行时报告阻塞。你可以直接用它创建自己的项目。
 
 1. 在本仓库的 GitHub 页面点击 **Use this template → Create a new repository**（使用此模板创建新仓库）。
 2. 填写你自己的项目名称，选择公开或私有，创建独立仓库，而不是 Fork。
@@ -69,6 +69,10 @@ AI 按固定清单选择模块并逐字组装、验证，清理未修改的无�
 ```text
 AGENTS.md
 README.md
+README.en.md
+README.zh-TW.md
+README.es.md
+README.ja.md
 LICENSE
 docs/
 ├── RULES.md

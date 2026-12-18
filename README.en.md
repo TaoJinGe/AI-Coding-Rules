@@ -20,7 +20,7 @@ The v2.6 candidate retains v2.5 core rules and adds deterministic product/platfo
 
 ## Get started
 
-A free GitHub template for AI coding agents. Start your own project with a ready-made workflow for precise edits, persistent project knowledge and verified changes. No software installation required.
+A free GitHub template for AI coding agents. Start your own project with a ready-made workflow for precise edits, persistent project knowledge and verified changes. The template itself needs no installation; the initialization assembler uses the Python 3.8+ standard library and reports a blocker if unavailable.
 
 1. On this repository's GitHub page, click **Use this template → Create a new repository**.
 2. Enter your own project name, choose public or private, and create it. You now own an independent repository, not a fork.
@@ -69,6 +69,10 @@ Read rules → navigate relevant maps/design → analyze impact → plan todo �
 ```text
 AGENTS.md
 README.md
+README.en.md
+README.zh-TW.md
+README.es.md
+README.ja.md
 LICENSE
 docs/
 ├── RULES.md

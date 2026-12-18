@@ -20,7 +20,7 @@ v2.6 候選版保留 v2.5 核心，新增產品／平台／能力確定性組裝
 
 ## 立即開始
 
-這是免費的 GitHub 範本儲存庫，不是需要安裝的軟體。直接用它建立自己的專案，取得精準定位、設計知識管理與開發驗證流程。
+這是免費的 GitHub 範本儲存庫，範本本身無須安裝；初始化組裝工具使用 Python 3.8+ 標準庫，無法執行時回報阻礙。直接用它建立自己的專案，取得精準定位、設計知識管理與開發驗證流程。
 
 1. 在本儲存庫 GitHub 頁面點選 **Use this template → Create a new repository**（使用範本建立新儲存庫）。
 2. 填入自己的專案名稱，選擇公開或私有，建立獨立儲存庫，而非 Fork。
@@ -69,6 +69,10 @@ AI依固定清單選擇模組並逐字組裝、驗證，清理未修改的無用
 ```text
 AGENTS.md
 README.md
+README.en.md
+README.zh-TW.md
+README.es.md
+README.ja.md
 LICENSE
 docs/
 ├── RULES.md

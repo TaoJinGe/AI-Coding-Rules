@@ -82,6 +82,7 @@
     ],
     "products/extension": [
       "features/build",
+      "features/i18n",
       "features/security"
     ],
     "products/mcp": [
@@ -93,6 +94,7 @@
     ],
     "products/game": [
       "features/build",
+      "features/i18n",
       "features/responsive",
       "features/security"
     ],
@@ -143,12 +145,18 @@
         "other": "其他",
         "not_applicable": "不适用",
         "partial": "局部启用",
-        "local_first": "本地优先",
-        "cloud_first": "云端优先"
+        "local_first": "本地优先"
+      },
+      "scopes": {
+        "seo": "仅启用的公开收录区域",
+        "new_tab": "启用且需保留原页的区域",
+        "readme": "对外 GitHub README 文档",
+        "installer": "安装包构建与发布",
+        "updater": "软件内更新检查与安装"
       },
       "blobs": {
         "AGENTS.md": "fba46686042d3a60c6fbe8fe4d1ec8fbe4ede240",
-        "RULES.md": "7faea8464fa2cef3a8f905558681614494dad0e1",
+        "RULES.md": "25bb2d475790905b964499ba6026f42e2dfeffc8",
         "features/api.md": "a5e7d23fcc7d674c2443d5d543890ab025ada2dd",
         "features/branding.md": "5849d379f8b9016941d39fe657f1dd06ffb57274",
         "features/build.md": "01933ff022ff62a5307349035a37b7bad8b428e6",
@@ -158,7 +166,7 @@
         "features/frontend.md": "b03b6c09f926b0021e55620d416257f13a69f5a4",
         "features/i18n.md": "3bfe32c248085c5282a2cd21b598e075e80e7af6",
         "features/installer.md": "fa4a42fc406cc96cb30b285679e36d697ac957b6",
-        "features/readme.md": "d70b6c7026f6324c5bf0215c4688c1ec01606f4e",
+        "features/readme.md": "27db77831288f8dcee12e513253cb94e1684a789",
         "features/release.md": "e0029106dfe6128d675f4129a96ccfab4800ccfd",
         "features/responsive.md": "fe25bb96465c2ed6185c327abe69df0ba236dc96",
         "features/security.md": "e1f3e7e809d939eb024c6a774b0125a2a323c13c",
@@ -176,7 +184,7 @@
         "products/cli.md": "5564a3d27da5c0b588bf6297a90f43d3bfb8de8a",
         "products/data.md": "7563e3b7087fa9bd4c28c75a3e96ed10300001dd",
         "products/desktop.md": "30db20a3ce728948f70c57f9062386e05cbba64b",
-        "products/documentation.md": "5affd142a523bddd3165e14081d5f1eb8a8f7edf",
+        "products/documentation.md": "8bd51c92f5fca1774fac4e2e167c5788152a3996",
         "products/embedded.md": "91ce86137dad30acf91ac688d1056102206c9aa5",
         "products/extension.md": "9c842f7492752ccf661ee69bd092d5eb5a1aa856",
         "products/game.md": "4bd02194a66d019b706de7ad09ef2f984f76c530",
@@ -191,7 +199,7 @@
       "rows": {
         "product": "Project type",
         "platform": "Target platforms",
-        "modules": "Optional modules",
+        "modules": "Assembled modules",
         "ui_i18n": "Product UI localization",
         "ci": "CI mode",
         "seo": "SEO",
@@ -208,12 +216,18 @@
         "other": "Other",
         "not_applicable": "Not applicable",
         "partial": "Partially enabled",
-        "local_first": "Local first",
-        "cloud_first": "Cloud first"
+        "local_first": "Local first"
+      },
+      "scopes": {
+        "seo": "Only enabled public indexing areas",
+        "new_tab": "Enabled areas that must preserve the original page",
+        "readme": "Public GitHub README documentation",
+        "installer": "Installer builds and releases",
+        "updater": "In-app update checks and installation"
       },
       "blobs": {
         "AGENTS.md": "03ba0328089638ce9b640c831a5fc59f2fd1abf8",
-        "RULES.md": "e5a3a848b80475ccf1db83cb73a356172a79f2ae",
+        "RULES.md": "ce02a37879acef49852f4697e1faf42c4985c938",
         "features/api.md": "c6da15b6d6eb207cc207ebd8ff48098e16737085",
         "features/branding.md": "7224f1e1b4c117b505a7b02f9e10e9e4868d0f7e",
         "features/build.md": "385fa9b4fc9a2a03a147c3a6fa2c1ae3449a47a5",
@@ -273,28 +287,34 @@
         "other": "其他",
         "not_applicable": "不適用",
         "partial": "局部啟用",
-        "local_first": "本機優先",
-        "cloud_first": "雲端優先"
+        "local_first": "本機優先"
+      },
+      "scopes": {
+        "seo": "僅啟用的公開收錄區域",
+        "new_tab": "啟用且需保留原頁的區域",
+        "readme": "對外 GitHub README 文件",
+        "installer": "安裝套件建置與發布",
+        "updater": "軟體內更新檢查與安裝"
       },
       "blobs": {
         "AGENTS.md": "8ca363620d45aee58ae222b6cff87b580260e48d",
-        "RULES.md": "1cd2c151428cec62d9cd39b9ef22106e04e0c0a0",
+        "RULES.md": "97f59a20dc222e4066f3ee5d9661e9d7245c5f86",
         "features/api.md": "0577fb06c073e791de46e8455d01921dd577e9cc",
         "features/branding.md": "73eedd89b6839f595a32ad384bf9244850ec7f47",
-        "features/build.md": "d7f6b99b27dd2e0464438116138176dc512ff4a4",
+        "features/build.md": "d84078439d35554b476b30eb404fa847ce7bda38",
         "features/ci.md": "7a51308c99a5a4260f2530b513f750ae370e9951",
         "features/database.md": "6d037ff729022c8778b8377d15b821cd0825bb91",
         "features/deployment.md": "dbec44df2cedd1d88151d98abd35b3a141c867f8",
         "features/frontend.md": "b2a69ab3d0601f2bf0a821c2959b39615423739a",
         "features/i18n.md": "4e343b393283acee68f4430b643f5261396efdf0",
         "features/installer.md": "cc401ee9007798804b4e289151dd4b978a4b26b6",
-        "features/readme.md": "389696c5c03166f44d3acc25c55e7c96bec994fc",
+        "features/readme.md": "e51466214b4d05707b0506b10af8582f4b0121b3",
         "features/release.md": "df4a6984c210ad272abfc4b2b8cfdd233f286125",
         "features/responsive.md": "aa926246d3915b8d1b13391ad2a6a411b1df1873",
         "features/security.md": "494e8c0b4a73f06e4f4c45d652556fd4ba73daf6",
         "features/seo.md": "e3108402df525e5397d43539b8b79b8f2425407d",
         "features/updater.md": "64cbad51e2317cb0413c2d015f99522833efa620",
-        "platforms/android.md": "ae658853e2b71e073284ac0387e56cfd3660bcf9",
+        "platforms/android.md": "8b51e21b016498fbe4ec04793b14f8324a30fd7f",
         "platforms/harmonyos.md": "c1705e9ffa6d4e3a3006a98af05a024699537ad7",
         "platforms/ios.md": "90acb5da2a1c8975c732c01022c04e108d4a1d52",
         "platforms/linux.md": "be68ae4452995e3d9c4d7b591cebf8390a0f0def",
@@ -306,7 +326,7 @@
         "products/cli.md": "048e80779aca4aac7f150248ff8f2ed442c099e2",
         "products/data.md": "20fe31c7c594259604bd6f4a6804b0016bff1dcd",
         "products/desktop.md": "62cd8b257c0ce411ca62947b6aca8f20a29bc0be",
-        "products/documentation.md": "42fa1de2d75d177a9e937d17b54e09033089c610",
+        "products/documentation.md": "9086422216eee7b780f616adda25a7ab8b966284",
         "products/embedded.md": "347a4cc07c673ae57c8586dcf07fc14a4e961607",
         "products/extension.md": "70769d6c18e4aa673e0109c1ea1cadd8fb17f7d5",
         "products/game.md": "c4d01c44f76194962ecefd789e3453f259a36324",
@@ -338,12 +358,18 @@
         "other": "Otro",
         "not_applicable": "No aplicable",
         "partial": "Parcial",
-        "local_first": "Local primero",
-        "cloud_first": "Nube primero"
+        "local_first": "Local primero"
+      },
+      "scopes": {
+        "seo": "Solo áreas públicas habilitadas para indexación",
+        "new_tab": "Áreas habilitadas que deben conservar la página original",
+        "readme": "Documentación pública de GitHub README",
+        "installer": "Compilación y publicación de instaladores",
+        "updater": "Comprobación e instalación de actualizaciones en la aplicación"
       },
       "blobs": {
         "AGENTS.md": "7a74c7fcb5bd2e60c961462acaa8ea1b00697c0c",
-        "RULES.md": "211918a235e193999e0f849702dcd8005748d442",
+        "RULES.md": "237eab9be0b3ef0551866d8bf81d78728d7f60fc",
         "features/api.md": "bf36d42b93b6cb1bfdc5a03a9113e2496b3e2135",
         "features/branding.md": "2bab7f3c449bd0cccd26c93a89ce75b1786f7908",
         "features/build.md": "532ed4e73cc738e37277a2796bf5b0deeed109a0",
@@ -351,15 +377,15 @@
         "features/database.md": "d24cfd77a02985681e7a0cdb2c63fd8eafd85f05",
         "features/deployment.md": "0a4a4d306a86d160c282de9bc5a598b33dd4031d",
         "features/frontend.md": "26d0f1fb822713f4df4033c0e6d1fd1f016dd29a",
-        "features/i18n.md": "f9ad2c896948f1a5534948eccce9517be7a52309",
+        "features/i18n.md": "2135d585f389fce8a32412c38bee958072ed8cdc",
         "features/installer.md": "cfa93cc66eae0422e466ca41141c4ebc507e6b5a",
-        "features/readme.md": "1b3c4c2e4ba82587870696093a1d0eb8ad78d7e4",
+        "features/readme.md": "d06b91be708cd786aa57c22b05ad1a9ecfbecedc",
         "features/release.md": "0fbe85dc6f781d8e610311d1236e5290018144ed",
         "features/responsive.md": "e167d6767206fef64f1821df3494fd3731bf92d1",
         "features/security.md": "4c1092b059a058e25ce7e2dd927ee0558baf022e",
         "features/seo.md": "5ee63e15be1b73abb50092251b41688fa851f3a0",
         "features/updater.md": "9899d6639308521658e69f1281c19699bf837c1a",
-        "platforms/android.md": "273d9ef4841692d510832ec5adfc34073c636b81",
+        "platforms/android.md": "e63ded32be88c1d385089dd8395c670600f1061c",
         "platforms/harmonyos.md": "4374ce216ebfdfdf9b62a7553351b7c8b9d5af73",
         "platforms/ios.md": "fbc5b03bc5cd8c3035ac94df73a5f9a5bd46dd32",
         "platforms/linux.md": "07c72defccc767b5ab076429a38ac40144563137",
@@ -368,7 +394,7 @@
         "products/ai.md": "6b3a65cbd24a9fe04b9140da027f781be8c187a4",
         "products/automation.md": "b3da05752116ce1b52aac6edd924598995d5cad3",
         "products/backend.md": "545bedfad983ebcd642f813a8fa8f59f0c645e13",
-        "products/cli.md": "679795540e4f76331b2f62ae4e2eafc015f94689",
+        "products/cli.md": "3958b3953382665cf30dcf8f76aef0cdf0614ee1",
         "products/data.md": "d1cb91aa12bedb2627ed1dc602304cfac014bb75",
         "products/desktop.md": "d4091bc27384f130f3b69b6f92d34ec078e78688",
         "products/documentation.md": "462c8e88eb5672cf106aad091b7289d5fb9dae45",
@@ -403,12 +429,18 @@
         "other": "その他",
         "not_applicable": "対象外",
         "partial": "一部有効",
-        "local_first": "ローカル優先",
-        "cloud_first": "クラウド優先"
+        "local_first": "ローカル優先"
+      },
+      "scopes": {
+        "seo": "有効な公開インデックス対象領域のみ",
+        "new_tab": "元のページを保持する必要がある有効領域",
+        "readme": "公開GitHub README文書",
+        "installer": "インストーラーのビルドと配布",
+        "updater": "アプリ内の更新確認とインストール"
       },
       "blobs": {
         "AGENTS.md": "28e6611aaa3569fc924c2130e11513ba00a13316",
-        "RULES.md": "1806ee689fecdc778434d5685786b75755bb6cad",
+        "RULES.md": "cfcc2f230dc99db1dd54fa28f69e8e696757821f",
         "features/api.md": "bcd3ba2d51022ce147cc6b50f19756799cc2070e",
         "features/branding.md": "01facedbe8c6e0a8e0559bbf4d2c60733f085770",
         "features/build.md": "475f1ecf2bebc921c5630bde6dbd6d222050c138",
@@ -421,10 +453,10 @@
         "features/readme.md": "fd244cd7f4a05bf2fef7da87528153920eb7ce77",
         "features/release.md": "cf253f5660d095386da6688a7963f82215e8ef09",
         "features/responsive.md": "dea27b092990f7c519d926876c830bd6e76b9d07",
-        "features/security.md": "8c177fb247f0d80b0cf7a342813653f6eb2adbd2",
+        "features/security.md": "5b3f6b1bdca7bb7fe40362b03410726f2ed3e2d8",
         "features/seo.md": "a48c4a9aab65416637a824d3551d78bf798e9ba4",
         "features/updater.md": "098fd47b51c9bac7ad3b9ad6dcb0302bdcb23408",
-        "platforms/android.md": "3281c5053a2e3abdc544710bbd733c2d406dd11c",
+        "platforms/android.md": "bb4fbaa22e14a599228dfd5d6da9ca2e23d25d1a",
         "platforms/harmonyos.md": "d0116944923cf917f786b1f26d4333deaec65ba3",
         "platforms/ios.md": "19f5cc8cdba02d316b6c78396b25693ba5138136",
         "platforms/linux.md": "285e136f9f84615521a5ae6184a43953f064b230",
@@ -436,7 +468,7 @@
         "products/cli.md": "e3cb79483ac3b4134485ac47eef44da03e72db59",
         "products/data.md": "1068a5a06abdb49226f97a1c11929dcff6b44cd3",
         "products/desktop.md": "d91db3e33a939c1f0f7d7127458e752c61b3af93",
-        "products/documentation.md": "7541e214eede060f7d025443626932dc8cccf6e0",
+        "products/documentation.md": "509446fe4763f26070068cc443ddbcdd6135b173",
         "products/embedded.md": "e1ceae01cf651b91c47c32d3ba401c8d98ffbf6d",
         "products/extension.md": "11b8ae0dbbc37fea8e0481de8f10d5fbf085398f",
         "products/game.md": "89aafc541bc778d06a3915c1ce2170afe5b8a90d",
