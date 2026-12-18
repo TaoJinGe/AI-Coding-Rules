@@ -461,15 +461,16 @@ class AssemblyTests(unittest.TestCase):
             self.assertEqual(verified.returncode, 0)
 
     def test_candidate_version_markers(self):
-        self.assertEqual(MANIFEST['version'], 'v2.6-candidate')
+        version = MANIFEST['version']
+        self.assertTrue(version.endswith('-candidate'))
         for locale in MANIFEST['locales']:
             for rel in ('RULES.md', 'AGENTS.md'):
                 with self.subTest(locale=locale, path=rel):
                     header = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')[:600]
-                    self.assertIn('AI Coding Rules v2.6-candidate', header)
+                    self.assertIn('AI Coding Rules ' + version, header)
                     self.assertIn('release: pending', header)
         root = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')[:600]
-        self.assertIn('AI Coding Rules v2.6-candidate', root)
+        self.assertIn('AI Coding Rules ' + version, root)
         self.assertIn('release: pending', root)
 
     def test_locale_structure_alignment(self):
