@@ -66,3 +66,4 @@ The synthetic fixture itself passes the same 14 assembly tests.
 - GitHub About/remote setup was not exercised; only local non-GitHub bare remotes were used for remote commit/tree verification.
 - The module-based upgrade used a synthetic future version solely to exercise merge mechanics. The observed provenance-boundary conflict is a real merge behavior; the documented policy is to report conflicts and apply only after confirmation.
 - The v2.5 upgrade used an equivalent section-by-section semantic merge rather than a clean Git line merge, because the v2.6 structure moves sections 9–13 into modules.
+- The template's `docs/` `.gitkeep` placeholders remain after initialization. Current cleanup rules remove unused `languages/`, `bootstrap/` and template README copies, not documentation placeholders; the empty design directories still need placeholders. No unmodified language, bootstrap or template README copies remained in the tested projects.
