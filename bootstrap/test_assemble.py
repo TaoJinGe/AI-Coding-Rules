@@ -75,6 +75,68 @@ class AssemblyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assemble(ROOT, MANIFEST, 'unknown', SOURCE, [], [], {})
 
+    def test_dependency_defaults_and_explicit_omission(self):
+        out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'], [], {})
+        for item in ('products/website', 'features/frontend', 'features/responsive',
+                     'features/build', 'features/security', 'features/seo'):
+            self.assertIn(item, report['modules'])
+        out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'],
+                               ['features/frontend'], {})
+        self.assertNotIn('features/frontend', report['modules'])
+        self.assertIn('products/website', report['modules'])
+        with self.assertRaises(ValueError):
+            assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'],
+                     ['products/website'], {})
+
+    def test_property_defaults_and_scope(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                rows = MANIFEST['locales'][locale]['rows']
+                words = MANIFEST['locales'][locale]['values']
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], {})
+                self.assertEqual(report['properties']['new_tab'], 'not_applicable')
+                lines = out.decode('utf-8').splitlines()
+                for key in ('seo', 'new_tab'):
+                    row = next(line for line in lines if line.startswith('| ' + rows[key] + ' | '))
+                    fields = row.split('|')
+                    self.assertEqual(fields[2].strip(), words['not_applicable'])
+                    self.assertEqual(fields[3].strip(), words['not_applicable'])
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [],
+                             {'new_tab': 'enabled'})
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/website'], [],
+                                       {'new_tab': 'enabled'})
+                self.assertEqual(report['properties']['new_tab'], 'enabled')
+                row = next(line for line in out.decode('utf-8').splitlines()
+                           if line.startswith('| ' + rows['new_tab'] + ' | '))
+                self.assertEqual(row.split('|')[3].strip(), words['enabled'])
+        out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE,
+                               ['products/desktop', 'platforms/windows'], [], {})
+        self.assertEqual(report['properties']['new_tab'], 'pending')
+
+    def test_unknown_project_type_records_other(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                rows = MANIFEST['locales'][locale]['rows']
+                words = MANIFEST['locales'][locale]['values']
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, [], [], {})
+                self.assertEqual(report['modules'],
+                                 ['features/readme', 'features/release', 'features/ci'])
+                row = next(line for line in out.decode('utf-8').splitlines()
+                           if line.startswith('| ' + rows['product'] + ' | '))
+                fields = row.split('|')
+                self.assertEqual(fields[2].strip(), words['other'])
+                self.assertEqual(fields[3].strip(), words['other'])
+
+    def test_provenance_and_property_override(self):
+        out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE,
+                               ['products/website', 'features/seo'], [],
+                               {'readme': 'disabled'})
+        self.assertEqual(report['source'], SOURCE)
+        self.assertEqual(report['properties']['readme'], 'disabled')
+        self.assertNotIn('features/installer', report['modules'])
+        self.assertIn(('"source":"' + SOURCE + '"').encode('ascii'), out)
+
     def test_modified_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

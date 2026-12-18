@@ -41,18 +41,29 @@ def choose(manifest, selected, omitted):
     if (mandatory | selected) & omitted:
         raise ValueError('cannot omit required or explicitly selected module')
     chosen = mandatory | selected
-    for item in selected:
-        chosen.update(manifest['defaults'].get(item, []))
-    chosen -= omitted
+    expanded = set()
     while True:
+        changed = False
+        # Defaults apply to every chosen product, including a product added as
+        # another module's dependency. An explicitly omitted default stays out.
+        for item in list(chosen):
+            if item in expanded:
+                continue
+            expanded.add(item)
+            for default in manifest['defaults'].get(item, []):
+                if default not in omitted and default not in chosen:
+                    chosen.add(default)
+                    changed = True
         dependencies = {dep for item in chosen for dep in manifest['dependencies'].get(item, [])}
         if dependencies & omitted:
             raise ValueError('omitted dependency: ' + ', '.join(sorted(dependencies & omitted)))
-        if dependencies <= chosen:
+        if not dependencies <= chosen:
+            chosen |= dependencies
+            changed = True
+        if not changed:
             break
-        chosen |= dependencies
     if chosen - known:
-        raise ValueError('unknown manifest dependency')
+        raise ValueError('unknown manifest module')
     return [item for item in order if item in chosen]
 
 
@@ -64,7 +75,12 @@ def fill_properties(core, manifest, locale, chosen, requested):
         raise ValueError('unknown property or non-object property input')
     flags = {'seo': 'features/seo', 'installer': 'features/installer', 'updater': 'features/updater', 'ui_i18n': 'features/i18n'}
     statuses = {k: ('enabled' if v in chosen else 'not_applicable') for k, v in flags.items()}
-    statuses.update(readme='enabled', release_notes='enabled', new_tab='pending', ci='local_first')
+    statuses.update(
+        readme='enabled',
+        release_notes='enabled',
+        new_tab=('pending' if 'features/frontend' in chosen else 'not_applicable'),
+        ci='local_first',
+    )
     for k, v in requested.items():
         valid = {'local_first', 'cloud_first', 'pending'} if k == 'ci' else {'enabled', 'disabled', 'pending', 'not_applicable', 'partial'}
         if not isinstance(v, str) or v not in valid:
@@ -73,11 +89,17 @@ def fill_properties(core, manifest, locale, chosen, requested):
             raise ValueError('enabled property missing module: ' + k)
         if k in flags and v in {'disabled', 'not_applicable'} and flags[k] in chosen:
             raise ValueError('disabled property still selects module: ' + k)
+        if k == 'new_tab' and v in {'enabled', 'partial'} and 'features/frontend' not in chosen:
+            raise ValueError('enabled property missing module: new_tab')
         statuses[k] = v
     types = [x.split('/')[1] for x in chosen if x.startswith('products/')]
     platforms = [x.split('/')[1] for x in chosen if x.startswith('platforms/')]
     values = {k: words[v] for k, v in statuses.items()}
-    values.update(product=', '.join(types) or words['pending'], platform=', '.join(platforms) or words['pending'], modules=', '.join(chosen))
+    values.update(
+        product=', '.join(types) or words.get('other', words['pending']),
+        platform=', '.join(platforms) or words['pending'],
+        modules=', '.join(chosen),
+    )
     lines = core.decode('utf-8').splitlines(keepends=True)
     for key, value in values.items():
         prefix = '| ' + labels[key] + ' | '
@@ -91,6 +113,8 @@ def fill_properties(core, manifest, locale, chosen, requested):
         fields[2] = ' ' + value + ' '
         if key in {'product', 'platform'} and value != words['pending']:
             fields[3] = ' ' + value + ' '
+        elif key in statuses and fields[3].strip() == words['pending']:
+            fields[3] = ' ' + words[statuses[key]] + ' '
         lines[i] = '|'.join(fields)
     return ''.join(lines).encode('utf-8'), statuses
 
