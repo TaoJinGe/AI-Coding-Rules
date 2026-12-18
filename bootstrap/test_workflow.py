@@ -79,6 +79,10 @@ def git_show(commit, path):
     return run_bytes(['git', '-C', ROOT, 'show', commit + ':' + path]).stdout
 
 
+def project_show(project, commit, path):
+    return run_bytes(['git', '-C', project, 'show', commit + ':' + path]).stdout
+
+
 def write_text(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8', newline='\n') as handle:
@@ -191,7 +195,7 @@ def write_todo(project, scenario, stage, report, record):
         '- Rules version: ' + MANIFEST['version'],
         '- Trusted template baseline: ' + record['baseline'],
         '- Upstream source commit: ' + SOURCE,
-        '- Target remote / default branch: ' + (record['remote'] or 'N/A') + ' / main',
+        '- Target remote / default branch: ' + (str(record['remote']) if record['remote'] else 'N/A') + ' / main',
         '- Starting commit: ' + record['baseline'],
         '- Authorization scope: one-time template initialization; no business development.',
         '- Module selection: ' + (', '.join(scenario['select']) or 'none'),
@@ -506,7 +510,7 @@ def restore_missing_template(project, record):
             continue
         if (project / rel).exists():
             continue
-        data = git_show(record['baseline'], rel)
+        data = project_show(project, record['baseline'], rel)
         check(blob_hash(data) == blob, 'trusted baseline restore hash mismatch: ' + rel)
         write_bytes(project / rel, data)
         restored.append(rel)
