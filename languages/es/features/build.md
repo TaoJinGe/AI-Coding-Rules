@@ -1,6 +1,6 @@
 ## 11. Backend, compilación e interfaces (si aplica)
 
-- Distingue administración local, compilador, frontend y backend real; separa responsabilidades ajenas de compilación/UI/API/configuración/datos/terceros, sin imponer capas.
+- Distingue administración local, compilador, frontend y backend real; separa responsabilidades ajenas de compilación/UI/API/configuración/datos/terceros. Sigue la arquitectura real; no impongas capas extra.
 - Aplica sección 4; protege contratos, datos/estado y permisos. Verifica rutas/parámetros/respuestas, migraciones y build; no expongas datos sensibles.
 - Usa fuentes y procesos reales; no edites dependencias o generados por defecto.
 

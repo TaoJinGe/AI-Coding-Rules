@@ -77,14 +77,28 @@ def valid_area(value):
     )
 
 
+def valid_auth_details(value):
+    if not isinstance(value, str):
+        return False
+    value = value.strip()
+    return (
+        bool(value)
+        and len(value) <= 300
+        and not any(ch in value for ch in '|\r\n\u2028\u2029')
+        and not any(ord(ch) < 32 for ch in value)
+    )
+
+
 def fill_properties(core, manifest, locale, chosen, requested):
     labels = manifest['locales'][locale]['rows']
     words = manifest['locales'][locale]['values']
     scopes = manifest['locales'][locale].get('scopes', {})
     allowed = {'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n',
-               'release_notes', 'ci', 'product', 'areas'}
+               'release_notes', 'ci', 'product', 'areas', 'git_commit_auth',
+               'git_push_auth', 'release_auth', 'release_policy'}
     if not isinstance(requested, dict) or set(requested) - allowed:
         raise ValueError('unknown property or non-object property input')
+    auth_keys = {'git_commit_auth', 'git_push_auth', 'release_auth'}
     flags = {'seo': 'features/seo', 'installer': 'features/installer', 'updater': 'features/updater', 'ui_i18n': 'features/i18n'}
     statuses = {k: ('enabled' if v in chosen else 'not_applicable') for k, v in flags.items()}
     statuses.update(
@@ -92,7 +106,34 @@ def fill_properties(core, manifest, locale, chosen, requested):
         release_notes='enabled',
         new_tab=('pending' if 'features/frontend' in chosen else 'not_applicable'),
         ci='local_first',
+        git_commit_auth='unauthorized',
+        git_push_auth='unauthorized',
+        release_auth='unauthorized',
+        release_policy='manual',
     )
+    auth_details = {}
+    for key in auth_keys & set(requested):
+        raw = requested[key]
+        if isinstance(raw, str):
+            if raw not in {'unauthorized', 'one_time'}:
+                raise ValueError('invalid authorization mode: ' + key)
+            statuses[key] = raw
+        elif isinstance(raw, dict):
+            if set(raw) != {'mode', 'details'} or raw.get('mode') != 'standing':
+                raise ValueError('invalid authorization object: ' + key)
+            if not valid_auth_details(raw.get('details')):
+                raise ValueError('invalid authorization details: ' + key)
+            statuses[key] = 'standing'
+            auth_details[key] = raw['details'].strip()
+        else:
+            raise ValueError('invalid authorization property: ' + key)
+    if 'release_policy' in requested:
+        policy = requested['release_policy']
+        if not isinstance(policy, str) or policy not in {'manual', 'linked'}:
+            raise ValueError('invalid release policy')
+        statuses['release_policy'] = policy
+    if statuses['release_policy'] == 'linked' and statuses['release_auth'] != 'standing':
+        raise ValueError('linked release policy requires standing release authorization')
     areas = requested.get('areas', {})
     if not isinstance(areas, dict):
         raise ValueError('areas must be an object')
@@ -100,7 +141,7 @@ def fill_properties(core, manifest, locale, chosen, requested):
     if set(areas) - status_keys:
         raise ValueError('area for unknown or unsupported property: ' + ', '.join(sorted(set(areas) - status_keys)))
     for k, v in requested.items():
-        if k in {'areas', 'product'}:
+        if k in {'areas', 'product'} or k in auth_keys or k == 'release_policy':
             continue
         valid = {'local_first', 'pending'} if k == 'ci' else {'enabled', 'disabled', 'pending', 'not_applicable', 'partial'}
         if not isinstance(v, str) or v not in valid:
@@ -115,6 +156,8 @@ def fill_properties(core, manifest, locale, chosen, requested):
     if 'product' in requested:
         if requested['product'] != 'other':
             raise ValueError('product property supports only other')
+        statuses['product'] = 'other'
+    elif not any(x.startswith('products/') for x in chosen):
         statuses['product'] = 'other'
     cleaned_areas = {}
     for k, area in areas.items():
@@ -131,7 +174,13 @@ def fill_properties(core, manifest, locale, chosen, requested):
     product_parts = list(types)
     if statuses.get('product') == 'other':
         product_parts.append(words.get('other', words['pending']))
-    values = {k: words[v] for k, v in statuses.items() if k != 'product'}
+    values = {
+        k: (
+            words['standing_auth'].format(details=auth_details[k])
+            if k in auth_keys and v == 'standing' else words[v]
+        )
+        for k, v in statuses.items() if k != 'product'
+    }
     values.update(
         product=', '.join(product_parts) or words.get('other', words['pending']),
         platform=', '.join(platforms) or words['pending'],
@@ -155,7 +204,7 @@ def fill_properties(core, manifest, locale, chosen, requested):
         elif key in scopes:
             fields[3] = ' ' + scopes[key] + ' '
         lines[i] = '|'.join(fields)
-    return ''.join(lines).encode('utf-8'), statuses, cleaned_areas
+    return ''.join(lines).encode('utf-8'), statuses, cleaned_areas, auth_details
 
 
 def assemble(root, manifest, locale, source, selected, omitted, properties):
@@ -168,7 +217,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
     prefix = 'languages/' + locale + '/'
     entry = read_checked(root, prefix + 'AGENTS.md', hashes['AGENTS.md'])
     original = read_checked(root, prefix + 'RULES.md', hashes['RULES.md'])
-    core, statuses, areas = fill_properties(original, manifest, locale, chosen, properties)
+    core, statuses, areas, auth_details = fill_properties(original, manifest, locale, chosen, properties)
     parts = [core]
     evidence = {'AGENTS.md': digest(entry), 'RULES.md': digest(original)}
     for item in chosen:
@@ -176,7 +225,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
         data = read_checked(root, prefix + name, hashes[name])
         parts.append(data)
         evidence[name] = digest(data)
-    meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'areas': areas, 'source_sha256': evidence}
+    meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'areas': areas, 'auth_details': auth_details, 'source_sha256': evidence}
     payload = b'\n'.join(parts) + b'\n<!-- AI-Coding-Rules provenance: ' + json.dumps(meta, ensure_ascii=True, sort_keys=True, separators=(',', ':')).encode('ascii') + b' -->\n'
     return payload, dict(meta, output_sha256=digest(payload), output_bytes=len(payload))
 
@@ -195,7 +244,7 @@ def main():
     root = Path(__file__).resolve().parent.parent
     try:
         manifest = json.loads((root / 'bootstrap/manifest.json').read_text(encoding='utf-8'))
-        props = json.loads(args.properties.read_text(encoding='utf-8')) if args.properties else {}
+        props = json.loads(args.properties.read_text(encoding='utf-8-sig')) if args.properties else {}
         payload, report = assemble(root, manifest, args.locale, args.source, args.select, args.omit, props)
         if args.output:
             with args.output.open('xb') as f:

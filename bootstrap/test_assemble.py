@@ -21,6 +21,34 @@ def head_commit():
 
 
 SOURCE = head_commit()
+AUTH_KEYS = ('git_commit_auth', 'git_push_auth', 'release_auth', 'release_policy')
+
+
+def expected_closure(selected, omitted=()):
+    """Independent closure calculation for exact module-set assertions."""
+    order = MANIFEST['order']
+    known = set(order)
+    selected, omitted = set(selected), set(omitted)
+    if (selected | omitted) - known:
+        raise ValueError('unknown module')
+    if (set(MANIFEST['required']) | selected) & omitted:
+        raise ValueError('cannot omit required or explicitly selected module')
+    chosen = set(MANIFEST['required']) | selected
+    while True:
+        changed = False
+        for item in list(chosen):
+            for default in MANIFEST['defaults'].get(item, []):
+                if default not in omitted and default not in chosen:
+                    chosen.add(default)
+                    changed = True
+        dependencies = {dep for item in chosen for dep in MANIFEST['dependencies'].get(item, [])}
+        if dependencies & omitted:
+            raise ValueError('omitted dependency')
+        if not dependencies <= chosen:
+            chosen |= dependencies
+            changed = True
+        if not changed:
+            return [item for item in order if item in chosen]
 
 
 class AssemblyTests(unittest.TestCase):
@@ -32,30 +60,40 @@ class AssemblyTests(unittest.TestCase):
             with self.subTest(locale=locale):
                 self.assertEqual(set(spec['blobs']), {'RULES.md', 'AGENTS.md'} | {x + '.md' for x in MANIFEST['order']})
                 self.assertEqual(set(spec.get('scopes', {})), {'seo', 'new_tab', 'readme', 'installer', 'updater'})
+                self.assertTrue(set(AUTH_KEYS) <= set(spec['rows']))
+                self.assertTrue({'unauthorized', 'one_time', 'standing', 'standing_auth', 'manual', 'linked'} <= set(spec['values']))
+                self.assertIn('{details}', spec['values']['standing_auth'])
                 for path, blob in spec['blobs'].items():
                     read_checked(ROOT, 'languages/' + locale + '/' + path, blob)
 
     def test_profiles(self):
         cases = [
-            ([], [], ['products/desktop', 'platforms/windows', 'features/installer', 'features/seo']),
-            (['products/desktop', 'platforms/windows'], ['features/installer', 'features/updater', 'platforms/windows'], ['platforms/macos', 'features/seo', 'products/mobile']),
-            (['products/desktop', 'platforms/macos'], ['features/installer', 'platforms/macos'], ['platforms/windows', 'products/mobile']),
-            (['products/mobile', 'platforms/android'], ['features/i18n', 'platforms/android'], ['platforms/windows', 'features/updater', 'features/installer']),
-            (['products/mobile', 'platforms/ios'], ['platforms/ios', 'features/i18n'], ['platforms/android', 'features/installer']),
-            (['products/website', 'features/seo'], ['features/frontend', 'features/seo'], ['platforms/windows', 'features/installer']),
-            (['products/mcp'], ['features/build', 'features/security'], ['features/installer', 'features/frontend']),
-            (['products/skill'], ['products/skill'], ['features/installer', 'features/frontend']),
-            (['products/website', 'products/desktop', 'platforms/windows', 'platforms/macos'], ['products/website', 'platforms/windows', 'platforms/macos', 'features/installer'], ['platforms/android', 'products/mobile']),
+            [],
+            ['platforms/linux'],
+            ['platforms/windows', 'platforms/macos'],
+            ['features/updater'],
+            ['products/desktop', 'platforms/windows'],
+            ['products/desktop', 'platforms/macos'],
+            ['products/mobile', 'platforms/android'],
+            ['products/mobile', 'platforms/ios'],
+            ['products/website', 'features/seo'],
+            ['products/mcp'],
+            ['products/skill'],
+            ['products/website', 'products/desktop', 'platforms/windows', 'platforms/macos'],
+            ['features/build', 'features/security', 'platforms/linux'],
+            ['features/seo'],
         ]
         for locale in MANIFEST['locales']:
-            for selection, present, absent in cases:
+            for selection in cases:
                 with self.subTest(locale=locale, selection=selection):
+                    expected = expected_closure(selection)
                     out, report = assemble(ROOT, MANIFEST, locale, SOURCE, selection, [], {})
-                    reversed_out, _ = assemble(ROOT, MANIFEST, locale, SOURCE, list(reversed(selection)), [], {})
+                    reversed_out, reversed_report = assemble(
+                        ROOT, MANIFEST, locale, SOURCE, list(reversed(selection)), [], {})
                     self.assertEqual(out, reversed_out)
+                    self.assertEqual(report['modules'], expected)
+                    self.assertEqual(reversed_report['modules'], expected)
                     self.assertEqual(digest(out), report['output_sha256'])
-                    self.assertTrue(set(present) <= set(report['modules']))
-                    self.assertFalse(set(absent) & set(report['modules']))
                     self.assertEqual(report['modules'], [x for x in MANIFEST['order'] if x in report['modules']])
                     for item in report['modules']:
                         raw = read_checked(ROOT, 'languages/' + locale + '/' + item + '.md', MANIFEST['locales'][locale]['blobs'][item + '.md'])
@@ -64,6 +102,27 @@ class AssemblyTests(unittest.TestCase):
                     self.assertIn('🔧'.encode(), out)
                     self.assertIn('💡'.encode(), out)
                     self.assertIn('⚡'.encode(), out)
+
+    def test_every_product_default_closure(self):
+        products = [item for item in MANIFEST['order'] if item.startswith('products/')]
+        self.assertEqual(len(products), 15)
+        for product in products:
+            with self.subTest(product=product):
+                _, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, [product], [], {})
+                self.assertEqual(report['modules'], expected_closure([product]))
+
+    def test_unselected_module_bytes_excluded(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], {})
+                for item in MANIFEST['order']:
+                    raw = read_checked(
+                        ROOT, 'languages/' + locale + '/' + item + '.md',
+                        MANIFEST['locales'][locale]['blobs'][item + '.md'])
+                    if item in report['modules']:
+                        self.assertIn(raw, out)
+                    else:
+                        self.assertNotIn(raw, out)
 
     def test_exclusions_and_invalid_inputs(self):
         selected = ['products/desktop', 'platforms/windows']
@@ -147,6 +206,131 @@ class AssemblyTests(unittest.TestCase):
                                ['products/desktop', 'platforms/windows'], [], {})
         self.assertEqual(report['properties']['new_tab'], 'pending')
 
+    def test_authorization_defaults(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                rows = MANIFEST['locales'][locale]['rows']
+                words = MANIFEST['locales'][locale]['values']
+                out, report = assemble(
+                    ROOT, MANIFEST, locale, SOURCE,
+                    ['products/desktop', 'platforms/windows'], [], {})
+                self.assertEqual(report['properties']['git_commit_auth'], 'unauthorized')
+                self.assertEqual(report['properties']['git_push_auth'], 'unauthorized')
+                self.assertEqual(report['properties']['release_auth'], 'unauthorized')
+                self.assertEqual(report['properties']['release_policy'], 'manual')
+                self.assertEqual(report['auth_details'], {})
+                lines = out.decode('utf-8').splitlines()
+                expected = {
+                    'git_commit_auth': words['unauthorized'],
+                    'git_push_auth': words['unauthorized'],
+                    'release_auth': words['unauthorized'],
+                    'release_policy': words['manual'],
+                }
+                for key in AUTH_KEYS:
+                    row = next(line for line in lines if line.startswith('| ' + rows[key] + ' | '))
+                    self.assertEqual(row.split('|')[2].strip(), expected[key])
+                self.assertIn(b'"auth_details":{}', out)
+
+    def test_authorization_standing_and_linked_policy(self):
+        details = {
+            'git_commit_auth': (
+                '2026-12-18; repository example/project; remote origin; branch main; '
+                'operation commit; conditions clean verified worktree; exceptions none'),
+            'release_auth': (
+                '2026-12-18; repository example/project; remote origin; branch main; '
+                'operation formal release; conditions accepted push and tests; exceptions none'),
+        }
+        requested = {
+            'git_commit_auth': {'mode': 'standing', 'details': details['git_commit_auth']},
+            'git_push_auth': 'one_time',
+            'release_auth': {'mode': 'standing', 'details': details['release_auth']},
+            'release_policy': 'linked',
+        }
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                rows = MANIFEST['locales'][locale]['rows']
+                words = MANIFEST['locales'][locale]['values']
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], requested)
+                self.assertEqual(report['properties']['git_commit_auth'], 'standing')
+                self.assertEqual(report['properties']['git_push_auth'], 'one_time')
+                self.assertEqual(report['properties']['release_auth'], 'standing')
+                self.assertEqual(report['properties']['release_policy'], 'linked')
+                self.assertEqual(report['auth_details'], details)
+                lines = out.decode('utf-8').splitlines()
+                expected = {
+                    'git_commit_auth': words['standing_auth'].format(details=details['git_commit_auth']),
+                    'git_push_auth': words['one_time'],
+                    'release_auth': words['standing_auth'].format(details=details['release_auth']),
+                    'release_policy': words['linked'],
+                }
+                for key in AUTH_KEYS:
+                    row = next(line for line in lines if line.startswith('| ' + rows[key] + ' | '))
+                    self.assertEqual(row.split('|')[2].strip(), expected[key])
+                self.assertIn(b'"auth_details":', out)
+
+    def test_linked_policy_does_not_grant_push(self):
+        details = (
+            '2026-12-18; repository example/project; remote origin; branch main; '
+            'operation formal release; conditions accepted push; exceptions none')
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                _, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], {
+                    'release_auth': {'mode': 'standing', 'details': details},
+                    'release_policy': 'linked',
+                })
+                self.assertEqual(report['properties']['release_policy'], 'linked')
+                self.assertEqual(report['properties']['release_auth'], 'standing')
+                self.assertEqual(report['properties']['git_push_auth'], 'unauthorized')
+                self.assertEqual(report['properties']['git_commit_auth'], 'unauthorized')
+
+    def test_authorization_invalid_inputs(self):
+        invalid = [
+            {'git_commit_auth': 'standing'},
+            {'git_commit_auth': 'enabled'},
+            {'git_commit_auth': {'mode': 'standing'}},
+            {'git_commit_auth': {'mode': 'standing', 'details': ''}},
+            {'git_commit_auth': {'mode': 'standing', 'details': '   '}},
+            {'git_commit_auth': {'mode': 'standing', 'details': 'x' * 301}},
+            {'git_commit_auth': {'mode': 'standing', 'details': 'bad|detail'}},
+            {'git_commit_auth': {'mode': 'standing', 'details': 'bad\ndetail'}},
+            {'git_commit_auth': {'mode': 'standing', 'details': 'bad\x01detail'}},
+            {'git_commit_auth': {'mode': 'standing', 'details': 'bad\u2028detail'}},
+            {'git_commit_auth': {'mode': 'standing', 'details': 'ok', 'extra': 'x'}},
+            {'git_commit_auth': {'mode': 'unauthorized', 'details': 'ok'}},
+            {'git_commit_auth': ['unauthorized']},
+            {'release_policy': 'linked'},
+            {'release_policy': 'auto'},
+            {'release_auth': 'one_time', 'release_policy': 'linked'},
+        ]
+        for locale in MANIFEST['locales']:
+            for requested in invalid:
+                with self.subTest(locale=locale, requested=requested):
+                    with self.assertRaises(ValueError):
+                        assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], requested)
+
+    def test_cli_properties_accepts_utf8_bom(self):
+        details = (
+            '2026-12-18; repository example/project; remote origin; branch main; '
+            'operation push; conditions accepted task; exceptions none')
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            path = folder / 'candidate.md'
+            properties = folder / 'properties.json'
+            properties.write_bytes(b'\xef\xbb\xbf' + json.dumps(
+                {'git_push_auth': {'mode': 'standing', 'details': details}},
+                ensure_ascii=False).encode('utf-8'))
+            command = [sys.executable, str(ROOT / 'bootstrap/assemble.py'), '--locale', 'en',
+                       '--source', SOURCE, '--select', 'products/mcp',
+                       '--properties', str(properties)]
+            result = subprocess.run(command + ['--output', str(path)], capture_output=True,
+                                    text=True, encoding='utf-8')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report['properties']['git_push_auth'], 'standing')
+            self.assertEqual(report['auth_details']['git_push_auth'], details)
+            verified = subprocess.run(command + ['--verify', str(path)], capture_output=True)
+            self.assertEqual(verified.returncode, 0)
+
     def test_unknown_project_type_records_other(self):
         for locale in MANIFEST['locales']:
             with self.subTest(locale=locale):
@@ -160,6 +344,7 @@ class AssemblyTests(unittest.TestCase):
                 fields = row.split('|')
                 self.assertEqual(fields[2].strip(), words['other'])
                 self.assertEqual(fields[3].strip(), words['other'])
+                self.assertEqual(report['properties']['product'], 'other')
 
     def test_mixed_unknown_product_and_known_product(self):
         for locale in MANIFEST['locales']:
@@ -185,14 +370,29 @@ class AssemblyTests(unittest.TestCase):
                     self.assertIn('features/i18n', report['modules'])
                     self.assertEqual(report['properties']['ui_i18n'], 'enabled')
 
-    def test_source_commit_contains_candidate_modules(self):
+    def test_source_commit_integrity(self):
+        self.assertEqual(SOURCE, head_commit())
+        blob_count = 0
         for locale in MANIFEST['locales']:
-            with self.subTest(locale=locale):
+            for path, blob in MANIFEST['locales'][locale]['blobs'].items():
+                with self.subTest(locale=locale, path=path):
+                    result = subprocess.run(
+                        ['git', 'rev-parse', SOURCE + ':languages/' + locale + '/' + path],
+                        cwd=ROOT, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), blob)
+                    blob_count += 1
+        self.assertEqual(blob_count, 190)
+        for path in ('bootstrap/manifest.json', 'bootstrap/assemble.py'):
+            with self.subTest(path=path):
                 result = subprocess.run(
-                    ['git', 'cat-file', '-e', SOURCE + ':languages/' + locale + '/features/ci.md'],
+                    ['git', 'cat-file', '-p', SOURCE + ':' + path],
                     cwd=ROOT, capture_output=True,
                 )
                 self.assertEqual(result.returncode, 0)
+                working = (ROOT / path).read_bytes().replace(b'\r\n', b'\n')
+                committed = result.stdout.replace(b'\r\n', b'\n')
+                self.assertEqual(committed, working)
 
     def test_provenance_and_property_override(self):
         out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE,
@@ -259,6 +459,123 @@ class AssemblyTests(unittest.TestCase):
             self.assertIn(b'zh-CN and en only', path.read_bytes())
             verified = subprocess.run(command + ['--verify', str(path)], capture_output=True)
             self.assertEqual(verified.returncode, 0)
+
+    def test_candidate_version_markers(self):
+        self.assertEqual(MANIFEST['version'], 'v2.6-candidate')
+        for locale in MANIFEST['locales']:
+            for rel in ('RULES.md', 'AGENTS.md'):
+                with self.subTest(locale=locale, path=rel):
+                    header = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')[:600]
+                    self.assertIn('AI Coding Rules v2.6-candidate', header)
+                    self.assertIn('release: pending', header)
+        root = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')[:600]
+        self.assertIn('AI Coding Rules v2.6-candidate', root)
+        self.assertIn('release: pending', root)
+
+    def test_locale_structure_alignment(self):
+        files = ['RULES.md', 'AGENTS.md'] + [item + '.md' for item in MANIFEST['order']]
+        for rel in files:
+            with self.subTest(path=rel):
+                line_counts = []
+                nonempty_counts = []
+                for locale in MANIFEST['locales']:
+                    lines = (ROOT / 'languages' / locale / rel).read_text(
+                        encoding='utf-8').splitlines()
+                    line_counts.append(len(lines))
+                    nonempty_counts.append(sum(1 for line in lines if line.strip()))
+                self.assertEqual(len(set(line_counts)), 1)
+                self.assertEqual(len(set(nonempty_counts)), 1)
+
+    def test_semantic_regression_anchors(self):
+        anchors = {
+            'zh-CN': [
+                ('RULES.md', '核对全部选中模块的Git对象哈希、SHA-256、固定顺序'),
+                ('RULES.md', '保留全部有效记录'),
+                ('RULES.md', '不因任务结束擅自删除用户素材'),
+                ('features/release.md', '普通提交不构成发布或额外授权'),
+            ],
+            'en': [
+                ('RULES.md', 'enabling one does not automatically enable the other'),
+                ('RULES.md', 'Verify the Git blob hashes of all selected modules, SHA-256, fixed order'),
+                ('RULES.md', 'do not duplicate detailed ownership'),
+                ('RULES.md', 'all valid records'),
+                ('RULES.md', 'Do not relax them without authorization'),
+                ('RULES.md', 'by default, do not manually modify generated or third-party artifacts'),
+                ('RULES.md', 'retain only local progress'),
+                ('features/release.md', 'A normal commit is not a release action or extra authorization'),
+                ('features/i18n.md', 'Do not hardcode visible text'),
+                ('features/readme.md', 'Do not change software UI languages without authorization'),
+                ('features/build.md', 'do not edit vendor/generated outputs by default'),
+                ('features/seo.md', 'private data must use authentication and access control'),
+                ('products/extension.md', 'do not collect unrelated data'),
+                ('products/skill.md', 'applicability and non-applicability'),
+                ('products/data.md', 'Fix processing steps, dependencies and random seeds'),
+                ('platforms/windows.md', 'the fixed wizard order'),
+            ],
+            'es': [
+                ('RULES.md', 'habilitar una no habilita automáticamente la otra'),
+                ('RULES.md', 'Verifica los hashes Git de todos los módulos seleccionados, SHA-256, orden fijo'),
+                ('RULES.md', 'no dupliques registros detallados'),
+                ('RULES.md', 'todos los registros válidos, la cobertura real'),
+                ('RULES.md', 'No las relajes sin autorización'),
+                ('RULES.md', 'por defecto no edites manualmente generados ni terceros'),
+                ('RULES.md', 'conserva solo el progreso local'),
+                ('RULES.md', 'información comercial sensible'),
+                ('RULES.md', 'Las funciones nuevas o con cambios materiales requieren primero un diseño de producto y técnico'),
+                ('AGENTS.md', 'Las funciones nuevas o con cambios materiales requieren un diseño de producto y técnico proporcionado a su escala'),
+                ('features/release.md', 'Un commit normal no es una acción de release ni una autorización adicional'),
+                ('features/release.md', 'todas las traducciones correspondientes'),
+                ('features/release.md', 'publica solo la versión real'),
+                ('features/i18n.md', 'no codifiques texto visible fijo'),
+                ('features/readme.md', 'No cambies el idioma de la interfaz sin autorización'),
+                ('features/build.md', 'Sigue la arquitectura real; no impongas capas extra'),
+                ('features/seo.md', 'los datos privados deben usar autenticación y control de acceso'),
+                ('products/extension.md', 'no recopiles datos no relacionados'),
+                ('products/skill.md', 'aplicabilidad y no aplicabilidad'),
+                ('products/ai.md', 'aceptación del respaldo'),
+                ('products/data.md', 'Fija pasos de procesamiento, dependencias y semillas'),
+                ('platforms/windows.md', 'el orden fijo del asistente'),
+            ],
+            'ja': [
+                ('RULES.md', '一方を有効にしても他方を自動的に有効にしない'),
+                ('RULES.md', '選択した全モジュールのGitオブジェクトハッシュ、SHA-256、固定順'),
+                ('RULES.md', '勝手に緩和しない'),
+                ('RULES.md', '実在の入口を使用'),
+                ('RULES.md', '既定で直接編集しない'),
+                ('RULES.md', 'パスの列挙だけにしない'),
+                ('RULES.md', 'ローカル進捗のみ保持'),
+                ('RULES.md', '判断せずに'),
+                ('features/release.md', '通常のcommitはリリース動作でも追加承認でもなく、13.2に従う。'),
+                ('features/i18n.md', '利用者が切り替えて保存できる'),
+                ('features/readme.md', '実際のプロジェクト名'),
+                ('features/build.md', '実際のアーキテクチャに従い'),
+                ('features/build.md', '既定で直接編集しない'),
+                ('features/frontend.md', '必ず記載する'),
+                ('features/seo.md', '認証とアクセス制御を必須とする'),
+                ('products/extension.md', '無関係な収集を禁止する'),
+                ('products/skill.md', '適用範囲と非適用範囲'),
+                ('products/mcp.md', '切断と再接続'),
+                ('products/embedded.md', 'ファームウェア更新のロールバック'),
+                ('products/data.md', '処理手順、依存、乱数シードを適用時に固定して再現可能にし'),
+                ('platforms/windows.md', 'ウィザード順序は固定で'),
+            ],
+            'zh-TW': [
+                ('RULES.md', '核對全部選中模組的Git物件雜湊、SHA-256、固定順序'),
+                ('RULES.md', '保留全部有效記錄'),
+                ('RULES.md', '不因任務結束擅自刪除使用者素材'),
+                ('RULES.md', '無授權僅保留本機進度'),
+                ('features/release.md', '一般提交不構成發布或額外授權'),
+                ('products/skill.md', '適用與不適用範圍'),
+                ('products/extension.md', '禁止無關蒐集'),
+                ('platforms/windows.md', '安裝精靈順序固定'),
+                ('platforms/windows.md', '升級預設沿用舊路徑'),
+            ],
+        }
+        for locale, items in anchors.items():
+            for rel, needle in items:
+                with self.subTest(locale=locale, path=rel, needle=needle):
+                    text = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')
+                    self.assertIn(needle, text)
 
 
 if __name__ == '__main__':
