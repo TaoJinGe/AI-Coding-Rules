@@ -35,7 +35,7 @@ Status: **local formal-release preparation only**. No push, merge to main, tag, 
   - root `AGENTS.md`;
   - `bootstrap/manifest.json` version.
 - Updated all five root README badges from candidate/stable labels to `v2.6` and removed candidate/non-release wording from the introductions.
-- Updated `bootstrap/test_assemble.py` version-marker test and `bootstrap/test_workflow.py` current/synthetic-version handling. The version test now accepts a formal version with `release: <version>` or a `-candidate` version with `release: pending`, rejecting inconsistent markers. The forced synthetic future fixture now uses formal `v2.7` markers.
+- Updated `bootstrap/test_assemble.py` version-marker test and `bootstrap/test_workflow.py` current/synthetic-version handling. The version test now accepts a formal version with `release: <version>` or a `-candidate` version whose release marker is pending, rejecting inconsistent markers. The forced synthetic future fixture now uses formal `v2.7` markers.
 - Recomputed all 190 manifest Git blob hashes from canonical LF content after the language marker changes. `bootstrap/test_source_commit_integrity` verifies all 190 blobs in the validated source commit and verifies that `bootstrap/manifest.json` and `bootstrap/assemble.py` match the checkout.
 - Generic rule text about testing future candidate branches, resolving candidate tasks and using trusted upstream sources was intentionally retained; it is policy, not a version marker for this release.
 
