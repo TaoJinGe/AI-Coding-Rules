@@ -1,6 +1,6 @@
 # AI Coding Rules — project rules
 
-<!-- AI Coding Rules v2.6-candidate | locale: en | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+<!-- AI Coding Rules v2.6 | locale: en | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6 -->
 Sections 0–8 are mandatory for project edits. Read assembled optional modules only when relevant to project properties and the task. AGENTS.md is the execution entry, not a second rule source. No rule authorizes an action outside the user's request.
 
 ## 0. Project properties and applicability

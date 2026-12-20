@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6 candidate · v2.5 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-La candidata v2.6 conserva el núcleo v2.5 y añade ensamblaje determinista de producto/plataforma/capacidad, README en cinco idiomas, CI local primero y notas unificadas. No es un release formal.
+La versión v2.6 conserva el núcleo v2.5 y añade ensamblaje determinista de producto/plataforma/capacidad, README en cinco idiomas, CI local primero y notas unificadas.
 
 ## Empieza aquí
 

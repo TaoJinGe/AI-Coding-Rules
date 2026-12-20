@@ -1,7 +1,7 @@
 # AI Coding Rules — 模板初始化入口
 
-<!-- AI Coding Rules v2.6-candidate | template bootstrap | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
-这是**尚未初始化的多语言模块化模板**。拥有项目读写权限的 AI Agent 在用户首次提出实际开发任务或明确要求初始化时执行一次；只打开、阅读、讨论或审查不触发写入。初始化验证前不得开发业务。组装工具使用 Python 3.8+ 标准库，不是项目运行依赖；无可用环境或验证失败时报告阻塞，不自行总结规则。候选版仅供明确授权测试，不冒充正式版。
+<!-- AI Coding Rules v2.6 | template bootstrap | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6 -->
+这是**尚未初始化的多语言模块化模板**。拥有项目读写权限的 AI Agent 在用户首次提出实际开发任务或明确要求初始化时执行一次；只打开、阅读、讨论或审查不触发写入。初始化验证前不得开发业务。组装工具使用 Python 3.8+ 标准库，不是项目运行依赖；无可用环境或验证失败时报告阻塞，不自行总结规则。正式版本以已发布标签及其确切提交为准。
 
 ## 选择工作语言 / Choose your working language
 
@@ -30,7 +30,7 @@ GitHub只复制模板文件，不执行初始化。未自动读取AGENTS.md的�
 
 ## English bootstrap guide
 
-This is an uninitialized multilingual modular template. An AI agent with project read/write access executes this one-time initialization when the user first requests an actionable development task or explicitly requests initialization. Opening, reading, discussion or review alone does not trigger writes. No business development before initialization validation. The assembler uses the Python 3.8+ standard library and is not a project runtime dependency; report a blocker if it is unavailable or verification fails rather than summarizing rules. The candidate is for explicitly authorized testing only and is not a formal release.
+This is an uninitialized multilingual modular template. An AI agent with project read/write access executes this one-time initialization when the user first requests an actionable development task or explicitly requests initialization. Opening, reading, discussion or review alone does not trigger writes. No business development before initialization validation. The assembler uses the Python 3.8+ standard library and is not a project runtime dependency; report a blocker if it is unavailable or verification fails rather than summarizing rules. Formal releases are identified by their published tag and exact commit.
 
 An explicit initialization request, or the first actionable development request in a verified new template project owned by the user with no contrary restriction, authorizes only these one-time operations: template cleanup, project README conversion, target repository description update, real indexes and setup todo, commit and normal push. No second confirmation is needed. Explicit user limits (local-only, no push, etc.) and tool permissions prevail. Prefer an explicitly requested working language; otherwise use a supported language reliably identifiable from the first actionable task; ask only when it cannot be determined. This authorization excludes existing-project migration, later development commits/pushes, releases, deployment and other repositories. Do not use this entry for an initialized project; upgrade via docs/RULES.md section 1.3.
 

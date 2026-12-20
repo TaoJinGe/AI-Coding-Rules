@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "v2.6-candidate",
+  "version": "v2.6",
   "description": "Fixed order; IDs are exact. Required policy modules apply only where relevant; selecting a module never authorizes release, deployment or other remote operations. SEO and extra capabilities are explicit selections. Omit optional defaults explicitly. Unknown project types use the common baseline without invented modules.",
   "order": [
     "features/frontend",
@@ -165,8 +165,8 @@
         "updater": "软件内更新检查与安装"
       },
       "blobs": {
-        "AGENTS.md": "fba46686042d3a60c6fbe8fe4d1ec8fbe4ede240",
-        "RULES.md": "25bb2d475790905b964499ba6026f42e2dfeffc8",
+        "AGENTS.md": "5fe00b0f557eaedc699152ba380789b89e9ca36a",
+        "RULES.md": "5a84517146f634a52187ded922c941506b593023",
         "features/api.md": "a5e7d23fcc7d674c2443d5d543890ab025ada2dd",
         "features/branding.md": "5849d379f8b9016941d39fe657f1dd06ffb57274",
         "features/build.md": "01933ff022ff62a5307349035a37b7bad8b428e6",
@@ -246,8 +246,8 @@
         "updater": "In-app update checks and installation"
       },
       "blobs": {
-        "AGENTS.md": "03ba0328089638ce9b640c831a5fc59f2fd1abf8",
-        "RULES.md": "3ecd77475211f5e65e44167f9315de52c5a344ac",
+        "AGENTS.md": "fff9e3af656dc488ed403b8cff81d55413eb53b6",
+        "RULES.md": "ccbb1ea445bbfe8f49041b8dcc9bade45f644726",
         "features/api.md": "c6da15b6d6eb207cc207ebd8ff48098e16737085",
         "features/branding.md": "7224f1e1b4c117b505a7b02f9e10e9e4868d0f7e",
         "features/build.md": "385fa9b4fc9a2a03a147c3a6fa2c1ae3449a47a5",
@@ -327,8 +327,8 @@
         "updater": "軟體內更新檢查與安裝"
       },
       "blobs": {
-        "AGENTS.md": "8ca363620d45aee58ae222b6cff87b580260e48d",
-        "RULES.md": "90b025671550eb10c951f98ed2ca52321d504ed1",
+        "AGENTS.md": "38b04bd4c36960f931a8bde6dcf8e2f2f4c277e5",
+        "RULES.md": "01f78b5f4b56a2c723bf5999c7b4b983b0ac96bf",
         "features/api.md": "0577fb06c073e791de46e8455d01921dd577e9cc",
         "features/branding.md": "73eedd89b6839f595a32ad384bf9244850ec7f47",
         "features/build.md": "d84078439d35554b476b30eb404fa847ce7bda38",
@@ -408,8 +408,8 @@
         "updater": "Comprobación e instalación de actualizaciones en la aplicación"
       },
       "blobs": {
-        "AGENTS.md": "8e8c7223923389b251616c2eb5f8562e35011aae",
-        "RULES.md": "8890d17f87f40d65b47108187de67444ef2821fd",
+        "AGENTS.md": "431e8ebf11b1a7ddd365979076b5516f5a0d9d9b",
+        "RULES.md": "c2669d70e13c952090a7bede6d809368922df427",
         "features/api.md": "bf36d42b93b6cb1bfdc5a03a9113e2496b3e2135",
         "features/branding.md": "2bab7f3c449bd0cccd26c93a89ce75b1786f7908",
         "features/build.md": "be60982320c5683eee52e2370139ec5ed3c5cdc9",
@@ -489,8 +489,8 @@
         "updater": "アプリ内の更新確認とインストール"
       },
       "blobs": {
-        "AGENTS.md": "28e6611aaa3569fc924c2130e11513ba00a13316",
-        "RULES.md": "48b6db3c199e221cce0b41b53208cc523be8f154",
+        "AGENTS.md": "a9629854097af1e1165f273445f0a90dc0893206",
+        "RULES.md": "6c9bcbc4f8bba5b7d6af2700fbeeb6bb92c93efa",
         "features/api.md": "bcd3ba2d51022ce147cc6b50f19756799cc2070e",
         "features/branding.md": "01facedbe8c6e0a8e0559bbf4d2c60733f085770",
         "features/build.md": "4858d06ac033a1db7287b1f16abb7d58851f5367",

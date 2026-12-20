@@ -7,7 +7,7 @@
 <p align="center"><strong>让AI少走弯路，让开发不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6 candidate · v2.5 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6 候选版保留 v2.5 核心规则，新增按产品、平台、能力确定性组装、五语项目介绍、本地 CI 优先及统一 Release。候选分支不是正式发布。
+v2.6 保留 v2.5 核心规则，新增按产品、平台、能力确定性组装、五语项目介绍、本地 CI 优先及统一 Release。
 
 ## 立即开始
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Permanent initialization and upgrade regression tests for the v2.6 candidate.
+"""Permanent initialization and upgrade regression tests for AI Coding Rules v2.6.
 
 The tests use temporary projects and local bare remotes only.  They do not touch
 GitHub, the upstream template checkout, or the external validation directories.
@@ -20,6 +20,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = json.loads((ROOT / 'bootstrap/manifest.json').read_text(encoding='utf-8'))
+VERSION = MANIFEST['version']
+SYNTHETIC_VERSION = 'v2.7'
 README_ORDER = ['zh-CN', 'en', 'zh-TW', 'es', 'ja']
 README_FILES = {
     'zh-CN': 'README.md',
@@ -456,7 +458,7 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     )
     check(all(path in allowed or path.startswith(('docs/', 'languages/', 'bootstrap/'))
               for path in staged), 'staged path outside initialization scope: ' + repr(staged))
-    git(project, 'commit', '-m', 'Initialize project from AI Coding Rules v2.6 candidate')
+    git(project, 'commit', '-m', 'Initialize project from AI Coding Rules ' + VERSION)
     record['init_commit'] = git_out(project, 'rev-parse', 'HEAD')
     record['staged'] = staged
     check(git_out(project, 'status', '--porcelain') == '', 'worktree is not clean after commit')
@@ -791,7 +793,7 @@ def create_synthetic_fixture(root):
     for locale in MANIFEST['locales']:
         for rel in ('RULES.md', 'AGENTS.md'):
             path = fixture / 'languages' / locale / rel
-            write_text(path, path.read_text(encoding='utf-8').replace('v2.6-candidate', 'v2.7-candidate'))
+            write_text(path, path.read_text(encoding='utf-8').replace(VERSION, SYNTHETIC_VERSION))
     bullet = {
         'zh-CN': '- 合成升级测试规则：验证新版模块条款可以合入已初始化的模块化项目。',
         'en': '- Synthetic upgrade test rule: verify new module clauses merge into an initialized modular project.',
@@ -803,10 +805,10 @@ def create_synthetic_fixture(root):
         path = fixture / 'languages' / locale / 'features/build.md'
         write_text(path, path.read_text(encoding='utf-8').rstrip('\n') + '\n' + line + '\n')
     write_text(fixture / 'AGENTS.md',
-               (fixture / 'AGENTS.md').read_text(encoding='utf-8').replace('v2.6-candidate', 'v2.7-candidate'))
+               (fixture / 'AGENTS.md').read_text(encoding='utf-8').replace(VERSION, SYNTHETIC_VERSION))
     manifest_path = fixture / 'bootstrap/manifest.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    manifest['version'] = 'v2.7-candidate'
+    manifest['version'] = SYNTHETIC_VERSION
     for locale, spec in manifest['locales'].items():
         for rel in list(spec['blobs']):
             data = (fixture / 'languages' / locale / rel).read_bytes().replace(b'\r\n', b'\n')
@@ -870,8 +872,10 @@ class WorkflowTests(unittest.TestCase):
         status = git(project, 'status', '--porcelain').stdout
         changed_files = sorted(line[3:] for line in status.splitlines() if line.strip())
         self.assertEqual(changed_files, ['AGENTS.md', 'docs/RULES.md'])
-        self.assertIn('v2.6-candidate', new_rules)
-        self.assertIn('v2.6-candidate', merged_agents)
+        self.assertIn(VERSION, new_rules)
+        self.assertIn(VERSION, merged_agents)
+        self.assertIn('release: ' + VERSION, new_rules)
+        self.assertIn('release: ' + VERSION, merged_agents)
         self.assertIn('保留 v2.5 项目已有的发布前人工检查清单', new_rules)
         self.assertIn(custom_agents_line, merged_agents)
         self.assertTrue(all('| %s | %s |' % (label, value) in new_rules
@@ -944,8 +948,10 @@ class WorkflowTests(unittest.TestCase):
             line[3:] for line in git(project, 'status', '--porcelain').stdout.splitlines()
             if line.strip())
         self.assertEqual(changed_files, ['AGENTS.md', 'docs/RULES.md'])
-        self.assertIn('v2.7-candidate', merged_rules)
-        self.assertIn('v2.7-candidate', merged_agents)
+        self.assertIn(SYNTHETIC_VERSION, merged_rules)
+        self.assertIn(SYNTHETIC_VERSION, merged_agents)
+        self.assertIn('release: ' + SYNTHETIC_VERSION, merged_rules)
+        self.assertIn('release: ' + SYNTHETIC_VERSION, merged_agents)
         self.assertIn('合成升级测试规则', merged_rules)
         self.assertIn('保留模块基线项目的本地发布前检查清单', merged_rules)
         self.assertIn('长期授权（模块基线升级测试）', merged_rules)

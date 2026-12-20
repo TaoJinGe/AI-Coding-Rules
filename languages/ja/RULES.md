@@ -1,6 +1,6 @@
 # AI Coding Rules — プロジェクト開発ルール
 
-<!-- AI Coding Rules v2.6-candidate | locale: ja | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+<!-- AI Coding Rules v2.6 | locale: ja | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6 -->
 編集前に第0～8節を必ず読み、組み立て済みの専門ルールは属性とタスクに該当するものを読む。AGENTS.md は実行の入口であり別体系ではない。利用者依頼の範囲外操作は許可されない。
 
 ## 0. プロジェクト属性と適用範囲

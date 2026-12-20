@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local verification for the v2.6 candidate; does not modify the checkout."""
+"""Local verification for AI Coding Rules v2.6; does not modify the checkout."""
 import json
 from pathlib import Path
 import subprocess
@@ -460,18 +460,18 @@ class AssemblyTests(unittest.TestCase):
             verified = subprocess.run(command + ['--verify', str(path)], capture_output=True)
             self.assertEqual(verified.returncode, 0)
 
-    def test_candidate_version_markers(self):
+    def test_release_version_markers(self):
         version = MANIFEST['version']
-        self.assertTrue(version.endswith('-candidate'))
+        expected_release = 'pending' if version.endswith('-candidate') else version
         for locale in MANIFEST['locales']:
             for rel in ('RULES.md', 'AGENTS.md'):
                 with self.subTest(locale=locale, path=rel):
                     header = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')[:600]
                     self.assertIn('AI Coding Rules ' + version, header)
-                    self.assertIn('release: pending', header)
+                    self.assertIn('release: ' + expected_release, header)
         root = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')[:600]
         self.assertIn('AI Coding Rules ' + version, root)
-        self.assertIn('release: pending', root)
+        self.assertIn('release: ' + expected_release, root)
 
     def test_locale_structure_alignment(self):
         files = ['RULES.md', 'AGENTS.md'] + [item + '.md' for item in MANIFEST['order']]
