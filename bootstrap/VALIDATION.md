@@ -41,6 +41,7 @@
 
 ## 二、v2.6 正式发布与只读 GitHub 检查
 
+- v2.6 正式发布准备阶段验证的代码提交为 `aba8fa7b59b2ad2720522fc2f91a7ff795de5827`；本记录更新为发布记录后，最终发布提交为 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`。
 - 2026-12-20 的只读检查确认：`TaoJinGe/AI-Coding-Rules` 为公开仓库，默认分支 `main`；认证账户具有 admin/repo 权限；`main` 当时未启用分支保护，rulesets 为空，也没有 tag 保护；Actions 已启用但没有 workflow，也没有必需状态检查；当时最新 Release 为 v2.5，尚无 v2.6 tag。未向 GitHub 写入任何内容。
 - 2026-12-23 在明确授权后完成正式发布：`main` 和 tag `v2.6` 均指向 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`；GitHub Release v2.6 已发布，为 Latest，非 draft/prerelease，且没有可下载 assets（本规则模板不提供安装包）。
 - 发布说明包含五种语言正文，按要求的顺序使用 🔧/💡/⚡ 固定折叠小节，并明确说明没有安装包或可下载资产；发布说明正文见上述 Release 链接。
