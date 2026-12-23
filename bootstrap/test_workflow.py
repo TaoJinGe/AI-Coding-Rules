@@ -40,6 +40,63 @@ GUIDE_FILES = {
     'es': 'bootstrap/INITIALIZATION.es.md',
     'ja': 'bootstrap/INITIALIZATION.ja.md',
 }
+STANDARD_INIT_FILES = {
+    'AGENTS.md',
+    'LICENSE',
+    'README.md',
+    'README.en.md',
+    'README.zh-TW.md',
+    'README.es.md',
+    'README.ja.md',
+    'docs/RULES.md',
+    'docs/code-map/INDEX.md',
+    'docs/flow-map/INDEX.md',
+    'docs/design/product/.gitkeep',
+    'docs/design/technical/.gitkeep',
+    'docs/todo/completed/001-initialization.md',
+}
+STANDARD_INIT_DIRS = {
+    'docs',
+    'docs/code-map',
+    'docs/flow-map',
+    'docs/design',
+    'docs/design/product',
+    'docs/design/technical',
+    'docs/todo',
+    'docs/todo/completed',
+}
+EXTENSION_SELECT = ['products/desktop', 'platforms/windows']
+EXTENSION_OMIT = ['features/updater']
+EXTENSION_ADD = ['features/seo', 'platforms/macos']
+EXTENSION_BASE_MODULES = [
+    'features/frontend', 'features/build', 'features/readme', 'features/release',
+    'features/branding', 'features/ci', 'features/i18n', 'features/installer',
+    'features/responsive', 'features/security', 'platforms/windows', 'products/desktop',
+]
+EXTENSION_MODULES = [
+    'features/frontend', 'features/seo', 'features/build', 'features/readme',
+    'features/release', 'features/branding', 'features/ci', 'features/i18n',
+    'features/installer', 'features/responsive', 'features/security',
+    'platforms/macos', 'platforms/windows', 'products/desktop', 'products/website',
+]
+EXTENSION_CUSTOM = {
+    'zh-CN': '## 项目自定义规则\n\n- 保留本项目已有的本地检查约定。',
+    'en': "## Project custom rule\n\n- Preserve this project's existing local check convention.",
+    'zh-TW': '## 專案自訂規則\n\n- 保留本專案既有的本機檢查約定。',
+    'es': '## Regla personalizada del proyecto\n\n- Conserva esta convención local de comprobación del proyecto.',
+    'ja': '## プロジェクト固有ルール\n\n- このプロジェクト既存のローカル確認規約を保持する。',
+}
+EXTENSION_AREA = {
+    'zh-CN': '仅简体中文', 'en': 'Simplified Chinese only', 'zh-TW': '僅繁體中文',
+    'es': 'Solo chino simplificado', 'ja': '簡体字中国語のみ',
+}
+EXTENSION_AUTH = {
+    'zh-CN': '2026-01-01；本仓库；origin；main；提交；无例外',
+    'en': '2026-01-01; this repository; origin; main; commit; no exceptions',
+    'zh-TW': '2026-01-01；本儲存庫；origin；main；提交；無例外',
+    'es': '2026-01-01; este repositorio; origin; main; commit; sin excepciones',
+    'ja': '2026-01-01；本リポジトリ；origin；main；commit；例外なし',
+}
 LANG_LABEL = {
     'zh-CN': '简体中文',
     'en': 'English',
@@ -153,6 +210,213 @@ TODO_TEXT = {
         'trigger': 'トリガー',
     },
 }
+# Independent expected fixtures for generated output. Do not derive these from
+# README_DESCRIPTION, TODO_TEXT, MAP_TEXT or readme_navigation.
+EXPECTED_README_DESCRIPTION = {'zh-CN': '这是一个用于验证 AI Coding Rules 初始化流程的临时测试项目。当前尚无应用功能。',
+ 'en': 'This is a disposable test project for validating the AI Coding Rules initialization '
+       'workflow. No application features exist yet.',
+ 'zh-TW': '這是一個用於驗證 AI Coding Rules 初始化流程的暫時測試專案。目前尚無應用功能。',
+ 'es': 'Este es un proyecto de prueba desechable para validar el flujo de inicialización de AI '
+       'Coding Rules. Todavía no existe ninguna función de aplicación.',
+ 'ja': 'AI Coding Rules の初期化手順を検証するための使い捨てテストプロジェクトです。アプリケーション機能はまだありません。'}
+
+EXPECTED_MAP_TEXT = {'zh-CN': {'code': '# 代码地图\n\n当前没有业务源码、运行配置或脚本。此入口如实记录为空；后续出现真实文件时，按第2节建立详细子索引。\n',
+           'flow': '# 功能地图\n\n当前没有业务功能或链路。此入口如实记录为空；后续出现真实功能时，按第3节建立功能域详细索引。\n'},
+ 'en': {'code': '# Code map\n'
+                '\n'
+                'No business source, runtime configuration or scripts yet. This entry records the '
+                'empty state; when real files appear, create detailed child indexes under section '
+                '2.\n',
+        'flow': '# Flow map\n'
+                '\n'
+                'No business features or flows yet. This entry records the empty state; when real '
+                'features appear, create detailed functional-domain indexes under section 3.\n'},
+ 'zh-TW': {'code': '# 程式碼地圖\n\n目前沒有業務原始碼、執行設定或指令碼。此入口如實記錄為空；日後出現真實檔案時，依第2節建立詳細子索引。\n',
+           'flow': '# 功能地圖\n\n目前沒有業務功能或鏈路。此入口如實記錄為空；日後出現真實功能時，依第3節建立功能域詳細索引。\n'},
+ 'es': {'code': '# Mapa de código\n'
+                '\n'
+                'Aún no hay código de negocio, configuración de ejecución ni scripts. Esta entrada '
+                'registra el estado vacío; cuando aparezcan archivos reales, crea los subíndices '
+                'detallados según la sección 2.\n',
+        'flow': '# Mapa de flujo\n'
+                '\n'
+                'Aún no hay funciones ni flujos de negocio. Esta entrada registra el estado vacío; '
+                'cuando aparezcan funciones reales, crea los índices detallados de dominio '
+                'funcional según la sección 3.\n'},
+ 'ja': {'code': '# コードマップ\n'
+                '\n'
+                '業務ソース、実行設定、スクリプトはまだありません。この入口は空の状態を記録します。実際のファイルが現れたら、第2節に従って詳細な子索引を作成します。\n',
+        'flow': '# フローマップ\n'
+                '\n'
+                '業務機能やフローはまだありません。この入口は空の状態を記録します。実際の機能が現れたら、第3節に従って機能領域の詳細索引を作成します。\n'}}
+
+EXPECTED_TODO_TEXT = {'zh-CN': {'title': '模板初始化',
+           'language': '工作语言',
+           'version': '规则版本',
+           'baseline': '可信模板基线',
+           'source': '上游来源提交',
+           'remote': '目标远程/默认分支',
+           'start': '起始提交',
+           'scope': '授权范围',
+           'modules': '模块选择',
+           'omitted': '排除模块',
+           'properties': '属性',
+           'sha': '候选 SHA-256',
+           'local': '本地验证',
+           'remote_status': '远程状态',
+           'completion': '完成判据',
+           'status': '任务状态',
+           'preserved': '保留的用户/修改文件',
+           'none': '无',
+           'pending': '待完成',
+           'passed': '通过',
+           'remote_pending': '待推送后核验',
+           'remote_skipped': '未执行（仅本地）',
+           'in_progress': '进行中',
+           'archived': '已归档',
+           'scope_value': '一次性模板初始化；不开展业务开发。',
+           'completion_value': '本地检查通过；适用时，引入归档的初始化提交已存在于指定远程默认分支。',
+           'trigger': '触发'},
+ 'en': {'title': 'Template initialization',
+        'language': 'Working language',
+        'version': 'Rules version',
+        'baseline': 'Trusted template baseline',
+        'source': 'Upstream source commit',
+        'remote': 'Target remote/default branch',
+        'start': 'Starting commit',
+        'scope': 'Authorization scope',
+        'modules': 'Module selection',
+        'omitted': 'Omitted modules',
+        'properties': 'Properties',
+        'sha': 'Candidate SHA-256',
+        'local': 'Local validation',
+        'remote_status': 'Remote status',
+        'completion': 'Completion criterion',
+        'status': 'Task status',
+        'preserved': 'Preserved user/modified files',
+        'none': 'None',
+        'pending': 'Pending',
+        'passed': 'Passed',
+        'remote_pending': 'Pending verification after push',
+        'remote_skipped': 'Not executed (local-only)',
+        'in_progress': 'In progress',
+        'archived': 'Archived',
+        'scope_value': 'One-time template initialization; no business development.',
+        'completion_value': 'Local checks pass; where applicable, the initialization commit that '
+                            'introduced this archive exists on the specified remote default '
+                            'branch.',
+        'trigger': 'Trigger'},
+ 'zh-TW': {'title': '範本初始化',
+           'language': '工作語言',
+           'version': '規則版本',
+           'baseline': '可信範本基準',
+           'source': '上游來源提交',
+           'remote': '目標遠端/預設分支',
+           'start': '起始提交',
+           'scope': '授權範圍',
+           'modules': '模組選擇',
+           'omitted': '排除模組',
+           'properties': '屬性',
+           'sha': '候選 SHA-256',
+           'local': '本機驗證',
+           'remote_status': '遠端狀態',
+           'completion': '完成判據',
+           'status': '任務狀態',
+           'preserved': '保留的使用者/修改檔案',
+           'none': '無',
+           'pending': '待完成',
+           'passed': '通過',
+           'remote_pending': '待推送後核驗',
+           'remote_skipped': '未執行（僅本機）',
+           'in_progress': '進行中',
+           'archived': '已歸檔',
+           'scope_value': '一次性範本初始化；不開展業務開發。',
+           'completion_value': '本機檢查通過；適用時，引入歸檔的初始化提交已存在於指定遠端預設分支。',
+           'trigger': '觸發'},
+ 'es': {'title': 'Inicialización de plantilla',
+        'language': 'Idioma de trabajo',
+        'version': 'Versión de reglas',
+        'baseline': 'Base de plantilla confiable',
+        'source': 'Commit de origen upstream',
+        'remote': 'Remoto objetivo/rama predeterminada',
+        'start': 'Commit inicial',
+        'scope': 'Alcance de autorización',
+        'modules': 'Selección de módulos',
+        'omitted': 'Módulos omitidos',
+        'properties': 'Propiedades',
+        'sha': 'SHA-256 del candidato',
+        'local': 'Validación local',
+        'remote_status': 'Estado remoto',
+        'completion': 'Criterio de finalización',
+        'status': 'Estado de la tarea',
+        'preserved': 'Archivos de usuario/modificados conservados',
+        'none': 'Ninguno',
+        'pending': 'Pendiente',
+        'passed': 'Aprobada',
+        'remote_pending': 'Pendiente de verificación tras el push',
+        'remote_skipped': 'No ejecutado (solo local)',
+        'in_progress': 'En curso',
+        'archived': 'Archivado',
+        'scope_value': 'Inicialización única de plantilla; sin desarrollo de negocio.',
+        'completion_value': 'Las comprobaciones locales pasan; cuando corresponda, el commit de '
+                            'inicialización que introdujo este archivo existe en la rama '
+                            'predeterminada remota indicada.',
+        'trigger': 'Disparador'},
+ 'ja': {'title': 'テンプレート初期化',
+        'language': '作業言語',
+        'version': 'ルール版',
+        'baseline': '信頼できるテンプレート基準',
+        'source': '上流ソースコミット',
+        'remote': '対象リモート/既定ブランチ',
+        'start': '開始コミット',
+        'scope': '承認範囲',
+        'modules': 'モジュール選択',
+        'omitted': '除外モジュール',
+        'properties': '属性',
+        'sha': '候補 SHA-256',
+        'local': 'ローカル検証',
+        'remote_status': 'リモート状態',
+        'completion': '完了条件',
+        'status': 'タスク状態',
+        'preserved': '保持した利用者/変更ファイル',
+        'none': 'なし',
+        'pending': '待機中',
+        'passed': '通過',
+        'remote_pending': 'push後の検証待ち',
+        'remote_skipped': '未実施（ローカルのみ）',
+        'in_progress': '進行中',
+        'archived': '保管済み',
+        'scope_value': '一回限りのテンプレート初期化。業務開発は行いません。',
+        'completion_value': 'ローカル確認が通り、該当する場合は、この保管を導入した初期化commitが指定リモート既定ブランチに存在します。',
+        'trigger': 'トリガー'}}
+
+EXPECTED_NAV = {
+    frozenset(README_ORDER): {'zh-CN': '<strong>简体中文</strong> · <a href="README.en.md">English</a> · <a '
+          'href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a '
+          'href="README.ja.md">日本語</a>',
+ 'en': '<a href="README.md">简体中文</a> · <strong>English</strong> · <a '
+       'href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a '
+       'href="README.ja.md">日本語</a>',
+ 'zh-TW': '<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · '
+          '<strong>繁體中文</strong> · <a href="README.es.md">Español</a> · <a '
+          'href="README.ja.md">日本語</a>',
+ 'es': '<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a '
+       'href="README.zh-TW.md">繁體中文</a> · <strong>Español</strong> · <a '
+       'href="README.ja.md">日本語</a>',
+ 'ja': '<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a '
+       'href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · '
+       '<strong>日本語</strong>'},
+    frozenset(('zh-CN', 'en')): {'zh-CN': '<strong>简体中文</strong> · <a href="README.en.md">English</a>',
+ 'en': '<a href="README.md">简体中文</a> · <strong>English</strong>'},
+}
+
+
+def expected_readme_navigation(locale, selected):
+    key = frozenset(selected)
+    if key not in EXPECTED_NAV:
+        raise AssertionError('no independent expected navigation for selected set: ' + repr(sorted(selected)))
+    return EXPECTED_NAV[key][locale]
+
 BASELINE_V25 = '4b056849be900cc173a9557720b3114931385bfb'
 SECRET_PATTERNS = [
     re.compile(r'ghp_[A-Za-z0-9]{20,}'),
@@ -439,8 +703,8 @@ def write_todo(project, scenario, stage, report, record):
     if scenario.get('trigger'):
         lines.append('- ' + t['trigger'] + ': ' + scenario['trigger'])
     text = '\n'.join(lines) + '\n'
-    active = project / 'docs/todo/001-template-initialization.md'
-    completed = project / 'docs/todo/completed/001-template-initialization.md'
+    active = project / 'docs/todo/001-initialization.md'
+    completed = project / 'docs/todo/completed/001-initialization.md'
     if stage == 'archived':
         if active.exists():
             active.unlink()
@@ -641,9 +905,9 @@ def verify_readmes(project, scenario):
             continue
         title, nav, body = parse_generated_readme(path.read_text(encoding='utf-8'))
         check(title == scenario['project_name'], 'README title is not the project name: ' + rel)
-        check(nav == readme_navigation(locale, selected),
+        check(nav == expected_readme_navigation(locale, selected),
               'README navigation does not match selected languages: ' + rel)
-        check(body == README_DESCRIPTION[locale], 'README body differs from expected language: ' + rel)
+        check(body == EXPECTED_README_DESCRIPTION[locale], 'README body differs from expected language: ' + rel)
         expected_links = {
             README_FILES[item]: LANG_LABEL[item]
             for item in README_ORDER if item in selected and item != locale
@@ -657,14 +921,14 @@ def verify_readmes(project, scenario):
         check_language(body, locale, 'README ' + rel)
         for other in README_ORDER:
             if other != locale:
-                check(README_DESCRIPTION[other] not in body,
+                check(EXPECTED_README_DESCRIPTION[other] not in body,
                       'README contains another language body: ' + rel)
 
 
 def verify_todo(project, scenario, report, record):
     locale = scenario['locale']
-    t = TODO_TEXT[locale]
-    text = (project / 'docs/todo/completed/001-template-initialization.md').read_text(encoding='utf-8')
+    t = EXPECTED_TODO_TEXT[locale]
+    text = (project / 'docs/todo/completed/001-initialization.md').read_text(encoding='utf-8')
     check(text.splitlines()[0] == '# 001 ' + t['title'], 'setup todo title is not localized')
     local_only = scenario['mode'] in ('local_only_remote', 'local_only_no_remote')
     preserved = sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {})))
@@ -709,10 +973,35 @@ def verify_project_language(project, scenario, candidate, report, record):
           'installed rules do not match the candidate')
     for key, rel in (('code', 'docs/code-map/INDEX.md'), ('flow', 'docs/flow-map/INDEX.md')):
         text = (project / rel).read_text(encoding='utf-8')
-        check(text == MAP_TEXT[locale][key], 'map content is not localized correctly: ' + rel)
+        check(text == EXPECTED_MAP_TEXT[locale][key], 'map content is not localized correctly: ' + rel)
         check_language(text, locale, rel)
     verify_todo(project, scenario, report, record)
     verify_readmes(project, scenario)
+
+
+def is_standard_scenario(scenario):
+    return (
+        not scenario.get('user_files')
+        and not scenario.get('modify_files')
+        and set(scenario['readme_locales']) == set(README_ORDER)
+    )
+
+
+def verify_standard_tree(project):
+    files = set()
+    dirs = set()
+    for path in project.rglob('*'):
+        rel = path.relative_to(project)
+        if '.git' in rel.parts:
+            continue
+        if path.is_dir():
+            dirs.add(rel.as_posix())
+        else:
+            files.add(rel.as_posix())
+    check(files == STANDARD_INIT_FILES,
+          'standard initialized file set differs: ' + repr(sorted(files)))
+    check(dirs == STANDARD_INIT_DIRS,
+          'standard initialized directory set differs: ' + repr(sorted(dirs)))
 
 
 def verify_remote(project, scenario, candidate, agents_bytes, record):
@@ -728,7 +1017,7 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
     for line in run(['git', '--git-dir', remote, 'ls-tree', '-r', remote_head]).stdout.splitlines():
         meta, path = line.split('\t', 1)
         remote_tree[path] = meta.split()[2]
-    check('docs/todo/completed/001-template-initialization.md' in remote_tree,
+    check('docs/todo/completed/001-initialization.md' in remote_tree,
           'archived setup todo is missing from the remote tree')
     check(all(path in remote_tree for path in ('docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md')),
           'remote maps are incomplete')
@@ -752,7 +1041,7 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
     content_paths = [
         'AGENTS.md', 'docs/RULES.md',
         'docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md',
-        'docs/todo/completed/001-template-initialization.md',
+        'docs/todo/completed/001-initialization.md',
     ] + [README_FILES[locale] for locale in scenario['readme_locales']]
     for rel in content_paths:
         check(remote_tree.get(rel) == file_blob(project / rel),
@@ -786,6 +1075,8 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     check(not scanned, 'secret-like content found: ' + repr(scanned))
     write_todo(project, scenario, 'archived', report, record)
     verify_project_language(project, scenario, candidate, report, record)
+    if is_standard_scenario(scenario):
+        verify_standard_tree(project)
     git(project, 'add', '-A')
     staged = [line for line in git_out(project, 'diff', '--cached', '--name-only').splitlines() if line]
     allowed = (
@@ -1159,10 +1450,250 @@ def create_synthetic_fixture(root):
     return fixture, source
 
 
+def project_file_snapshot(project):
+    result = {}
+    for path in project.rglob('*'):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(project)
+        if '.git' in rel.parts:
+            continue
+        result[rel.as_posix()] = sha256(path.read_bytes())
+    return result
+
+
+def extension_properties(locale):
+    return {
+        'readme': 'partial',
+        'areas': {'readme': EXTENSION_AREA[locale]},
+        'git_commit_auth': {'mode': 'standing', 'details': EXTENSION_AUTH[locale]},
+    }
+
+
+def properties_from_provenance(metadata):
+    properties = dict(metadata.get('properties', {}))
+    auth_details = metadata.get('auth_details', {})
+    for key in ('git_commit_auth', 'git_push_auth', 'release_auth'):
+        if properties.get(key) == 'standing':
+            properties[key] = {'mode': 'standing', 'details': auth_details[key]}
+    if metadata.get('areas'):
+        properties['areas'] = dict(metadata['areas'])
+    return properties
+
+
+def verify_extension_source(source_root, source_commit, expected_version, locale):
+    check(source_root.is_dir(), 'upstream source is unavailable: ' + str(source_root))
+    manifest_path = source_root / 'bootstrap/manifest.json'
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    check(manifest.get('version') == expected_version,
+          'source version differs from current version: ' + repr(manifest.get('version')))
+    check(git_out(source_root, 'rev-parse', 'HEAD') == source_commit,
+          'source checkout HEAD differs from the expected commit')
+    check(git_out(source_root, 'status', '--porcelain') == '',
+          'source checkout is not clean')
+    release_marker = 'pending' if expected_version.endswith('-candidate') else expected_version
+    for rel in ('RULES.md', 'AGENTS.md'):
+        header = (source_root / 'languages' / locale / rel).read_text(encoding='utf-8')[:600]
+        check('AI Coding Rules ' + expected_version in header,
+              'source language marker does not match ' + expected_version + ': ' + rel)
+        check('release: ' + release_marker in header,
+              'source release marker does not match ' + expected_version + ': ' + rel)
+    spec = manifest['locales'][locale]
+    for rel, expected_blob in spec['blobs'].items():
+        data = (source_root / 'languages' / locale / rel).read_bytes().replace(b'\r\n', b'\n')
+        check(blob_hash(data) == expected_blob, 'source module hash differs: ' + rel)
+    return manifest
+
+
+def extend_same_version(project, source_root, expected_source, expected_version, locale,
+                        add_modules, work_root, attempt, authorized=True, required_text=None):
+    check(authorized, 'same-version module authorization is missing')
+    verify_extension_source(source_root, expected_source, expected_version, locale)
+    current_path = project / 'docs/RULES.md'
+    current = current_path.read_text(encoding='utf-8')
+    release_marker = 'pending' if expected_version.endswith('-candidate') else expected_version
+    check('AI Coding Rules ' + expected_version in current[:600],
+          'current rule version marker does not match ' + expected_version)
+    check('release: ' + release_marker in current[:600],
+          'current rule release marker does not match ' + expected_version)
+    metadata = provenance(current)
+    check(metadata['source'] == expected_source,
+          'current source record differs from the expected source')
+    properties = properties_from_provenance(metadata)
+    old_candidate, _ = prepare_candidate(
+        source_root, work_root, attempt + '-official-old', locale,
+        metadata['selected'], metadata['omitted'], properties, expected_source)
+    new_selected = list(metadata['selected'])
+    for module in add_modules:
+        if module not in new_selected:
+            new_selected.append(module)
+    new_candidate, new_report = prepare_candidate(
+        source_root, work_root, attempt + '-official-new', locale,
+        new_selected, metadata['omitted'], properties, expected_source)
+    merge_result = run_bytes(
+        ['git', 'merge-file', '-p', current_path, old_candidate, new_candidate],
+        check=False)
+    if merge_result.returncode == 0:
+        merged = merge_result.stdout.decode('utf-8')
+    elif merge_result.returncode == 1:
+        merged = resolve_provenance_conflict(merge_result.stdout.decode('utf-8'))
+    else:
+        raise RuntimeError('same-version three-way merge failed: ' +
+                           merge_result.stderr.decode('utf-8', 'replace'))
+    check('AI Coding Rules ' + expected_version in merged[:600],
+          'merged rule version marker does not match ' + expected_version)
+    if required_text is not None:
+        check(merged.count(required_text) == 1,
+              'custom rule content was not preserved exactly once')
+    write_text(current_path, merged)
+    return {
+        'merged': merged,
+        'metadata': provenance(merged),
+        'new_report': new_report,
+    }
+
+
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix='acr-workflow-'))
         self.addCleanup(remove_tree, self.root)
+
+    def test_same_version_module_extension(self):
+        fixture, fixture_source = create_synthetic_fixture(self.root)
+        bad_hash_source = self.root / 'fixtures' / 'bad-hash-source'
+        shutil.copytree(fixture, bad_hash_source)
+        write_text(bad_hash_source / 'languages' / 'zh-CN' / 'features' / 'security.md',
+                   (bad_hash_source / 'languages' / 'zh-CN' / 'features' / 'security.md').read_text(
+                       encoding='utf-8').rstrip('\n') + '\n- Unexpected local change.\n')
+        git(bad_hash_source, 'add', '-A')
+        git(bad_hash_source, 'commit', '-m', 'Change module without updating manifest')
+        bad_hash_commit = git_out(bad_hash_source, 'rev-parse', 'HEAD')
+        expected_base_selected = sorted(EXTENSION_SELECT)
+        expected_expanded_selected = sorted(set(EXTENSION_SELECT + EXTENSION_ADD))
+        expected_omitted = sorted(EXTENSION_OMIT)
+        for locale in README_ORDER:
+            with self.subTest(locale=locale):
+                scenario = {
+                    'name': 'extension-' + locale,
+                    'locale': locale,
+                    'project_name': 'Extension ' + locale,
+                    'select': list(EXTENSION_SELECT),
+                    'omit': list(EXTENSION_OMIT),
+                    'properties': extension_properties(locale),
+                    'mode': 'local_only_no_remote',
+                    'readme_locales': README_ORDER,
+                }
+                record = run_initialization_scenario(self.root, scenario)
+                project = record['project']
+                rules_path = project / 'docs/RULES.md'
+                custom = EXTENSION_CUSTOM[locale]
+                custom_rules = insert_before_provenance(
+                    rules_path.read_text(encoding='utf-8'), custom)
+                write_text(rules_path, custom_rules)
+                git(project, 'add', 'docs/RULES.md')
+                git(project, 'commit', '-m', 'Add project custom rule')
+                base_metadata = provenance(custom_rules)
+                check(base_metadata['selected'] == expected_base_selected,
+                      'base selected modules differ: ' + repr(base_metadata['selected']))
+                check(base_metadata['omitted'] == expected_omitted,
+                      'base omitted modules differ: ' + repr(base_metadata['omitted']))
+                check(base_metadata['modules'] == EXTENSION_BASE_MODULES,
+                      'base module closure differs: ' + repr(base_metadata['modules']))
+                before = project_file_snapshot(project)
+                work_root = self.root / 'extensions' / locale
+                result = extend_same_version(
+                    project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
+                    'first', required_text=custom)
+                metadata = result['metadata']
+                check(metadata['source'] == SOURCE, 'extension source changed')
+                check(metadata['selected'] == expected_expanded_selected,
+                      'expanded selected modules differ: ' + repr(metadata['selected']))
+                check(metadata['omitted'] == expected_omitted,
+                      'extension changed omitted modules: ' + repr(metadata['omitted']))
+                check(metadata['modules'] == EXTENSION_MODULES,
+                      'expanded module closure differs: ' + repr(metadata['modules']))
+                expected_properties = extension_properties(locale)
+                check(metadata['properties']['readme'] == 'partial',
+                      'readme property was not preserved')
+                check(metadata['properties']['git_commit_auth'] == 'standing',
+                      'authorization property was not preserved')
+                check(metadata['auth_details']['git_commit_auth'] ==
+                      expected_properties['git_commit_auth']['details'],
+                      'authorization details were not preserved')
+                check(metadata['areas']['readme'] == expected_properties['areas']['readme'],
+                      'property area was not preserved')
+                check(result['merged'].count(custom) == 1,
+                      'custom rule was not preserved exactly once')
+                heading_lines = result['merged'].splitlines()
+                for module in EXTENSION_MODULES:
+                    heading = (ROOT / 'languages' / locale / (module + '.md')).read_text(
+                        encoding='utf-8').splitlines()[0]
+                    check(heading_lines.count(heading) == 1,
+                          'module heading is missing or duplicated: ' + module)
+                omitted_heading = (ROOT / 'languages' / locale / 'features' / 'updater.md').read_text(
+                    encoding='utf-8').splitlines()[0]
+                check(omitted_heading not in heading_lines,
+                      'omitted module reappeared after extension')
+                check(result['merged'].splitlines()[:3] == custom_rules.splitlines()[:3],
+                      'version or source marker changed during same-version extension')
+                after = project_file_snapshot(project)
+                check(set(after) == set(before),
+                      'extension added or removed project files')
+                changed = sorted(rel for rel in before if before[rel] != after[rel])
+                check(changed == ['docs/RULES.md'],
+                      'extension modified unexpected files: ' + repr(changed))
+                repeat = extend_same_version(
+                    project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
+                    'repeat', required_text=custom)
+                check(repeat['merged'] == result['merged'],
+                      'repeated extension is not idempotent')
+                check(project_file_snapshot(project) == after,
+                      'repeated extension changed files')
+                failure_snapshot = project_file_snapshot(project)
+                with self.assertRaises(AssertionError):
+                    extend_same_version(
+                        project, ROOT, fixture_source, VERSION, locale, EXTENSION_ADD,
+                        work_root, 'wrong-commit', required_text=custom)
+                with self.assertRaises(AssertionError):
+                    extend_same_version(
+                        project, fixture, fixture_source, VERSION, locale, EXTENSION_ADD,
+                        work_root, 'wrong-version', required_text=custom)
+                with self.assertRaises(AssertionError):
+                    extend_same_version(
+                        project, self.root / 'missing-source', SOURCE, VERSION, locale,
+                        EXTENSION_ADD, work_root, 'fetch-failure', required_text=custom)
+                with self.assertRaises(AssertionError):
+                    extend_same_version(
+                        project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
+                        'unauthorized', authorized=False, required_text=custom)
+                with self.assertRaises(AssertionError):
+                    verify_extension_source(
+                        bad_hash_source, bad_hash_commit, SYNTHETIC_VERSION, 'zh-CN')
+                check(project_file_snapshot(project) == failure_snapshot,
+                      'failed extension modified project files')
+
+    def test_formal_release_metadata_consistency(self):
+        release_marker = 'pending' if VERSION.endswith('-candidate') else VERSION
+        base_version = VERSION[:-len('-candidate')] if VERSION.endswith('-candidate') else VERSION
+        badge = base_version + ' candidate' if VERSION.endswith('-candidate') else VERSION
+        for locale in README_ORDER:
+            rel = README_FILES[locale]
+            text = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertIn('<code>' + badge, text, rel + ' badge does not match manifest version')
+            self.assertIn(base_version, text.splitlines()[18],
+                          rel + ' introduction does not match manifest version')
+        for locale in README_ORDER:
+            for rel in ('RULES.md', 'AGENTS.md'):
+                header = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')[:600]
+                self.assertIn('AI Coding Rules ' + VERSION, header)
+                self.assertIn('release: ' + release_marker, header)
+        root_agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')[:600]
+        self.assertIn('AI Coding Rules ' + VERSION, root_agents)
+        self.assertIn('release: ' + release_marker, root_agents)
+        validation = (ROOT / 'bootstrap/VALIDATION.md').read_text(encoding='utf-8')
+        self.assertIn('当前版本标记', validation)
+        self.assertIn(VERSION, validation)
+        self.assertIn('release: ' + release_marker, validation)
 
     def test_public_readmes_language_navigation_and_links(self):
         bootstrap_tokens = [
@@ -1222,7 +1753,7 @@ class WorkflowTests(unittest.TestCase):
             'TaoJinGe/ai-index-protocol-template', '--locale', '--source', '--select',
             '--omit', '--properties', '--output', '--verify', 'products/desktop',
             'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
-            'LICENSE', 'README',
+            'LICENSE', 'README', '001-initialization.md',
         ]
         anchors = {
             'zh-CN': [
@@ -1232,6 +1763,7 @@ class WorkflowTests(unittest.TestCase):
                 '推送失败或结果未知时保留本地提交及真实进度，报告未完成',
                 '授权不包括已有项目迁移、后续开发提交推送、发布、部署或其他仓库。',
                 '保留用户文件、LICENSE、docs/RULES.md、地图、todo、设计目录及其占位文件。',
+                '标准初始化完成后不保留',
                 '禁止AI改写、摘要、重排、重编号规则',
             ],
             'en': [
@@ -1241,6 +1773,7 @@ class WorkflowTests(unittest.TestCase):
                 'If push fails or its result is unknown, retain the local commit and true progress and report incomplete initialization',
                 'This authorization excludes existing-project migration, later development commits/pushes, releases, deployment and other repositories.',
                 'Preserve user files, LICENSE, docs/RULES.md, maps, todo, design directories and their placeholder files.',
+                'After standard initialization, do not retain',
                 'never let AI rewrite, summarize, reorder or renumber rules',
             ],
             'zh-TW': [
@@ -1250,6 +1783,7 @@ class WorkflowTests(unittest.TestCase):
                 '推送失敗或結果未知時保留本機提交及真實進度，回報未完成',
                 '授權不包括既有專案遷移、後續開發提交推送、發布、部署或其他儲存庫。',
                 '保留使用者檔案、LICENSE、docs/RULES.md、地圖、todo、設計目錄及其佔位檔案。',
+                '標準初始化完成後不保留',
                 '禁止AI改寫、摘要、重排、重編號規則',
             ],
             'es': [
@@ -1259,6 +1793,7 @@ class WorkflowTests(unittest.TestCase):
                 'Si el push falla o su resultado es desconocido, conserva el commit local y el progreso real e informa inicialización incompleta',
                 'Esta autorización excluye la migración de proyectos existentes, commits/pushes de desarrollo posteriores, releases, despliegue y otros repositorios.',
                 'Conserva archivos del usuario, LICENSE, docs/RULES.md, mapas, todo, directorios de diseño y sus archivos de marcador.',
+                'Tras la inicialización estándar no conserves',
                 'nunca permitas que la IA reescriba, resuma, reordene o renumere reglas',
             ],
             'ja': [
@@ -1268,6 +1803,7 @@ class WorkflowTests(unittest.TestCase):
                 'push失敗または結果不明ならローカルcommitと実際の進捗を保持し、未完了初期化を報告します。',
                 'この承認は既存プロジェクトの移行、後続の開発commit/push、リリース、デプロイ、他のリポジトリを含みません。',
                 'マップ、todo、設計ディレクトリとそのプレースホルダーファイルを保持します。',
+                '標準初期化完了後は',
                 'AIによるルールの書換え、要約、並べ替え、再採番を禁止し',
             ],
         }
@@ -1291,13 +1827,13 @@ class WorkflowTests(unittest.TestCase):
             with self.subTest(scenario=scenario['name']):
                 record = run_initialization_scenario(self.root, scenario)
                 if scenario.get('trigger'):
-                    archived = (record['project'] / 'docs/todo/completed/001-template-initialization.md')
+                    archived = (record['project'] / 'docs/todo/completed/001-initialization.md')
                     self.assertIn(scenario['trigger'], archived.read_text(encoding='utf-8'))
                 if scenario['mode'] == 'recovery_push_fail':
                     self.assertTrue(record['restored_from_baseline'])
                     self.assertTrue({'bootstrap/assemble.py', 'bootstrap/manifest.json'}
                                     <= set(record['restored_from_baseline']))
-                self.assertTrue((record['project'] / 'docs/todo/completed/001-template-initialization.md').exists())
+                self.assertTrue((record['project'] / 'docs/todo/completed/001-initialization.md').exists())
 
     def test_validation_record_language_and_evidence(self):
         rel = 'bootstrap/VALIDATION.md'
@@ -1318,10 +1854,11 @@ class WorkflowTests(unittest.TestCase):
             'd594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee',
             '真实 AI 首次初始化验证（v2.6，已执行）',
             'v2.6.1-candidate', 'fix/v2.6.1-language-audit',
-            '**28 项通过**', '**6 项通过**', '8/8', '2/2',
+            '**28 项通过**', '**8 项通过**', '8/8', '2/2',
             '没有重新执行真实 AI 初始化验证',
             '模板分发范围与模板文件必要性评估', '.gitkeep',
-            '后续机制审查补充（本轮）', '保留设计目录及其占位文件',
+            '独立发布前审查意见修复（本轮）', '保留设计目录及其占位文件',
+            'P1-1', 'P2-1', 'P3-1',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)
