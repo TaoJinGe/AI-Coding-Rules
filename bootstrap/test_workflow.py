@@ -808,6 +808,14 @@ def cleanup_template(project, locale):
     keep = {'languages/' + locale + '/AGENTS.md'}
     removed = []
     preserved = []
+    gitattributes = project / '.gitattributes'
+    if gitattributes.exists():
+        rel = '.gitattributes'
+        if rel in SOURCE_TREE and file_blob(gitattributes) == SOURCE_TREE[rel]:
+            gitattributes.unlink()
+            removed.append(rel)
+        else:
+            preserved.append(rel)
     for top in ('languages', 'bootstrap'):
         root = project / top
         if not root.exists():
@@ -1030,6 +1038,10 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
     for path, blob in remote_tree.items():
         if (path.startswith('languages/') or path.startswith('bootstrap/')) and SOURCE_TREE.get(path) == blob:
             raise AssertionError('unmodified template file remains on the remote: ' + path)
+    if ('.gitattributes' in remote_tree
+            and '.gitattributes' not in scenario.get('modify_files', {})
+            and '.gitattributes' not in scenario.get('user_files', {})):
+        raise AssertionError('unmodified template .gitattributes remains on the remote')
     for locale in README_ORDER:
         if locale not in scenario['readme_locales']:
             rel = README_FILES[locale]
@@ -1071,6 +1083,13 @@ def finish_initialization(project, scenario, candidate, report, root, record):
         path = project / rel
         check(path.exists() and file_blob(path) == record['baseline_tree'][rel],
               'preserved user/modified file changed: ' + rel)
+    if '.gitattributes' in scenario.get('user_files', {}) or '.gitattributes' in scenario.get('modify_files', {}):
+        path = project / '.gitattributes'
+        check(path.exists() and file_blob(path) == record['baseline_tree']['.gitattributes'],
+              'preserved custom .gitattributes changed')
+    else:
+        check(not (project / '.gitattributes').exists(),
+              'unmodified template .gitattributes remains after cleanup')
     scanned = secret_scan(project)
     check(not scanned, 'secret-like content found: ' + repr(scanned))
     write_todo(project, scenario, 'archived', report, record)
@@ -1081,7 +1100,7 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     staged = [line for line in git_out(project, 'diff', '--cached', '--name-only').splitlines() if line]
     allowed = (
         set(README_FILES.values())
-        | {'AGENTS.md'}
+        | {'AGENTS.md', '.gitattributes'}
     )
     check(all(path in allowed or path.startswith(('docs/', 'languages/', 'bootstrap/'))
               for path in staged), 'staged path outside initialization scope: ' + repr(staged))
@@ -1358,6 +1377,7 @@ SCENARIOS = [
         'readme_locales': README_ORDER,
         'modify_files': {
             'languages/ja/features/api.md': '## API contracts\n\nUser-modified template file; preserve it.\n',
+            '.gitattributes': '*.py text eol=lf\n*.md text eol=lf\n',
         },
     },
     {
@@ -1780,7 +1800,7 @@ class WorkflowTests(unittest.TestCase):
             'TaoJinGe/ai-index-protocol-template', '--locale', '--source', '--select',
             '--omit', '--properties', '--output', '--verify', 'products/desktop',
             'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
-            'LICENSE', 'README', '001-initialization.md',
+            'LICENSE', 'README', '001-initialization.md', '.gitattributes',
         ]
         anchors = {
             'zh-CN': [
@@ -1883,7 +1903,7 @@ class WorkflowTests(unittest.TestCase):
             'v2.6.1-candidate', 'fix/v2.6.1-language-audit',
             '**28 项通过**', '**8 项通过**', '8/8', '2/2',
             '没有重新执行真实 AI 初始化验证',
-            '模板分发范围与模板文件必要性评估', '.gitkeep',
+            '模板分发范围与模板文件必要性评估', '.gitkeep', '.gitattributes',
             '独立发布前审查意见修复（本轮）', '保留设计目录及其占位文件',
             'P1-1', 'P2-1', 'P3-1',
         ]

@@ -56,6 +56,8 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(len(MANIFEST['order']), 36)
         self.assertEqual(len(set(MANIFEST['order'])), 36)
         self.assertEqual(set(MANIFEST['locales']), {'zh-CN', 'zh-TW', 'en', 'es', 'ja'})
+        self.assertIn('bootstrap/*.py linguist-detectable=false',
+                      (ROOT / '.gitattributes').read_text(encoding='utf-8').splitlines())
         for locale, spec in MANIFEST['locales'].items():
             with self.subTest(locale=locale):
                 self.assertEqual(set(spec['blobs']), {'RULES.md', 'AGENTS.md'} | {x + '.md' for x in MANIFEST['order']})
@@ -656,6 +658,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '核验上游仓库/提交、版本与语言标记、清单及全部选中模块哈希'),
                 ('RULES.md', '全新标准模板项目的接入任务使用'),
                 ('RULES.md', '标准初始化完成后不保留'),
+                ('RULES.md', '.gitattributes'),
                 ('features/release.md', '普通提交不构成发布或额外授权'),
             ],
             'en': [
@@ -681,6 +684,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Verify the upstream repository/commit, version and language markers, manifest and all selected module hashes'),
                 ('RULES.md', 'A new standard template project uses'),
                 ('RULES.md', 'After standard initialization, do not retain'),
+                ('RULES.md', '.gitattributes'),
                 ('features/release.md', 'A normal commit is not a release action or extra authorization'),
                 ('features/i18n.md', 'Do not hardcode visible text'),
                 ('features/readme.md', 'Do not change software UI languages without authorization'),
@@ -716,6 +720,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Verifica repositorio/commit upstream, versión e indicadores de idioma, manifiesto y hashes de todos los módulos seleccionados'),
                 ('RULES.md', 'Un proyecto estándar nuevo de plantilla usa'),
                 ('RULES.md', 'Tras la inicialización estándar no conserves'),
+                ('RULES.md', '.gitattributes'),
                 ('AGENTS.md', 'Las funciones nuevas o con cambios materiales requieren un diseño de producto y técnico proporcionado a su escala'),
                 ('features/release.md', 'Un commit normal no es una acción de release ni una autorización adicional'),
                 ('features/release.md', 'todas las traducciones correspondientes'),
@@ -755,6 +760,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '上流リポジトリ/commit、版と言語マーカー、マニフェスト、選択した全モジュールのハッシュを検証'),
                 ('RULES.md', '新規標準テンプレートプロジェクトの導入タスクは'),
                 ('RULES.md', '標準初期化完了後は'),
+                ('RULES.md', '.gitattributes'),
                 ('features/release.md', '通常のcommitはリリース動作でも追加承認でもなく、13.2に従う。'),
                 ('features/i18n.md', '利用者が切り替えて保存できる'),
                 ('features/readme.md', '実際のプロジェクト名'),
@@ -789,6 +795,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '核實上游儲存庫／提交、版本與語言標記、清單及全部選中模組雜湊'),
                 ('RULES.md', '全新標準範本專案的接入任務使用'),
                 ('RULES.md', '標準初始化完成後不保留'),
+                ('RULES.md', '.gitattributes'),
                 ('features/release.md', '一般提交不構成發布或額外授權'),
                 ('products/skill.md', '適用與不適用範圍'),
                 ('products/extension.md', '禁止無關蒐集'),
