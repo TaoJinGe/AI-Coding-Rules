@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local verification for AI Coding Rules v2.6; does not modify the checkout."""
+"""Local verification for the AI Coding Rules v2.6.1 candidate; does not modify the checkout."""
 import json
 from pathlib import Path
 import subprocess
@@ -59,10 +59,22 @@ class AssemblyTests(unittest.TestCase):
         for locale, spec in MANIFEST['locales'].items():
             with self.subTest(locale=locale):
                 self.assertEqual(set(spec['blobs']), {'RULES.md', 'AGENTS.md'} | {x + '.md' for x in MANIFEST['order']})
-                self.assertEqual(set(spec.get('scopes', {})), {'seo', 'new_tab', 'readme', 'installer', 'updater'})
+                self.assertEqual(set(spec.get('scopes', {})),
+                                 {'seo', 'new_tab', 'readme', 'installer', 'updater', 'product', 'platform'})
                 self.assertTrue(set(AUTH_KEYS) <= set(spec['rows']))
                 self.assertTrue({'unauthorized', 'one_time', 'standing', 'standing_auth', 'manual', 'linked'} <= set(spec['values']))
                 self.assertIn('{details}', spec['values']['standing_auth'])
+                products = {x for x in MANIFEST['order'] if x.startswith('products/')}
+                platforms = {x for x in MANIFEST['order'] if x.startswith('platforms/')}
+                self.assertEqual(set(spec['product_labels']), products)
+                self.assertEqual(set(spec['platform_labels']), platforms)
+                self.assertTrue(spec['list_separator'])
+                self.assertTrue(set(spec['messages']) == set(MANIFEST['locales']['en']['messages']))
+                for mapping in (spec['product_labels'], spec['platform_labels']):
+                    for module_id, label in mapping.items():
+                        title = (ROOT / 'languages' / locale / (module_id + '.md')).read_text(
+                            encoding='utf-8').splitlines()[0]
+                        self.assertEqual(title, '## ' + label)
                 for path, blob in spec['blobs'].items():
                     read_checked(ROOT, 'languages/' + locale + '/' + path, blob)
 
@@ -331,6 +343,85 @@ class AssemblyTests(unittest.TestCase):
             verified = subprocess.run(command + ['--verify', str(path)], capture_output=True)
             self.assertEqual(verified.returncode, 0)
 
+    def test_cli_localized_help_and_errors(self):
+        help_keys = ('help_locale', 'help_source', 'help_select', 'help_omit',
+                     'help_properties', 'help_output', 'help_verify', 'help_help')
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            properties = folder / 'properties.json'
+            properties.write_text('{"product":"website"}', encoding='utf-8')
+            for locale, spec in MANIFEST['locales'].items():
+                messages = spec['messages']
+                base = [sys.executable, str(ROOT / 'bootstrap/assemble.py'), '--locale', locale]
+                with self.subTest(locale=locale, mode='help'):
+                    result = subprocess.run(base + ['--help'], capture_output=True,
+                                            text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(messages['usage'], result.stdout)
+                    self.assertIn(messages['description'], result.stdout)
+                    self.assertIn(messages['options_heading'], result.stdout)
+                    for key in help_keys:
+                        self.assertIn(messages[key], result.stdout)
+                with self.subTest(locale=locale, mode='invalid_source'):
+                    result = subprocess.run(base + ['--source', 'bad'], capture_output=True,
+                                            text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, '')
+                    self.assertIn(messages['error_prefix'] + messages['invalid_source'], result.stderr)
+                with self.subTest(locale=locale, mode='unknown_module'):
+                    result = subprocess.run(
+                        base + ['--source', SOURCE, '--select', 'products/not-a-module'],
+                        capture_output=True, text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, '')
+                    self.assertIn(messages['unknown_module'].format(
+                        detail='products/not-a-module'), result.stderr)
+                with self.subTest(locale=locale, mode='property_error'):
+                    result = subprocess.run(
+                        base + ['--source', SOURCE, '--properties', str(properties)],
+                        capture_output=True, text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, '')
+                    self.assertIn(messages['product_only_other'], result.stderr)
+                with self.subTest(locale=locale, mode='missing_required'):
+                    result = subprocess.run(base, capture_output=True, text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(messages['usage'], result.stderr)
+                    self.assertIn(messages['missing_required'].format(
+                        options='--source'), result.stderr)
+                with self.subTest(locale=locale, mode='unknown_option'):
+                    result = subprocess.run(base + ['--source', SOURCE, '--bogus'],
+                                            capture_output=True, text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(messages['unknown_option'].format(
+                        option='--bogus'), result.stderr)
+                with self.subTest(locale=locale, mode='mutually_exclusive'):
+                    result = subprocess.run(
+                        base + ['--source', SOURCE, '--output', str(folder / 'out.md'),
+                                '--verify', str(folder / 'out.md')],
+                        capture_output=True, text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(messages['mutually_exclusive'].format(
+                        first='--output', second='--verify'), result.stderr)
+
+    def test_cli_machine_readable_report_stable(self):
+        reports = {}
+        for locale in MANIFEST['locales']:
+            command = [sys.executable, str(ROOT / 'bootstrap/assemble.py'),
+                       '--locale', locale, '--source', SOURCE, '--select', 'products/mcp']
+            with self.subTest(locale=locale):
+                result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                reports[locale] = json.loads(result.stdout)
+        baseline = reports['en']
+        for locale, report in reports.items():
+            with self.subTest(locale=locale):
+                self.assertEqual(report['locale'], locale)
+                self.assertEqual(set(report), set(baseline))
+                for key in ('modules', 'selected', 'omitted', 'properties', 'areas',
+                            'auth_details', 'source'):
+                    self.assertEqual(report[key], baseline[key])
+
     def test_unknown_project_type_records_other(self):
         for locale in MANIFEST['locales']:
             with self.subTest(locale=locale):
@@ -343,7 +434,7 @@ class AssemblyTests(unittest.TestCase):
                            if line.startswith('| ' + rows['product'] + ' | '))
                 fields = row.split('|')
                 self.assertEqual(fields[2].strip(), words['other'])
-                self.assertEqual(fields[3].strip(), words['other'])
+                self.assertEqual(fields[3].strip(), MANIFEST['locales'][locale]['scopes']['product'])
                 self.assertEqual(report['properties']['product'], 'other')
 
     def test_mixed_unknown_product_and_known_product(self):
@@ -358,9 +449,52 @@ class AssemblyTests(unittest.TestCase):
                 row = next(line for line in out.decode('utf-8').splitlines()
                            if line.startswith('| ' + rows['product'] + ' | '))
                 fields = row.split('|')
-                expected = 'website, ' + words['other']
+                spec = MANIFEST['locales'][locale]
+                expected = spec['product_labels']['products/website'] + spec['list_separator'] + words['other']
                 self.assertEqual(fields[2].strip(), expected)
-                self.assertEqual(fields[3].strip(), expected)
+                self.assertEqual(fields[3].strip(), spec['scopes']['product'])
+
+    def test_localized_product_and_platform_display(self):
+        products = [x for x in MANIFEST['order'] if x.startswith('products/')]
+        platforms = [x for x in MANIFEST['order'] if x.startswith('platforms/')]
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                spec = MANIFEST['locales'][locale]
+                rows = spec['rows']
+                out, report = assemble(
+                    ROOT, MANIFEST, locale, SOURCE,
+                    ['products/website', 'products/desktop', 'platforms/windows', 'platforms/macos', 'platforms/ios'],
+                    [], {'product': 'other'})
+                lines = out.decode('utf-8').splitlines()
+                product_row = next(line for line in lines
+                                   if line.startswith('| ' + rows['product'] + ' | '))
+                product_fields = product_row.split('|')
+                expected_products = spec['list_separator'].join([
+                    spec['product_labels']['products/desktop'],
+                    spec['product_labels']['products/website'],
+                    spec['values']['other'],
+                ])
+                self.assertEqual(product_fields[2].strip(), expected_products)
+                self.assertEqual(product_fields[3].strip(), spec['scopes']['product'])
+                platform_row = next(line for line in lines
+                                    if line.startswith('| ' + rows['platform'] + ' | '))
+                platform_fields = platform_row.split('|')
+                expected_platforms = spec['list_separator'].join([
+                    spec['platform_labels']['platforms/ios'],
+                    spec['platform_labels']['platforms/macos'],
+                    spec['platform_labels']['platforms/windows'],
+                ])
+                self.assertEqual(platform_fields[2].strip(), expected_platforms)
+                self.assertEqual(platform_fields[3].strip(), spec['scopes']['platform'])
+                self.assertEqual(report['modules'], [x for x in MANIFEST['order'] if x in report['modules']])
+                self.assertNotIn('website', product_fields[2].strip())
+                self.assertNotIn('platforms/windows', platform_fields[2].strip())
+                for module_id in products + platforms:
+                    expected = (spec['product_labels'] if module_id.startswith('products/') else spec['platform_labels'])[module_id]
+                    self.assertTrue(expected.strip())
+                    self.assertNotEqual(expected, module_id)
+                self.assertEqual(len(spec['product_labels']), 15)
+                self.assertEqual(len(spec['platform_labels']), 6)
 
     def test_game_and_extension_ui_localization(self):
         for locale in MANIFEST['locales']:

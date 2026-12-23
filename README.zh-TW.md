@@ -7,7 +7,7 @@
 <p align="center"><strong>讓AI少走彎路，讓開發不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1 candidate · v2.6 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6 保留 v2.5 核心，新增產品／平台／能力確定性組裝、五語專案介紹、本機CI優先及統一Release。
+v2.6.1 候選版保留 v2.6 的規則與組裝機制，補齊五語公共使用說明並修正語言與維護文件問題。候選版不是正式發布。
 
 ## 立即開始
 
@@ -97,7 +97,7 @@ languages/保存五語核心及產品、平台、能力模組；bootstrap/保存
 
 不綁定技術堆疊，混合可複選，未知類型使用通用規則。組裝採Python 3.8+標準函式庫，非專案執行依賴；無法驗證須回報。不保證完全遵守、Token必降或無Bug。
 
-[繁體中文核心規則](languages/zh-TW/RULES.md) · [專項選擇及組裝](bootstrap/README.md)
+[繁體中文核心規則](languages/zh-TW/RULES.md) · [專項選擇及組裝](bootstrap/README.zh-TW.md)
 
 ## 授權條款
 

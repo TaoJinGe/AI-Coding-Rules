@@ -1,6 +1,6 @@
 # AI Coding Rules — 项目开发规则
 
-<!-- AI Coding Rules v2.6 | locale: zh-CN | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6 -->
+<!-- AI Coding Rules v2.6.1-candidate | locale: zh-CN | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
 第0～8节为项目修改必读规则；已组装的专项按项目属性和当前任务读取。AGENTS.md 是执行入口，不是第二套规则。任何规则都不授权超出用户要求的操作。
 
 ## 0. 项目属性与适用性

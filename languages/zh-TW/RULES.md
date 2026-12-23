@@ -1,6 +1,6 @@
 # AI Coding Rules — 專案開發規則
 
-<!-- AI Coding Rules v2.6 | locale: zh-TW | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6 -->
+<!-- AI Coding Rules v2.6.1-candidate | locale: zh-TW | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
 第0～8節為專案修改必讀規則；已組裝的專項依專案屬性及當前任務選讀。AGENTS.md 是執行入口，不是第二套規則。任何規則皆不授權超出使用者要求的操作。
 
 ## 0. 專案屬性與適用性

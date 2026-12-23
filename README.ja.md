@@ -7,7 +7,7 @@
 <p align="center"><strong>AIの遠回りを減らし、開発をコントロールする</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1 candidate · v2.6 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6はv2.5のコアを保持し、製品・OS・能力別決定的組立、5言語README、ローカル優先CI、統一リリース説明を追加します。
+v2.6.1 候補は v2.6 のルールと組立機構を維持し、五言語の公開利用説明を追加して言語と保守文書の問題を修正します。正式版ではありません。
 
 ## すぐ始める
 
@@ -97,7 +97,7 @@ languages/は5言語コアと製品・OS・能力モジュール、bootstrap/は
 
 技術非依存、複合は複数選択、未知型は共通ルール。Python 3.8+標準ライブラリは組立のみで実行依存ではなく検証不可時は報告。絶対遵守・Token削減・バグなしを保証しません。
 
-[日本語コアルール](languages/ja/RULES.md) · [モジュール選択・組立](bootstrap/README.md)
+[日本語コアルール](languages/ja/RULES.md) · [モジュール選択・組立](bootstrap/README.ja.md)
 
 ## ライセンス
 

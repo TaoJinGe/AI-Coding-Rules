@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1 candidate · v2.6 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6 retains the v2.5 core rules and adds deterministic product/platform/capability assembly, five-language project READMEs, local-first CI and unified release notes.
+The v2.6.1 candidate retains the v2.6 rules and assembly mechanisms and adds complete five-language public usage documentation with language and maintainer-documentation fixes. It is not a formal release.
 
 ## Get started
 
@@ -97,7 +97,7 @@ Create `docs/design/prototypes/` on demand for page prototypes; use tool tempora
 
 Stack-agnostic; mixed projects select multiple and unknown types use common rules. The assembler uses Python 3.8+ stdlib, not a project runtime dependency. Report blockers if verification is unavailable. No guarantee of absolute compliance, token savings or bug-free code.
 
-[English core rules](languages/en/RULES.md) · [Module selection and assembly](bootstrap/README.md)
+[English core rules](languages/en/RULES.md) · [Module selection and assembly](bootstrap/README.en.md)
 
 ## License
 

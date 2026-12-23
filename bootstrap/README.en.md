@@ -1,0 +1,25 @@
+# Rule assembly
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a href="README.ja.md">日本語</a>
+</p>
+
+This directory is distributed with the template and removed only after verified initialization. It is not a business runtime dependency. Python 3.8+ standard library only. The agent must first verify the assembler and manifest against a trusted upstream commit. The manifest records exact Git blob hashes; the assembler reads only files for the selected locale and modules. The assembler records the caller-supplied `--source` commit; it does not fetch that commit or prove that the files came from it.
+
+- `--locale`: zh-CN, en, zh-TW, es, ja.
+- `--source`: exact verified upstream commit, not the derived repository's HEAD. The assembler records this value only; the caller must verify the commit, assembler and manifest.
+- `--select`: exact product/platform/capability IDs from manifest.json, space-separated. Multiple products and platforms are allowed. Defaults apply to selected products and to products added as dependencies; use `--omit` to exclude optional defaults explicitly. Unknown project types: omit unknown IDs, use the common policy and applicable known capability modules, and record the product property as Other.
+- `--omit`: explicitly exclude optional defaults; required policy modules and explicitly selected modules cannot be omitted. A dependency cannot be omitted while a dependent remains selected.
+- `--properties`: optional JSON object of status overrides (UTF-8, with or without BOM). Keys: seo, new_tab, readme, installer, updater, ui_i18n, release_notes, ci, product, areas, git_commit_auth, git_push_auth, release_auth, release_policy. Statuses are enabled, disabled, pending, not_applicable, partial; `ci` is local_first or pending; `product` accepts only `other` to add an unknown project type alongside known products. `partial` requires a matching entry in `areas`, an object mapping a property key to a short non-sensitive area description (for example `{"readme":"partial","areas":{"readme":"Simplified Chinese and English only"}}`). `new_tab` can be enabled or partial only when `features/frontend` is selected. These properties confer no Git commit, push or release authorization.
+- Authorization and release-policy properties: `git_commit_auth`, `git_push_auth` and `release_auth` default to `unauthorized` and accept `unauthorized`, `one_time` or `{"mode":"standing","details":"..."}`. `release_policy` defaults to `manual` and accepts `manual` or `linked`; `linked` requires standing formal-release authorization and does not by itself grant push authorization. Standing details must be non-empty, at most 300 characters, and contain no `|`, line break or control character. The caller must record the authorization date, repository, remote, branch, permitted operations, conditions and exceptions; never include credentials, secrets or credential-bearing URLs. The assembler validates the shape only and cannot verify that authorization exists. Never infer standing authorization from tool permissions, Git history, documented defaults or this initialization authorization. Record one-time initialization authorization in the setup todo; set these property values only from explicit user input.
+- To disable a default capability module, omit it (and dependents if necessary) and set the corresponding status; when disabling README/release localization, keep the policy module and set the property to disabled. Actual extra project requirements belong in verified project rules/design, not invented by the assembler.
+- No output flag: show the plan and hashes without writing files. `--output`: create a new candidate file (never overwrite). `--verify`: compare an existing candidate byte-for-byte without writing. The program never modifies project files or deletes/pushes anything. Install and clean only after verification and the root AGENTS.md safety checks.
+
+Example (set `VERIFIED_COMMIT` to the exact verified 40-character upstream commit):
+
+```sh
+python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select products/desktop platforms/windows --output /path/to/new-candidate.md
+python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select products/desktop platforms/windows --verify /path/to/new-candidate.md
+```
+
+Other languages use the same module IDs and fixed order. Initial assembly copies only original text and deterministically fills the property table and provenance; AI must not summarize, reorder or renumber it. Before a formal release the maintainer runs `python bootstrap/test_assemble.py` and `python bootstrap/test_workflow.py`; old-version clause tracing is verified and recorded by the maintainer. The program handles candidate assembly and verification only; initialization commits, README generation and safe cleanup are performed by the Agent per the root entry. Candidate versions require explicit authorized testing and must not be treated as formal releases without complete verification.

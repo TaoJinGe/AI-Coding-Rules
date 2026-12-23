@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1 candidate · v2.6 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-La versión v2.6 conserva el núcleo v2.5 y añade ensamblaje determinista de producto/plataforma/capacidad, README en cinco idiomas, CI local primero y notas unificadas.
+La versión candidata v2.6.1 conserva las reglas y los mecanismos de ensamblaje de v2.6 y añade documentación pública completa en cinco idiomas con correcciones de idioma y de documentación de mantenimiento. No es un release formal.
 
 ## Empieza aquí
 
@@ -97,7 +97,7 @@ Crea `docs/design/prototypes/` cuando necesites prototipos de páginas; usa temp
 
 Sin tecnología de proyecto obligatoria; mixtos seleccionan varios, desconocidos usan reglas comunes. El ensamblador usa biblioteca estándar Python 3.8+, no dependencia de ejecución del proyecto. Informa bloqueos; no garantiza cumplimiento absoluto, ahorro de tokens ni ausencia de errores.
 
-[Reglas comunes en español](languages/es/RULES.md) · [Selección y ensamblaje](bootstrap/README.md)
+[Reglas comunes en español](languages/es/RULES.md) · [Selección y ensamblaje](bootstrap/README.es.md)
 
 ## Licencia
 

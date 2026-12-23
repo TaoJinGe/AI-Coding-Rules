@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Permanent initialization and upgrade regression tests for AI Coding Rules v2.6.
+"""Permanent initialization and upgrade regression tests for the AI Coding Rules v2.6.1 candidate.
 
 The tests use temporary projects and local bare remotes only.  They do not touch
 GitHub, the upstream template checkout, or the external validation directories.
+They simulate the documented initialization and upgrade outcomes and do not claim
+to validate a real AI agent's behavior; the real AI validation is recorded separately.
 """
 import hashlib
 import json
@@ -21,6 +23,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = json.loads((ROOT / 'bootstrap/manifest.json').read_text(encoding='utf-8'))
 VERSION = MANIFEST['version']
+RELEASE_MARKER = 'pending' if VERSION.endswith('-candidate') else VERSION
 SYNTHETIC_VERSION = 'v2.7'
 README_ORDER = ['zh-CN', 'en', 'zh-TW', 'es', 'ja']
 README_FILES = {
@@ -30,12 +33,125 @@ README_FILES = {
     'es': 'README.es.md',
     'ja': 'README.ja.md',
 }
+GUIDE_FILES = {
+    'zh-CN': 'bootstrap/INITIALIZATION.md',
+    'en': 'bootstrap/INITIALIZATION.en.md',
+    'zh-TW': 'bootstrap/INITIALIZATION.zh-TW.md',
+    'es': 'bootstrap/INITIALIZATION.es.md',
+    'ja': 'bootstrap/INITIALIZATION.ja.md',
+}
 LANG_LABEL = {
     'zh-CN': '简体中文',
     'en': 'English',
     'zh-TW': '繁體中文',
     'es': 'Español',
     'ja': '日本語',
+}
+README_DESCRIPTION = {
+    'zh-CN': '这是一个用于验证 AI Coding Rules 初始化流程的临时测试项目。当前尚无应用功能。',
+    'en': 'This is a disposable test project for validating the AI Coding Rules initialization workflow. No application features exist yet.',
+    'zh-TW': '這是一個用於驗證 AI Coding Rules 初始化流程的暫時測試專案。目前尚無應用功能。',
+    'es': 'Este es un proyecto de prueba desechable para validar el flujo de inicialización de AI Coding Rules. Todavía no existe ninguna función de aplicación.',
+    'ja': 'AI Coding Rules の初期化手順を検証するための使い捨てテストプロジェクトです。アプリケーション機能はまだありません。',
+}
+MAP_TEXT = {
+    'zh-CN': {
+        'code': '# 代码地图\n\n当前没有业务源码、运行配置或脚本。此入口如实记录为空；后续出现真实文件时，按第2节建立详细子索引。\n',
+        'flow': '# 功能地图\n\n当前没有业务功能或链路。此入口如实记录为空；后续出现真实功能时，按第3节建立功能域详细索引。\n',
+    },
+    'en': {
+        'code': '# Code map\n\nNo business source, runtime configuration or scripts yet. This entry records the empty state; when real files appear, create detailed child indexes under section 2.\n',
+        'flow': '# Flow map\n\nNo business features or flows yet. This entry records the empty state; when real features appear, create detailed functional-domain indexes under section 3.\n',
+    },
+    'zh-TW': {
+        'code': '# 程式碼地圖\n\n目前沒有業務原始碼、執行設定或指令碼。此入口如實記錄為空；日後出現真實檔案時，依第2節建立詳細子索引。\n',
+        'flow': '# 功能地圖\n\n目前沒有業務功能或鏈路。此入口如實記錄為空；日後出現真實功能時，依第3節建立功能域詳細索引。\n',
+    },
+    'es': {
+        'code': '# Mapa de código\n\nAún no hay código de negocio, configuración de ejecución ni scripts. Esta entrada registra el estado vacío; cuando aparezcan archivos reales, crea los subíndices detallados según la sección 2.\n',
+        'flow': '# Mapa de flujo\n\nAún no hay funciones ni flujos de negocio. Esta entrada registra el estado vacío; cuando aparezcan funciones reales, crea los índices detallados de dominio funcional según la sección 3.\n',
+    },
+    'ja': {
+        'code': '# コードマップ\n\n業務ソース、実行設定、スクリプトはまだありません。この入口は空の状態を記録します。実際のファイルが現れたら、第2節に従って詳細な子索引を作成します。\n',
+        'flow': '# フローマップ\n\n業務機能やフローはまだありません。この入口は空の状態を記録します。実際の機能が現れたら、第3節に従って機能領域の詳細索引を作成します。\n',
+    },
+}
+TODO_TEXT = {
+    'zh-CN': {
+        'title': '模板初始化', 'language': '工作语言', 'version': '规则版本',
+        'baseline': '可信模板基线', 'source': '上游来源提交', 'remote': '目标远程/默认分支',
+        'start': '起始提交', 'scope': '授权范围', 'modules': '模块选择', 'omitted': '排除模块',
+        'properties': '属性', 'sha': '候选 SHA-256', 'local': '本地验证',
+        'remote_status': '远程状态', 'completion': '完成判据', 'status': '任务状态',
+        'preserved': '保留的用户/修改文件', 'none': '无', 'pending': '待完成',
+        'passed': '通过', 'remote_pending': '待推送后核验',
+        'remote_skipped': '未执行（仅本地）', 'in_progress': '进行中', 'archived': '已归档',
+        'scope_value': '一次性模板初始化；不开展业务开发。',
+        'completion_value': '本地检查通过；适用时，引入归档的初始化提交已存在于指定远程默认分支。',
+        'trigger': '触发',
+    },
+    'en': {
+        'title': 'Template initialization', 'language': 'Working language',
+        'version': 'Rules version', 'baseline': 'Trusted template baseline',
+        'source': 'Upstream source commit', 'remote': 'Target remote/default branch',
+        'start': 'Starting commit', 'scope': 'Authorization scope',
+        'modules': 'Module selection', 'omitted': 'Omitted modules', 'properties': 'Properties',
+        'sha': 'Candidate SHA-256', 'local': 'Local validation', 'remote_status': 'Remote status',
+        'completion': 'Completion criterion', 'status': 'Task status',
+        'preserved': 'Preserved user/modified files', 'none': 'None', 'pending': 'Pending',
+        'passed': 'Passed', 'remote_pending': 'Pending verification after push',
+        'remote_skipped': 'Not executed (local-only)', 'in_progress': 'In progress',
+        'archived': 'Archived',
+        'scope_value': 'One-time template initialization; no business development.',
+        'completion_value': 'Local checks pass; where applicable, the initialization commit that introduced this archive exists on the specified remote default branch.',
+        'trigger': 'Trigger',
+    },
+    'zh-TW': {
+        'title': '範本初始化', 'language': '工作語言', 'version': '規則版本',
+        'baseline': '可信範本基準', 'source': '上游來源提交', 'remote': '目標遠端/預設分支',
+        'start': '起始提交', 'scope': '授權範圍', 'modules': '模組選擇', 'omitted': '排除模組',
+        'properties': '屬性', 'sha': '候選 SHA-256', 'local': '本機驗證',
+        'remote_status': '遠端狀態', 'completion': '完成判據', 'status': '任務狀態',
+        'preserved': '保留的使用者/修改檔案', 'none': '無', 'pending': '待完成',
+        'passed': '通過', 'remote_pending': '待推送後核驗',
+        'remote_skipped': '未執行（僅本機）', 'in_progress': '進行中', 'archived': '已歸檔',
+        'scope_value': '一次性範本初始化；不開展業務開發。',
+        'completion_value': '本機檢查通過；適用時，引入歸檔的初始化提交已存在於指定遠端預設分支。',
+        'trigger': '觸發',
+    },
+    'es': {
+        'title': 'Inicialización de plantilla', 'language': 'Idioma de trabajo',
+        'version': 'Versión de reglas', 'baseline': 'Base de plantilla confiable',
+        'source': 'Commit de origen upstream', 'remote': 'Remoto objetivo/rama predeterminada',
+        'start': 'Commit inicial', 'scope': 'Alcance de autorización',
+        'modules': 'Selección de módulos', 'omitted': 'Módulos omitidos',
+        'properties': 'Propiedades', 'sha': 'SHA-256 del candidato',
+        'local': 'Validación local', 'remote_status': 'Estado remoto',
+        'completion': 'Criterio de finalización', 'status': 'Estado de la tarea',
+        'preserved': 'Archivos de usuario/modificados conservados', 'none': 'Ninguno',
+        'pending': 'Pendiente', 'passed': 'Aprobada',
+        'remote_pending': 'Pendiente de verificación tras el push',
+        'remote_skipped': 'No ejecutado (solo local)', 'in_progress': 'En curso',
+        'archived': 'Archivado',
+        'scope_value': 'Inicialización única de plantilla; sin desarrollo de negocio.',
+        'completion_value': 'Las comprobaciones locales pasan; cuando corresponda, el commit de inicialización que introdujo este archivo existe en la rama predeterminada remota indicada.',
+        'trigger': 'Disparador',
+    },
+    'ja': {
+        'title': 'テンプレート初期化', 'language': '作業言語', 'version': 'ルール版',
+        'baseline': '信頼できるテンプレート基準', 'source': '上流ソースコミット',
+        'remote': '対象リモート/既定ブランチ', 'start': '開始コミット',
+        'scope': '承認範囲', 'modules': 'モジュール選択', 'omitted': '除外モジュール',
+        'properties': '属性', 'sha': '候補 SHA-256', 'local': 'ローカル検証',
+        'remote_status': 'リモート状態', 'completion': '完了条件', 'status': 'タスク状態',
+        'preserved': '保持した利用者/変更ファイル', 'none': 'なし', 'pending': '待機中',
+        'passed': '通過', 'remote_pending': 'push後の検証待ち',
+        'remote_skipped': '未実施（ローカルのみ）', 'in_progress': '進行中',
+        'archived': '保管済み',
+        'scope_value': '一回限りのテンプレート初期化。業務開発は行いません。',
+        'completion_value': 'ローカル確認が通り、該当する場合は、この保管を導入した初期化commitが指定リモート既定ブランチに存在します。',
+        'trigger': 'トリガー',
+    },
 }
 BASELINE_V25 = '4b056849be900cc173a9557720b3114931385bfb'
 SECRET_PATTERNS = [
@@ -45,6 +161,114 @@ SECRET_PATTERNS = [
     re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'),
     re.compile(r'(?i)(?:password|passwd|secret|api[_-]?key|access[_-]?token)\s*[:=]\s*["\'][^"\']{8,}["\']'),
 ]
+ZH_PAIRS = {
+    '这': '這', '为': '為', '个': '個', '发': '發', '规': '規', '项': '項', '与': '與',
+    '后': '後', '创': '創', '见': '見', '实': '實', '体': '體', '验': '驗', '设': '設',
+    '计': '計', '语': '語', '码': '碼', '备': '備', '产': '產', '开': '開', '内': '內',
+    '门': '門', '问': '問', '读': '讀', '讨': '討', '论': '論', '审': '審', '联': '聯',
+    '链': '鏈', '结': '結', '选': '選', '择': '擇', '确': '確', '认': '認', '应': '應',
+    '务': '務', '档': '檔', '记': '記', '录': '錄', '历': '歷', '进': '進', '层': '層',
+    '级': '級', '权': '權', '术': '術', '类': '類', '较': '較', '场': '場', '图': '圖',
+    '线': '線', '页': '頁', '标': '標', '签': '簽', '传': '傳', '现': '現', '从': '從',
+    '来': '來', '对': '對', '过': '過', '还': '還', '运': '運', '输': '輸', '变': '變',
+    '处': '處', '检': '檢', '测': '測', '试': '試', '须': '須', '详': '詳', '细': '細',
+    '节': '節', '约': '約', '将': '將', '数': '數', '据': '據', '没': '沒', '无': '無',
+    '时': '時', '间': '間', '长': '長', '属': '屬', '证': '證', '专': '專', '暂': '暫',
+    '写': '寫', '关': '關', '闭': '閉', '单': '單', '复': '複', '题': '題', '网': '網',
+    '络': '絡', '资': '資', '杂': '雜', '乱': '亂', '么': '麼', '简': '簡', '并': '並',
+    '远': '遠', '随': '隨', '让': '讓', '书': '書', '里': '裡',
+}
+SIMPLIFIED_CHARS = set(ZH_PAIRS)
+TRADITIONAL_CHARS = set(ZH_PAIRS.values())
+KANA_RE = re.compile(r'[\u3040-\u30ff]')
+HAN_RE = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff]')
+LATIN_RE = re.compile(r'[a-záéíóúüñ]+')
+ACCENT_RE = re.compile(r'[áéíóúüñ]')
+EN_WORDS = set(
+    'the and of to in is are was were for with that this from as on by at be '
+    'should must not no only all when before after if then their there which '
+    'has have its it project files file workflow template current source entry '
+    'empty new real details user users contains each one two into than or '
+    'these those such can cannot will would'.split())
+ES_WORDS = set(
+    'el la los las de del que y en un una por para con se al lo como este esta '
+    'estos estas proyecto proyectos archivo archivos flujo flujos plantilla '
+    'inicialización actualmente todavía ninguna ninguno cuando aparezcan según '
+    'sección detallado detallada usuario usuarios debe deben puede pueden solo '
+    'todos todas desde hasta sin sobre entre también más después antes durante '
+    'es son está están hay sus su le les nos'.split())
+
+
+def language_sample(text):
+    text = re.sub(r'```.*?```', ' ', text, flags=re.S)
+    text = re.sub(r'`[^`]*`', ' ', text)
+    text = re.sub(r'<[^>]+>', ' ', text)
+    text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
+    text = re.sub(r'https?://\S+', ' ', text)
+    return text
+
+
+def language_metrics(text):
+    sample = language_sample(text)
+    words = LATIN_RE.findall(sample.lower())
+    return {
+        'han': len(HAN_RE.findall(sample)),
+        'kana': len(KANA_RE.findall(sample)),
+        'simp': sum(1 for ch in sample if ch in SIMPLIFIED_CHARS),
+        'trad': sum(1 for ch in sample if ch in TRADITIONAL_CHARS),
+        'en': sum(1 for word in words if word in EN_WORDS),
+        'es': sum(1 for word in words if word in ES_WORDS),
+        'accents': len(ACCENT_RE.findall(sample.lower())),
+    }
+
+
+def check_language(text, locale, label='text', min_han=8):
+    metrics = language_metrics(text)
+    if locale == 'zh-CN':
+        check(metrics['kana'] == 0, label + ' contains kana: ' + repr(metrics))
+        check(metrics['han'] >= min_han, label + ' has too little Han: ' + repr(metrics))
+        check(metrics['simp'] > metrics['trad'], label + ' is not simplified Chinese: ' + repr(metrics))
+        check(metrics['simp'] >= 2, label + ' lacks simplified forms: ' + repr(metrics))
+    elif locale == 'zh-TW':
+        check(metrics['kana'] == 0, label + ' contains kana: ' + repr(metrics))
+        check(metrics['han'] >= min_han, label + ' has too little Han: ' + repr(metrics))
+        check(metrics['trad'] > metrics['simp'], label + ' is not traditional Chinese: ' + repr(metrics))
+        check(metrics['trad'] >= 2, label + ' lacks traditional forms: ' + repr(metrics))
+    elif locale == 'ja':
+        check(metrics['kana'] >= 5, label + ' has too little kana: ' + repr(metrics))
+        check(metrics['kana'] + metrics['han'] >= min_han, label + ' is too short for Japanese: ' + repr(metrics))
+    elif locale == 'en':
+        check(metrics['en'] >= 4 and metrics['en'] > metrics['es'],
+              label + ' is not clearly English: ' + repr(metrics))
+        check(metrics['accents'] <= 1, label + ' has unexpected Spanish accents: ' + repr(metrics))
+    elif locale == 'es':
+        check(metrics['es'] >= 4 and metrics['es'] > metrics['en'],
+              label + ' is not clearly Spanish: ' + repr(metrics))
+        check(metrics['accents'] >= 1, label + ' lacks Spanish accents: ' + repr(metrics))
+    else:
+        raise AssertionError('unknown locale: ' + locale)
+
+
+def readme_navigation(locale, selected):
+    parts = []
+    for item in README_ORDER:
+        if item not in selected:
+            continue
+        label = LANG_LABEL[item]
+        if item == locale:
+            parts.append('<strong>' + label + '</strong>')
+        else:
+            parts.append('<a href="' + README_FILES[item] + '">' + label + '</a>')
+    return ' · '.join(parts)
+
+
+def without_leading_nav(text):
+    return re.sub(r'<p align="center">.*?</p>\s*', '', text, count=1, flags=re.S)
+
+
+def leading_nav(text):
+    match = re.search(r'<p align="center">\s*(.*?)\s*</p>', text, flags=re.S)
+    return match.group(1) if match else ''
 
 
 def run(args, cwd=None, check=True):
@@ -184,37 +408,36 @@ def create_bare(project, bare):
 
 def write_todo(project, scenario, stage, report, record):
     locale = scenario['locale']
+    t = TODO_TEXT[locale]
     mode = scenario['mode']
     local_only = mode in ('local_only_remote', 'local_only_no_remote')
     if stage == 'archived':
-        remote_status = 'skipped: local-only' if local_only else 'pending remote verification'
+        remote_status = t['remote_skipped'] if local_only else t['remote_pending']
     else:
-        remote_status = 'pending'
+        remote_status = t['pending']
     lines = [
-        '# 001 Template initialization',
+        '# 001 ' + t['title'],
         '',
-        '- Locale: ' + locale,
-        '- Rules version: ' + MANIFEST['version'],
-        '- Trusted template baseline: ' + record['baseline'],
-        '- Upstream source commit: ' + SOURCE,
-        '- Target remote / default branch: ' + (str(record['remote']) if record['remote'] else 'N/A') + ' / main',
-        '- Starting commit: ' + record['baseline'],
-        '- Authorization scope: one-time template initialization; no business development.',
-        '- Module selection: ' + (', '.join(scenario['select']) or 'none'),
-        '- Omitted modules: ' + (', '.join(scenario['omit']) or 'none'),
-        '- Properties: ' + json.dumps(scenario['properties'], ensure_ascii=False, sort_keys=True),
-        '- Candidate SHA-256: ' + (report['output_sha256'] if report else 'pending'),
-        '- Local validation: ' + ('passed' if stage == 'archived' else 'pending'),
-        '- Remote status: ' + remote_status,
-        '- Completion criterion: local checks pass; where applicable, the initialization commit '
-        'that introduced this archive exists on the specified remote default branch.',
-        '- Status: ' + ('archived' if stage == 'archived' else 'in progress'),
+        '- ' + t['language'] + ': ' + locale,
+        '- ' + t['version'] + ': ' + MANIFEST['version'],
+        '- ' + t['baseline'] + ': ' + record['baseline'],
+        '- ' + t['source'] + ': ' + SOURCE,
+        '- ' + t['remote'] + ': ' + (str(record['remote']) if record['remote'] else t['none']) + ' / main',
+        '- ' + t['start'] + ': ' + record['baseline'],
+        '- ' + t['scope'] + ': ' + t['scope_value'],
+        '- ' + t['modules'] + ': ' + (', '.join(scenario['select']) or t['none']),
+        '- ' + t['omitted'] + ': ' + (', '.join(scenario['omit']) or t['none']),
+        '- ' + t['properties'] + ': ' + json.dumps(scenario['properties'], ensure_ascii=False, sort_keys=True),
+        '- ' + t['sha'] + ': ' + (report['output_sha256'] if report else t['pending']),
+        '- ' + t['local'] + ': ' + (t['passed'] if stage == 'archived' else t['pending']),
+        '- ' + t['remote_status'] + ': ' + remote_status,
+        '- ' + t['completion'] + ': ' + t['completion_value'],
+        '- ' + t['status'] + ': ' + (t['archived'] if stage == 'archived' else t['in_progress']),
     ]
-    if scenario.get('user_files') or scenario.get('modify_files'):
-        preserved = sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {})))
-        lines.append('- Preserved user/modified files: ' + ', '.join(preserved))
+    preserved = sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {})))
+    lines.append('- ' + t['preserved'] + ': ' + (', '.join(preserved) or t['none']))
     if scenario.get('trigger'):
-        lines.append('- Trigger: ' + scenario['trigger'])
+        lines.append('- ' + t['trigger'] + ': ' + scenario['trigger'])
     text = '\n'.join(lines) + '\n'
     active = project / 'docs/todo/001-template-initialization.md'
     completed = project / 'docs/todo/completed/001-template-initialization.md'
@@ -274,9 +497,9 @@ def prepare_candidate(project, root, name, locale, select, omit, properties, sou
 
 
 def readme_text(project_name, locale, selected):
-    navigation = ' · '.join(LANG_LABEL[item] for item in README_ORDER if item in selected)
-    return '# %s\n\n%s\n\nDisposable project initialized by workflow tests; no application features are implemented.\n' % (
-        project_name, navigation)
+    navigation = readme_navigation(locale, selected)
+    return '<h1 align="center">%s</h1>\n\n<p align="center">\n  %s\n</p>\n\n%s\n' % (
+        project_name, navigation, README_DESCRIPTION[locale])
 
 
 def install_readmes(project, scenario):
@@ -390,6 +613,108 @@ def unmodified_readme_copy(project, locale):
     return rel in SOURCE_TREE and path.exists() and file_blob(path) == SOURCE_TREE[rel]
 
 
+def parse_generated_readme(text):
+    match = re.fullmatch(
+        r'<h1 align="center">(.*?)</h1>\n\n<p align="center">\n  (.*?)\n</p>\n\n(.*)\n',
+        text, flags=re.S)
+    check(match is not None, 'generated README structure is invalid')
+    return match.groups()
+
+
+def verify_readmes(project, scenario):
+    selected = set(scenario['readme_locales'])
+    modified = scenario.get('modify_files', {})
+    for locale in README_ORDER:
+        rel = README_FILES[locale]
+        path = project / rel
+        if locale not in selected:
+            if rel in modified:
+                check(path.exists() and path.read_text(encoding='utf-8') == modified[rel],
+                      'unselected custom README was not preserved: ' + rel)
+            else:
+                check(not path.exists(), 'unselected template README still exists: ' + rel)
+            continue
+        check(path.exists(), 'selected README is missing: ' + rel)
+        if rel in modified:
+            check(path.read_text(encoding='utf-8') == modified[rel],
+                  'custom README content changed: ' + rel)
+            continue
+        title, nav, body = parse_generated_readme(path.read_text(encoding='utf-8'))
+        check(title == scenario['project_name'], 'README title is not the project name: ' + rel)
+        check(nav == readme_navigation(locale, selected),
+              'README navigation does not match selected languages: ' + rel)
+        check(body == README_DESCRIPTION[locale], 'README body differs from expected language: ' + rel)
+        expected_links = {
+            README_FILES[item]: LANG_LABEL[item]
+            for item in README_ORDER if item in selected and item != locale
+        }
+        links = dict(re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav))
+        check(links == expected_links, 'README language links are incorrect: ' + rel)
+        check('<strong>' + LANG_LABEL[locale] + '</strong>' in nav,
+              'README current language is not marked: ' + rel)
+        for target in expected_links:
+            check((project / target).exists(), 'README language link target is missing: ' + target)
+        check_language(body, locale, 'README ' + rel)
+        for other in README_ORDER:
+            if other != locale:
+                check(README_DESCRIPTION[other] not in body,
+                      'README contains another language body: ' + rel)
+
+
+def verify_todo(project, scenario, report, record):
+    locale = scenario['locale']
+    t = TODO_TEXT[locale]
+    text = (project / 'docs/todo/completed/001-template-initialization.md').read_text(encoding='utf-8')
+    check(text.splitlines()[0] == '# 001 ' + t['title'], 'setup todo title is not localized')
+    local_only = scenario['mode'] in ('local_only_remote', 'local_only_no_remote')
+    preserved = sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {})))
+    expected = {
+        t['language']: locale,
+        t['version']: MANIFEST['version'],
+        t['baseline']: record['baseline'],
+        t['source']: SOURCE,
+        t['remote']: (str(record['remote']) if record['remote'] else t['none']) + ' / main',
+        t['start']: record['baseline'],
+        t['scope']: t['scope_value'],
+        t['modules']: ', '.join(scenario['select']) or t['none'],
+        t['omitted']: ', '.join(scenario['omit']) or t['none'],
+        t['properties']: json.dumps(scenario['properties'], ensure_ascii=False, sort_keys=True),
+        t['sha']: report['output_sha256'],
+        t['local']: t['passed'],
+        t['remote_status']: t['remote_skipped'] if local_only else t['remote_pending'],
+        t['completion']: t['completion_value'],
+        t['status']: t['archived'],
+        t['preserved']: ', '.join(preserved) or t['none'],
+    }
+    for label, value in expected.items():
+        check('- ' + label + ': ' + value in text.splitlines(),
+              'setup todo field is missing or not localized: ' + label)
+    if scenario.get('trigger'):
+        check('- ' + t['trigger'] + ': ' + scenario['trigger'] in text.splitlines(),
+              'setup todo trigger field is not localized')
+    check_language(text, locale, 'setup todo')
+
+
+def verify_project_language(project, scenario, candidate, report, record):
+    locale = scenario['locale']
+    agents = (project / 'AGENTS.md').read_text(encoding='utf-8')
+    check_language(agents, locale, 'installed AGENTS.md')
+    check('locale: ' + locale in agents and MANIFEST['version'] in agents,
+          'installed AGENTS.md markers are incomplete')
+    rules = (project / 'docs/RULES.md').read_text(encoding='utf-8')
+    check_language(rules, locale, 'docs/RULES.md', min_han=30)
+    check('AI Coding Rules ' + MANIFEST['version'] in rules,
+          'installed rules version marker is missing')
+    check((project / 'docs/RULES.md').read_bytes() == candidate.read_bytes(),
+          'installed rules do not match the candidate')
+    for key, rel in (('code', 'docs/code-map/INDEX.md'), ('flow', 'docs/flow-map/INDEX.md')):
+        text = (project / rel).read_text(encoding='utf-8')
+        check(text == MAP_TEXT[locale][key], 'map content is not localized correctly: ' + rel)
+        check_language(text, locale, rel)
+    verify_todo(project, scenario, report, record)
+    verify_readmes(project, scenario)
+
+
 def verify_remote(project, scenario, candidate, agents_bytes, record):
     remote = record['remote']
     local_head = git_out(project, 'rev-parse', 'HEAD')
@@ -424,6 +749,14 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
     for rel in sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {}))):
         check(rel in remote_tree and remote_tree[rel] == record['baseline_tree'][rel],
               'preserved user/modified file changed on the remote: ' + rel)
+    content_paths = [
+        'AGENTS.md', 'docs/RULES.md',
+        'docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md',
+        'docs/todo/completed/001-template-initialization.md',
+    ] + [README_FILES[locale] for locale in scenario['readme_locales']]
+    for rel in content_paths:
+        check(remote_tree.get(rel) == file_blob(project / rel),
+              'remote content differs from local verified content: ' + rel)
     check(git_out(project, 'status', '--porcelain') == '', 'worktree is not clean after push')
     return remote_head
 
@@ -450,6 +783,7 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     scanned = secret_scan(project)
     check(not scanned, 'secret-like content found: ' + repr(scanned))
     write_todo(project, scenario, 'archived', report, record)
+    verify_project_language(project, scenario, candidate, report, record)
     git(project, 'add', '-A')
     staged = [line for line in git_out(project, 'diff', '--cached', '--name-only').splitlines() if line]
     allowed = (
@@ -553,10 +887,8 @@ def run_initialization_scenario(root, scenario):
         scenario['omit'], scenario['properties'], SOURCE)
     write_bytes(project / 'docs/RULES.md', candidate.read_bytes())
     install_readmes(project, scenario)
-    write_text(project / 'docs/code-map/INDEX.md',
-               '# Code map\n\nNo business source exists yet. This entry is intentionally empty.\n')
-    write_text(project / 'docs/flow-map/INDEX.md',
-               '# Flow map\n\nNo business flow exists yet. This entry is intentionally empty.\n')
+    write_text(project / 'docs/code-map/INDEX.md', MAP_TEXT[scenario['locale']]['code'])
+    write_text(project / 'docs/flow-map/INDEX.md', MAP_TEXT[scenario['locale']]['flow'])
     write_todo(project, scenario, 'in_progress', report, record)
     if scenario['mode'] == 'recovery_push_fail':
         record['partial_cleanup_deleted'] = simulate_partial_cleanup(project, scenario)
@@ -793,7 +1125,10 @@ def create_synthetic_fixture(root):
     for locale in MANIFEST['locales']:
         for rel in ('RULES.md', 'AGENTS.md'):
             path = fixture / 'languages' / locale / rel
-            write_text(path, path.read_text(encoding='utf-8').replace(VERSION, SYNTHETIC_VERSION))
+            text = path.read_text(encoding='utf-8')
+            text = text.replace('AI Coding Rules ' + VERSION, 'AI Coding Rules ' + SYNTHETIC_VERSION)
+            text = text.replace('release: ' + RELEASE_MARKER, 'release: ' + SYNTHETIC_VERSION)
+            write_text(path, text)
     bullet = {
         'zh-CN': '- 合成升级测试规则：验证新版模块条款可以合入已初始化的模块化项目。',
         'en': '- Synthetic upgrade test rule: verify new module clauses merge into an initialized modular project.',
@@ -805,7 +1140,9 @@ def create_synthetic_fixture(root):
         path = fixture / 'languages' / locale / 'features/build.md'
         write_text(path, path.read_text(encoding='utf-8').rstrip('\n') + '\n' + line + '\n')
     write_text(fixture / 'AGENTS.md',
-               (fixture / 'AGENTS.md').read_text(encoding='utf-8').replace(VERSION, SYNTHETIC_VERSION))
+               (fixture / 'AGENTS.md').read_text(encoding='utf-8')
+               .replace('AI Coding Rules ' + VERSION, 'AI Coding Rules ' + SYNTHETIC_VERSION)
+               .replace('release: ' + RELEASE_MARKER, 'release: ' + SYNTHETIC_VERSION))
     manifest_path = fixture / 'bootstrap/manifest.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     manifest['version'] = SYNTHETIC_VERSION
@@ -825,7 +1162,124 @@ class WorkflowTests(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp(prefix='acr-workflow-'))
         self.addCleanup(remove_tree, self.root)
 
+    def test_public_readmes_language_navigation_and_links(self):
+        bootstrap_tokens = [
+            '--locale', '--source', '--select', '--omit', '--properties', '--output',
+            '--verify', 'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n',
+            'release_notes', 'ci', 'product', 'areas', 'git_commit_auth',
+            'git_push_auth', 'release_auth', 'release_policy', 'enabled', 'disabled',
+            'pending', 'not_applicable', 'partial', 'local_first', 'unauthorized',
+            'one_time', 'standing', 'manual', 'linked', 'VERIFIED_COMMIT',
+            'products/desktop', 'platforms/windows',
+        ]
+        root_shapes = set()
+        bootstrap_shapes = set()
+        for locale in README_ORDER:
+            rel = README_FILES[locale]
+            text = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertEqual(leading_nav(text), readme_navigation(locale, README_ORDER))
+            check_language(without_leading_nav(text), locale, rel, min_han=30)
+            root_shapes.add((len(re.findall(r'^## ', text, re.M)), text.count('```')))
+            self.assertEqual(re.findall(r'\]\(bootstrap/(README[^)]*\.md)\)', text),
+                             [README_FILES[locale]])
+            bootstrap_rel = 'bootstrap/' + README_FILES[locale]
+            bootstrap_text = (ROOT / bootstrap_rel).read_text(encoding='utf-8')
+            self.assertEqual(leading_nav(bootstrap_text),
+                             readme_navigation(locale, README_ORDER))
+            check_language(without_leading_nav(bootstrap_text), locale, bootstrap_rel, min_han=30)
+            bootstrap_shapes.add((
+                len(re.findall(r'^- ', bootstrap_text, re.M)),
+                bootstrap_text.count('```'),
+                len(re.findall(r'^# ', bootstrap_text, re.M)),
+            ))
+            for token in bootstrap_tokens:
+                self.assertIn(token, bootstrap_text, bootstrap_rel + ' lacks ' + token)
+        self.assertEqual(root_shapes, {(7, 6)})
+        self.assertEqual(bootstrap_shapes, {(8, 2, 1)})
+
+    def test_root_agents_and_initialization_guides(self):
+        root = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
+        headings = re.findall(r'^## (.+)$', root, re.M)
+        expected_headings = [
+            '简体中文（zh-CN）', 'English (en)', '繁體中文（zh-TW）',
+            'Español (es)', '日本語（ja）',
+        ]
+        self.assertEqual(headings, expected_headings)
+        self.assertNotRegex(root, r'(?m)^\d+\. \*\*')
+        sections = re.split(r'^## .+$', root, flags=re.M)[1:]
+        self.assertEqual(len(sections), 5)
+        for locale, section in zip(README_ORDER, sections):
+            guide = GUIDE_FILES[locale]
+            self.assertEqual(re.findall(r'\[[^\]]+\]\((bootstrap/INITIALIZATION[^)]+)\)', section),
+                             [guide])
+            check_language(section, locale, 'root AGENTS ' + locale)
+        guide_tokens = [
+            'bootstrap/manifest.json', 'bootstrap/assemble.py', 'docs/RULES.md',
+            'docs/todo/', 'docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md',
+            'languages/zh-CN/RULES.md', 'TaoJinGe/AI-Coding-Rules',
+            'TaoJinGe/ai-index-protocol-template', '--locale', '--source', '--select',
+            '--omit', '--properties', '--output', '--verify', 'products/desktop',
+            'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
+            'LICENSE', 'README',
+        ]
+        anchors = {
+            'zh-CN': [
+                '工作语言优先采用用户明确指定的语言',
+                '缺失的模板原件从可信基线恢复，不编造规则或覆盖用户修改。',
+                '禁止强推、覆盖远程、绕过保护、改写历史、改远程地址或发布。',
+                '推送失败或结果未知时保留本地提交及真实进度，报告未完成',
+                '授权不包括已有项目迁移、后续开发提交推送、发布、部署或其他仓库。',
+                '禁止AI改写、摘要、重排、重编号规则',
+            ],
+            'en': [
+                'Prefer an explicitly requested working language',
+                'Recover missing template originals from the trusted baseline; never invent rules or overwrite user changes.',
+                'Never force-push, overwrite remote work, bypass branch protection, rewrite history, change remotes or create a release.',
+                'If push fails or its result is unknown, retain the local commit and true progress and report incomplete initialization',
+                'This authorization excludes existing-project migration, later development commits/pushes, releases, deployment and other repositories.',
+                'never let AI rewrite, summarize, reorder or renumber rules',
+            ],
+            'zh-TW': [
+                '工作語言優先採用使用者明確指定的語言',
+                '缺失的範本原件從可信基準恢復，不編造規則或覆蓋使用者修改。',
+                '禁止強推、覆蓋遠端、繞過保護、改寫歷史、改遠端位址或發布。',
+                '推送失敗或結果未知時保留本機提交及真實進度，回報未完成',
+                '授權不包括既有專案遷移、後續開發提交推送、發布、部署或其他儲存庫。',
+                '禁止AI改寫、摘要、重排、重編號規則',
+            ],
+            'es': [
+                'Prefiere el idioma de trabajo indicado explícitamente',
+                'Recupera los originales de plantilla faltantes desde la base confiable; nunca inventes reglas ni sobrescribas cambios del usuario.',
+                'Nunca hagas force-push, sobrescribas trabajo remoto, eludas la protección de rama, reescribas historial, cambies remotos ni crees un release.',
+                'Si el push falla o su resultado es desconocido, conserva el commit local y el progreso real e informa inicialización incompleta',
+                'Esta autorización excluye la migración de proyectos existentes, commits/pushes de desarrollo posteriores, releases, despliegue y otros repositorios.',
+                'nunca permitas que la IA reescriba, resuma, reordene o renumere reglas',
+            ],
+            'ja': [
+                '作業言語は利用者が明示した言語を優先',
+                '欠落したテンプレート原本は信頼基準から復旧し、ルールを捏造したり利用者変更を上書きしたりしません。',
+                'force-push、リモートの上書き、保護回避、履歴改変、リモートアドレス変更、リリース作成を禁止します。',
+                'push失敗または結果不明ならローカルcommitと実際の進捗を保持し、未完了初期化を報告します。',
+                'この承認は既存プロジェクトの移行、後続の開発commit/push、リリース、デプロイ、他のリポジトリを含みません。',
+                'AIによるルールの書換え、要約、並べ替え、再採番を禁止し',
+            ],
+        }
+        for locale in README_ORDER:
+            guide = GUIDE_FILES[locale]
+            text = (ROOT / guide).read_text(encoding='utf-8')
+            check_language(text, locale, guide)
+            self.assertEqual(len(re.findall(r'^# ', text, re.M)), 1)
+            self.assertEqual(len(re.findall(r'^## ', text, re.M)), 1)
+            self.assertEqual(len(re.findall(r'^\d+\. \*\*', text, re.M)), 8)
+            for token in guide_tokens:
+                self.assertIn(token, text, guide + ' lacks ' + token)
+            readme = 'bootstrap/README' + ('' if locale == 'zh-CN' else '.' + locale) + '.md'
+            self.assertIn(readme, text)
+            for anchor in anchors[locale]:
+                self.assertIn(anchor, text, guide + ' lacks anchor: ' + anchor)
+
     def test_initialization_scenarios(self):
+        self.assertEqual({scenario['locale'] for scenario in SCENARIOS}, set(README_ORDER))
         for scenario in SCENARIOS:
             with self.subTest(scenario=scenario['name']):
                 record = run_initialization_scenario(self.root, scenario)
@@ -874,8 +1328,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(changed_files, ['AGENTS.md', 'docs/RULES.md'])
         self.assertIn(VERSION, new_rules)
         self.assertIn(VERSION, merged_agents)
-        self.assertIn('release: ' + VERSION, new_rules)
-        self.assertIn('release: ' + VERSION, merged_agents)
+        self.assertIn('release: ' + RELEASE_MARKER, new_rules)
+        self.assertIn('release: ' + RELEASE_MARKER, merged_agents)
         self.assertIn('保留 v2.5 项目已有的发布前人工检查清单', new_rules)
         self.assertIn(custom_agents_line, merged_agents)
         self.assertTrue(all('| %s | %s |' % (label, value) in new_rules
