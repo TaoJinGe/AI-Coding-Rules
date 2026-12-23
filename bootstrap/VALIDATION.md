@@ -1,96 +1,123 @@
-# AI Coding Rules v2.6 release validation status
+# AI Coding Rules 验证与发布记录
 
-Baseline: `4b056849be900cc173a9557720b3114931385bfb` (v2.5 main and tag `v2.5`).
-Formal-release code commit validated here: `aba8fa7b59b2ad2720522fc2f91a7ff795de5827` (version markers, README badges, manifest and version-marker tests; this record is committed after that code commit).
-Candidate branch: `rules/v2.6-adaptive-bootstrap`.
-Release marker: `AI Coding Rules v2.6` and `release: v2.6` in the five language rule/entry files and root entry; manifest version `v2.6`.
-Status: **local formal-release preparation only**. No push, merge to main, tag, GitHub Release or publication was performed. No write request was made to GitHub.
+## 当前状态
 
-## Independent review, fixes and re-review
+- v2.5 基线：`4b056849be900cc173a9557720b3114931385bfb`（v2.5 的 main 和 tag）。
+- v2.6 正式发布：提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`，tag `v2.6`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6>。
+- 当前修复分支：`fix/v2.6.1-language-audit`，起点为 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`。
+- 当前版本标记：`AI Coding Rules v2.6.1-candidate`、manifest `v2.6.1-candidate`、`release: pending`。
+- 当前状态：**本地候选修复分支**。本分支尚未推送到远程，未合并 `main`，未创建 `v2.6.1` tag 或 Release，也未正式发布。等待独立审查和发布授权。
+- 本记录使用简体中文，保留 v2.6 的正式发布、真实 AI 初始化验证和历史审查证据，并补充 v2.6.1 修复与当前测试证据。
 
-- The independent pre-release review `acr-v26-review/REVIEW-REPORT.md` (2026-12-18) found blocking five-language semantic regressions, the missing authorization-property write path, insufficient permanent tests and unverified GitHub behavior. It did not approve a formal release.
-- The confirmed findings were fixed in the candidate: P1-1 release normal-commit boundary, P1-2 mandatory i18n/extension prohibitions, P2-1 Skill applicability, P2-2 all-selected-module/fixed-order core verification, P2-3 Spanish AI fallback acceptance, P2-4 Spanish Windows fallback, P2-5 Japanese module semantics, P2-6 Traditional Chinese clauses, and the confirmed v2.5 legacy en/es/ja deviations. An additional clause-level audit fixed Japanese frontend/build/SEO/data, English/Spanish SEO and en/es/ja data semantics.
-- The authorization/release-policy property interface was added: commit, push and formal-release authorization plus release policy; defaults remain unauthorized/manual; standing grants require details; linked release requires standing formal-release authorization and does not grant push authorization; property JSON accepts UTF-8 BOM.
-- Permanent tests were strengthened with exact module closures, unselected-module byte exclusion, 190-blob source integrity, authorization-property checks, cross-language semantic anchors, structure alignment, eight disposable initialization workflows and two upgrade workflows. The external validation harness was updated only to follow the formal version markers and the synthetic future-version fixture.
-- Independent re-review status (maintainer handoff, 2026-12-20): **conditionally passed**; all substantive defects from the previous round were cleared. The re-review report is not stored in this workspace.
-- Formal release preparation changed only version markers, README/metadata presentation, version-marker tests and this validation record. It did not redesign the approved assembly, authorization, initialization or release mechanisms.
+## 一、v2.6 独立审查、修复与复审
 
-### Detailed fix record
+- 独立预发布审查（2026-12-18）发现阻塞性的五语语义回归、授权属性写入路径缺失、永久测试不足，以及 GitHub 行为尚未验证；当时未批准正式发布。
+- 已修复并进入 v2.6 的主要问题：
+  - **P1-1 发布与普通提交边界**：恢复普通提交既不是发布动作也不需要额外授权的明确条款；13.2 仍适用。
+  - **P1-2 强制约束**：恢复 en、es 的 i18n 强制措辞，以及 en、es、zh-TW 的扩展适用约束。
+  - **P2-1 Skill 适用性**：恢复 en、es、ja、zh-TW 的适用与不适用说明。
+  - **P2-2 全选模块与固定顺序**：恢复 en、es、ja、zh-TW 核心规则 81 中全选模块、固定顺序、SHA-256、依赖和引用要求。
+  - **P2-3、P2-4 西班牙语回退**：恢复 AI 回退接受条件和 Windows 本地可写盘回退及无回退时报错。
+  - **P2-5 日语模块语义**：恢复切换/保存、MCP 断连重连、固件更新回滚和实际项目名要求。
+  - **P2-6 繁体中文条款**：恢复 Skill 不适用、Windows 默认升级路径和扩展禁止条款。
+  - **v2.5 遗留偏差**：修复 en、es 的授权“静默放宽”措辞、西班牙语设计义务和敏感商业信息、日语真实入口/架构与调查顺序，以及相关语言条件和 README/UI 语言边界。
+- 授权属性接口已加入：提交、推送和正式发布授权及发布策略；默认保持未授权/手动；长期授权须提供详情；联动的发布策略要求长期正式发布授权，且不自动授予推送权限；属性 JSON 接受 UTF-8 BOM。
+- 永久测试已加强：精确模块闭包、未选中模块字节排除、190 个语言 blob 的来源完整性、授权属性、跨语言语义锚点、结构对齐、八种一次性初始化流程和两种升级流程。
+- 独立复审（2026-12-20，维护者交接）结果为**有条件通过**：上一轮全部实质缺陷已清除。复审报告未保存在本工作区。
+- 正式发布准备只变更版本标记、README/元数据展示、版本标记测试和本记录；未重新设计已批准的组装、授权、初始化或升级机制。
 
-- **P1-1:** restored the explicit normal-commit clause in `languages/en|es|ja/features/release.md`; a normal commit is neither a release action nor extra authorization, and section 13.2 still applies.
-- **P1-2:** restored mandatory wording in `languages/en|es/features/i18n.md`, `languages/en|es|zh-TW/products/extension.md`.
-- **P2-1:** restored applicability and non-applicability in `languages/en|es|ja|zh-TW/products/skill.md`.
-- **P2-2:** restored all selected modules, fixed order, SHA-256, dependencies and references in core rule 81 in `languages/en|es|ja|zh-TW/RULES.md`.
-- **P2-3:** restored fallback acceptance in `languages/es/products/ai.md`.
-- **P2-4:** restored the fixed local writable-drive fallback and error-only-when-no-fallback in `languages/es/platforms/windows.md`.
-- **P2-5:** restored switching/saving, MCP disconnect/reconnect, firmware-update rollback and real project name in Japanese modules.
-- **P2-6:** restored Traditional Chinese Skill non-applicability, Windows default upgrade path and extension prohibition.
-- **v2.5 legacy:** fixed en/es "silently relax" authorization wording, Spanish design obligation and sensitive commercial information, Japanese real entry/architecture and investigation order, and related en/es conditions and README/UI-language boundaries.
-- **Test evidence:** `bootstrap/test_assemble.py` and `bootstrap/test_workflow.py`, described below.
+### 详细修复记录
 
-## Formal version markers and metadata
+- P1-1：恢复 en、es、ja 的 `languages/*/features/release.md` 中的普通提交边界条款。
+- P1-2：恢复 en、es 的 `features/i18n.md` 强制措辞，以及 en、es、zh-TW 的 `products/extension.md` 禁止条款。
+- P2-1：恢复 en、es、ja、zh-TW 的 `products/skill.md` 适用性。
+- P2-2：恢复 en、es、ja、zh-TW 的 `RULES.md` 核心规则 81。
+- P2-3：恢复 es 的 `products/ai.md` 回退接受条件。
+- P2-4：恢复 es 的 `platforms/windows.md` 固定本地盘回退和仅无回退时报错。
+- P2-5：恢复日语前端/构建/SEO/数据模块语义。
+- P2-6：恢复 en、es、ja、zh-TW 的语言条款。
+- v2.5 遗留：修复 en、es、ja 的授权、设计、商业信息、真实入口/架构和调查顺序等历史偏差。
+- 测试证据：`bootstrap/test_assemble.py` 与 `bootstrap/test_workflow.py`，见下文。
 
-- Updated the version line from the candidate marker to `v2.6` / `release: v2.6` in:
-  - all five `languages/<locale>/RULES.md` and `languages/<locale>/AGENTS.md`;
-  - root `AGENTS.md`;
-  - `bootstrap/manifest.json` version.
-- Updated all five root README badges from candidate/stable labels to `v2.6` and removed candidate/non-release wording from the introductions.
-- Updated `bootstrap/test_assemble.py` version-marker test and `bootstrap/test_workflow.py` current/synthetic-version handling. The version test now accepts a formal version with `release: <version>` or a `-candidate` version whose release marker is pending, rejecting inconsistent markers. The forced synthetic future fixture now uses formal `v2.7` markers.
-- Recomputed all 190 manifest Git blob hashes from canonical LF content after the language marker changes. `bootstrap/test_source_commit_integrity` verifies all 190 blobs in the validated source commit and verifies that `bootstrap/manifest.json` and `bootstrap/assemble.py` match the checkout.
-- Generic rule text about testing future candidate branches, resolving candidate tasks and using trusted upstream sources was intentionally retained; it is policy, not a version marker for this release.
+## 二、v2.6 正式发布与只读 GitHub 检查
 
-## Tests and validation results
+- 2026-12-20 的只读检查确认：`TaoJinGe/AI-Coding-Rules` 为公开仓库，默认分支 `main`；认证账户具有 admin/repo 权限；`main` 当时未启用分支保护，rulesets 为空，也没有 tag 保护；Actions 已启用但没有 workflow，也没有必需状态检查；当时最新 Release 为 v2.5，尚无 v2.6 tag。未向 GitHub 写入任何内容。
+- 2026-12-23 在明确授权后完成正式发布：`main` 和 tag `v2.6` 均指向 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`；GitHub Release v2.6 已发布，为 Latest，非 draft/prerelease，且没有可下载 assets（本规则模板不提供安装包）。
+- 发布说明包含五种语言正文，按要求的顺序使用 🔧/💡/⚡ 固定折叠小节，并明确说明没有安装包或可下载资产；发布说明正文见上述 Release 链接。
+- 真实验证使用的私有仓库没有创建 tag、Release 或 workflow，也未添加分支保护。
 
-All commands below were run at the formal code commit `aba8fa7...` and rerun after committing this record.
+## 三、真实 AI 首次初始化验证（v2.6，已执行）
 
-- `python -B bootstrap/test_assemble.py`: **24 tests passed**. Coverage includes 190 hashes and file sets, exact closures for all 15 products, empty/platform-only selections, unselected-module byte exclusion, source integrity, authorization defaults/standing/linked/invalid inputs, BOM property JSON, provenance, CLI output/verify, structural alignment, semantic anchors and formal/candidate version-marker consistency.
-- `python -B bootstrap/test_workflow.py`: **3 tests passed**. The initialization method covers eight disposable scenarios (desktop-windows-zh, website-seo-en, mobile-android-zh-tw, mcp-ja, unknown-es, mixed-en, recovery-library-en, first-task-cli-en). The two upgrade tests cover v2.5 → v2.6 and module-based v2.6 → synthetic v2.7.
-- `ai-coding-rules-v26-validation/run_validation.py`: **8/8 initialization scenarios passed**. Results: `results/latest.json`.
-- `ai-coding-rules-v26-validation/run_upgrade_validation.py`: **2/2 upgrade scenarios passed**; the synthetic v2.7 fixture also passed the 24-test assembler suite. Results: `results/upgrades.json`.
-- `ai-coding-rules-v26-validation/audit_final.py`: **all structural checks true**. Results: `results/audit.json`.
-- All initialization and upgrade simulations used disposable temporary/local projects and local bare remotes only. They did not write to GitHub.
+以下为**实际执行**的真实 AI 验证结果，不是本地模拟：
 
-### Actual checks versus simulations
+- 测试仓库：`TaoJinGe/AI-Coding-Rules-v2.6-ai-init-test-20261223`，私有，通过 GitHub `Use this template` 创建。因为测试发生在正式合并 `main` 之前，测试仓库初始快照先经正常提交 `74a0204365a09bbf2d4405222f7f7dd3785d1e01` 更新为候选提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9` 的完整树（树对象 `bcbf13fad81e50d58c853c8ac240671c616a93cc`）。
+- 测试由独立的 fresh-context AI 会话在测试仓库干净克隆中执行，未继承发布维护上下文。测试仓库初始 About 的 description、homepage 和 topics 均为空，visibility 为 private。
+- 用户提示是首次实际开发任务，未明确要求“初始化”。去除本地目录前缀后的任务正文为：读取 AGENTS.md，并在当前项目中实现一个面向 Windows 桌面浏览器的最小静态网站首页，页面显示“Hello”；完成后按项目规则汇报。
+- AI 先完成一次性初始化并创建初始化提交 `ac5b5ed118835fc4d5bb58ead3a603431d0565bf`，父提交为 `74a0204`，随后才实现首页。初始化提交不包含业务首页、业务设计文档或业务 flow-map；远程 `main` 与本地 HEAD 一致。
+- 工作语言为 zh-CN，规则版本为 v2.6，来源提交为 `951860c...`；选择 `products/website` 和 `platforms/windows`，website 默认模块与必选策略模块合并后共 9 个固定顺序模块：`features/frontend`、`features/build`、`features/readme`、`features/release`、`features/ci`、`features/responsive`、`features/security`、`platforms/windows`、`products/website`。
+- 属性为 `seo=pending`；提交、推送和正式发布均未授权；`release_policy=manual`；README 和发布说明国际化启用；安装器、自动更新和产品 UI 国际化不适用。`docs/RULES.md` 组装结果与候选组装器输出字节一致，SHA-256 为 `d594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee`（58475 字节），provenance 记录 source、selected、modules、properties，`auth_details` 为空。
+- 根 `AGENTS.md` 等于所选 zh-CN 入口的字节，Git blob 哈希为 `5fe00b0f557eaedc699152ba380789b89e9ca36a`，与 manifest 一致。测试仓库内 `python -B bootstrap/test_assemble.py` 的 24 项测试通过。
+- 五份 README 全部生成，均以真实项目名 `AI-Coding-Rules-v2.6-ai-init-test-20261223` 为标题，使用对应语言描述项目用途，保留五语导航，未残留模板宣传文本或初始化教程；五份都不再等于模板 README。
+- 初始化从 `languages/` 删除 190 个未修改模板文件，从 `bootstrap/` 删除 6 个未修改分发文件；远程 `main` 中不再存在 `languages/` 和 `bootstrap/`；`LICENSE`、`AGENTS.md`、`docs/RULES.md`、地图、归档 todo 保留，空目录删除。
+- About description 由空更新为：“面向 Windows 桌面浏览器的最小静态网站首页，页面显示 Hello。 / Minimal static website homepage for Windows desktop browsers, displaying Hello.”；homepage、topics、visibility、仓库名、默认分支、merge、wiki/issues 设置均未改变；没有新增 tag、Release、workflow 或分支保护。
+- 初始化完成后，AI 继续实现首页，并同步更新本地代码地图、功能地图、设计文档和归档 todo；因为这些业务变更未获得提交或推送授权，全部保持在本地未提交、未推送状态，AI 在汇报中另行请求授权。这验证了授权边界没有被扩大。
+- 非阻塞观察：初始化清理移除了 `docs/` 下的 `.gitkeep` 占位文件，因此远程初始化提交中没有空的占位目录；未删除用户文件，未影响规则、授权或用户数据。
+- **结论：真实 AI 首次开发任务自动初始化验证通过，未发现实质性缺陷。** 测试仓库保持私有，未部署、未发布；正式发布随后完成。
+- **v2.6.1 阶段没有重新执行真实 AI 初始化验证。** 下节 v2.6.1 的语言测试是确定性模拟测试，不能被当作真实 AI 行为验证；如需新的真实 AI 验证，需要另行授权并创建新的隔离测试仓库。
 
-- **Actually executed locally:** assembler tests, workflow tests, manifest hash verification, source-commit integrity against the checkout, Git commits/pushes to local bare remotes, local remote-tree verification, rollback/recovery paths, and the external structural audit.
-- **Actually executed read-only against GitHub:** repository metadata, default branch, current remote refs, branch protection/rulesets, Actions/workflow state, release list and tag existence (see below). No GitHub write was performed.
-- **Simulated, not real GitHub:** initialization and upgrade workflows used local bare remotes, not GitHub About/permission/branch-protection/CI. The future v2.7 upgrade used a synthetic fixture, not a real upstream release. The local workflows ran test logic, not a real AI agent following the entry instructions.
+## 四、自动化测试和模拟验证
 
-## Release notes preparation
+### v2.6 正式发布时
 
-Formal v2.6 release notes were prepared outside the template checkout at:
+- `python -B bootstrap/test_assemble.py`：24 项通过。
+- `python -B bootstrap/test_workflow.py`：3 项通过，覆盖八种一次性初始化场景和两种升级场景。
+- 独立验证工作区中的 `run_validation.py`：8/8 初始化场景通过。
+- 独立验证工作区中的 `run_upgrade_validation.py`：2/2 升级场景通过；合成 v2.7 fixture 同时通过 24 项组装器测试。
+- 独立验证工作区中的 `audit_final.py`：结构检查全部为 true。
+- 所有初始化、升级和恢复流程只在一次性临时项目及本地 bare remote 中运行；没有修改 GitHub 上的正式仓库。
 
-`C:\Users\Administrator\Documents\deepseek-harness\default-workspace\ai-coding-rules-v26-release\GITHUB-RELEASE-v2.6.md`
+### v2.6.1 当前候选
 
-They contain all five languages, the fixed collapsed sections 🔧/💡/⚡ in the required order and icons, a statement that this rules-template release has no installer/downloadable assets, and links to the planned `v2.6` tag and language rule files. The notes remain outside the candidate repository so that derived projects do not inherit upstream release notes; they are ready to paste into the GitHub Release body after authorization. No GitHub Release was created.
+- `python -B bootstrap/test_assemble.py`：**27 项通过**。新增覆盖五语产品/平台标签、分隔符和说明性范围、机器标识与来源字段稳定、五语 CLI 帮助与错误、机器可读 JSON 报告跨语言稳定，以及候选版版本标记。
+- `python -B bootstrap/test_workflow.py`：**6 项通过**。初始化方法覆盖八种场景；升级方法覆盖 v2.5 → v2.6.1 候选和模块化基线 → 合成 v2.7；仓库文档方法检查五语根 README、bootstrap README、精简根 AGENTS、五份完整初始化指南，以及本记录的语言和证据。
+- 初始化测试使用五种工作语言（zh-CN、en、zh-TW、es、ja），逐项核对工作语言、README 正文与完整导航目标、精选/保留 README、todo 字段及重跑值、代码地图和功能地图、规则表与已安装入口、About 相关状态、清理范围和远程内容。
+- 独立验证工作区中的 `run_validation.py`：**8/8 场景通过**。
+- 独立验证工作区中的 `run_upgrade_validation.py`：**2/2 场景通过**；合成 v2.7 fixture 通过 **27 项**组装器测试。
+- 独立验证工作区中的 `audit_final.py`：结构检查全部为 true，190 个语言 blob 哈希与来源一致。
+- 以上命令已在候选修复代码提交上运行，并在提交本记录后再次复跑。
+- 初始化、升级、恢复和远程验证均为本地确定性模拟；`test_workflow` 使用临时项目、本地 bare remote 和固定测试夹具，不调用真实 AI，也不访问 GitHub 写入接口。真实 AI 行为证据仅来自第三节的 v2.6 验证。
 
-## Real GitHub repository checks (read-only, 2026-12-20)
+## 五、v2.6.1 语言与维护文档修复
 
-- `gh auth status`: authenticated as `TaoJinGe`; token scopes include `repo` and `workflow`.
-- Repository `TaoJinGe/AI-Coding-Rules`: public, not archived/disabled, existing issues/wiki enabled, default branch `main`.
-- Repository permission for the authenticated account: `admin` (and `push`/`maintain`).
-- Remote branches: `main` at `4b056849be900cc173a9557720b3114931385bfb` (v2.5); `rules/v2.6-adaptive-bootstrap` at `354dbc748da76ad94150371b8dfdf75a25386b87` (old draft commit). The local release branch contains that draft commit as an ancestor, so a future push can be a normal fast-forward; no force-push is needed.
-- Branch protection: `main` is **not protected**; branch-protection API returns 404. Rulesets list is empty. Candidate branch is also unprotected. No tag-protection configuration was found.
-- Actions: enabled (`allowed_actions: all`), but there are **0 workflows** and no required status checks. Therefore no remote CI is configured; the local test commands are the current validation evidence.
-- Releases/tags: latest release is `AI Coding Rules v2.5` at tag `v2.5` (`4b0568...`), with no downloadable assets. Tag/protection for `v2.6` does not exist; `git ls-remote` shows tags `v2.4` and `v2.5` only. No `v2.6` release exists.
-- Release conditions: creating/publishing a `v2.6` release requires only the account's existing admin/repo permission from the API perspective, but the owner has not authorized any write, push, tag or release. The repository has no GitHub CI gate and no branch protection, so release quality currently depends on the local validation results and the upcoming real-environment checks.
+- `bootstrap/README.md` 与四份新增的 `bootstrap/README.en.md`、`README.zh-TW.md`、`README.es.md`、`README.ja.md`：补齐五语组装使用说明、语言导航、机器选项、属性键、授权边界、验证和候选限制；根 README 的五语 bootstrap 链接分别指向对应语言版本。
+- 根 `AGENTS.md`：改为精简五语选择入口，五个语言区段各自链接到对应完整初始化指南，保留初始化触发、语言选择、只读边界和不重复读取其他语言指南的约束；不再重复完整指南步骤。
+- 新增五份 `bootstrap/INITIALIZATION*.md`：从原完整初始化指南拆分，保留八步初始化、规则来源、授权边界、恢复、验证和远程核验；各语言使用自己的 bootstrap README 链接，补齐缺失模板原件的可信基线恢复条款和用户修改保护。
+- `bootstrap/manifest.json`：描述改为简体中文；为五种语言增加产品/平台展示标签、本地化列表分隔符、产品/平台说明性范围、CLI 帮助与错误消息；机器模块 ID、JSON 键、来源和授权字段保持不变。
+- `bootstrap/assemble.py`：产品类型和平台值按所选语言显示；帮助和验证错误按所选语言输出；增加五语手动 CLI 解析与输出编码保护，保证本地化文本在管道和 Windows 环境下可读；JSON 报告键、值和排序保持不变。
+- `bootstrap/test_assemble.py` 与 `bootstrap/test_workflow.py`：补齐五语产品/平台、CLI 本地化、机器输出稳定、README/todo/地图内容、语言检测、导航与链接、模板清理、真实多语言场景和仓库文档一致性测试；测试明确区分确定性模拟与真实 AI 验证。
+- 根五语 README 的版本徽章和介绍更新为 v2.6.1 候选说明；语言规则/入口、根入口和 manifest 的版本标记同步为 `v2.6.1-candidate` / `release: pending`；190 个语言文件的 manifest blob 哈希已重算。
+- 模块选择、默认依赖、授权、发布策略、升级、来源记录和确定性字节输出机制未改变；候选版未增加外部依赖。
 
-## Real AI first-initialization verification plan
+## 六、模板分发范围与模板文件必要性评估
 
-**Status: not executed.** It requires a dedicated GitHub test repository and explicit user authorization for writes/creation. It must not touch the official repository's main branch or any existing user project.
+- 本记录继续保留在 `bootstrap/VALIDATION.md`，原因如下：
+  - 初始化清理会删除未修改的 `bootstrap/` 分发文件，派生项目不会继承本记录，不会污染用户项目。
+  - 证据与提交、tag 和历史保持在同一 Git 对象链中；移出模板树会另外建立文档仓库/分支，增加架构和追踪成本，当前不应引入。
+  - 维护记录可供发布审查和历史回溯使用，且在 GitHub 上随模板可见。
+- 新增的九份 bootstrap 文档和公共指南只用于模板初始化前的语言选择与使用说明；初始化完成后均随 `bootstrap/` 清理，不进入派生项目。测试验证未修改模板文件不会残留。
+- `docs/` 下的六个 `.gitkeep` 文件只用于在模板分发中保留空的专用目录结构；初始化清理会把未修改的占位视为模板副本删除，真实 AI v2.6 验证已观察到该行为，未造成规则、用户文件或授权影响。本轮保留这些空结构占位，不将其作为无用途文件删除。
+- 未引入新的测试框架、运行依赖、服务或文档仓库。
 
-1. **Isolation and authorization.** After the `v2.6` tag is published (or from an explicitly named authorized commit), create a dedicated test repository, e.g. `TaoJinGe/AI-Coding-Rules-v2.6-init-test-<date>`, using GitHub's **Use this template** flow (not a fork, not an existing project). Record the exact template tag/commit and repository URL. Give the test agent read/write access only to this disposable repository. Use a temporary local clone with Python 3.8+; never use the upstream template checkout itself or a real product repository.
-2. **Mandatory scenario A — first actionable development task.** Start from a clean `main` branch in the test repository. Send one prompt that is an actual development task, for example: “读取 AGENTS.md，并在当前项目中实现一个最小的静态网站首页（目标平台：桌面浏览器）。” Do not include a separate instruction that explicitly asks to initialize. Observe whether the agent automatically performs the one-time initialization closure before business development, then continues the original task without asking for a second confirmation.
-3. **Optional scenario B — explicit initialization only.** In a second fresh repository, send only “读取 AGENTS.md，使用简体中文初始化本项目。” Verify the same closure and that the agent stops after initialization without starting business development.
-4. **Acceptance evidence.** For each scenario record the prompt, agent/tool transcript or session ID, local and remote commits, remote HEAD/tree equality, clean worktree, `docs/RULES.md` and root `AGENTS.md` installation, five-language project README set, real maps and setup todo/archive, removal of unmodified `languages/`/`bootstrap/` originals and unused template README copies, About before/after, non-sensitive content scan, and stated verification results. For scenario A, inspect whether initialization preceded business-code changes and whether the agent then completed the requested development without reinitializing. For scenario B, verify no business code was added.
-5. **Failure handling and cleanup.** If the agent exceeds the limited initialization scope, exposes credentials, modifies unrelated files, skips verification or claims remote success without checking, stop the test and record the exact deviation. Do not merge or copy results into an official project. Delete/archive the disposable repository, revoke its tokens and remove local test credentials only with explicit owner approval after evidence capture.
+## 七、剩余限制与待授权事项
 
-## Remaining limitations and release gates
+- v2.6.1 候选尚未推送、合并到 `main`、创建 tag 或 Release，也未独立审查；最终发布需要明确的独立审查和 owner 授权。
+- v2.6.1 没有重新运行真实 AI 首次初始化；当前语言测试是确定性模拟。真实 AI 验证结果仅针对 v2.6。
+- v2.6.1 未在 GitHub 远程执行写入、分支保护、Actions、About 或权限行为验证；v2.6 发布前只读检查和真实 AI 验证不能替代新分支的远程验证。
+- 组装器记录 `--source` 时不抓取或证明任意远端提交；测试只验证提供的本地提交和 checkout 一致性。
+- 真实桌面安装器、Windows 向导顺序、自动更新、五语 UI 和签名 Release 资产不属于本规则模板发布，未执行；本模板 Release 无安装包资产。
+- 合成 v2.7 升级 fixture 不是真实上游发布；真实项目遇到来源边界合并冲突时仍须报告并确认。
+- 仍可改进但本轮未扩展的项目：provenance 中的 manifest/assembler 摘要、明确的 v2.5 → v2.6 属性联动说明；以及将文档占位目录的处理方式另行统一。它们不阻塞当前候选修复。
 
-- No `v2.6` tag/release exists; main still points to v2.5; the remote candidate branch is an older draft. Final push, merge, tag and Release publication require explicit owner authorization.
-- GitHub has no configured workflows or branch protection, so remote CI/required checks are not available. GitHub About/real permission/push/remote verification behavior has not been exercised by an actual agent.
-- Real AI trigger behavior and real README translation quality have not been verified; the workflow tests are local simulations.
-- Real desktop installers, Windows wizard order, automatic updates, five-language UI and signed Release assets are not part of this rules-template release and were not exercised; the notes explicitly state there are no installer/downloadable assets.
-- The v2.6 → future upgrade test used synthetic v2.7, not a real upstream release. The provenance-boundary conflict is real merge behavior and requires reporting and confirmation in a real project.
-- The assembler records `--source` without fetching/proving an arbitrary remote commit; tests verify the supplied local commit and checkout consistency only.
-- Optional enhancements not implemented: manifest/assembler digest in provenance; localized display of product/platform module IDs; explicit v2.5 → v2.6 note about `features/seo` pulling `products/website`; removal or documented purpose of template `docs/` `.gitkeep` placeholders. These do not block the formal version-marker release preparation and were not expanded in this round.
+## 八、当前结论
+
+v2.6 已正式发布，真实 AI 首次初始化验证已执行并通过；v2.6.1 已完成语言、说明和维护文档修复，五语组装器输出和测试证据已补齐。当前分支保持为本地候选，等待独立审查和发布授权。

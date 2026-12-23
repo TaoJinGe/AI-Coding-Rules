@@ -1292,6 +1292,34 @@ class WorkflowTests(unittest.TestCase):
                                     <= set(record['restored_from_baseline']))
                 self.assertTrue((record['project'] / 'docs/todo/completed/001-template-initialization.md').exists())
 
+    def test_validation_record_language_and_evidence(self):
+        rel = 'bootstrap/VALIDATION.md'
+        text = (ROOT / rel).read_text(encoding='utf-8')
+        check_language(text, 'zh-CN', rel, min_han=100)
+        self.assertNotRegex(text, r'(?i)(?<![A-Za-z])[A-Za-z]:[\\/]')
+        for forbidden in ('C:\\Users\\', 'C:/Users/', '/Users/', '\\Users\\',
+                          'deepseek-harness', 'default-workspace', 'Administrator'):
+            self.assertNotIn(forbidden, text)
+        required = [
+            '# AI Coding Rules 验证与发布记录',
+            '951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9',
+            'https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6',
+            '2026-12-18', '2026-12-20', '有条件通过',
+            'TaoJinGe/AI-Coding-Rules-v2.6-ai-init-test-20261223',
+            '74a0204365a09bbf2d4405222f7f7dd3785d1e01',
+            'ac5b5ed118835fc4d5bb58ead3a603431d0565bf',
+            'd594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee',
+            '真实 AI 首次初始化验证（v2.6，已执行）',
+            'v2.6.1-candidate', 'fix/v2.6.1-language-audit',
+            '**27 项通过**', '**6 项通过**', '8/8', '2/2',
+            '没有重新执行真实 AI 初始化验证',
+            '模板分发范围与模板文件必要性评估', '.gitkeep',
+        ]
+        for token in required:
+            self.assertIn(token, text, rel + ' lacks evidence: ' + token)
+        self.assertNotIn('not executed', text.lower())
+        self.assertNotIn('真实 AI 首次初始化验证计划', text)
+
     def test_v25_to_v26_upgrade(self):
         project, old_agents, old_rules, local_agents, local_rules, custom_agents_line, custom_section = (
             create_v25_project(self.root))
