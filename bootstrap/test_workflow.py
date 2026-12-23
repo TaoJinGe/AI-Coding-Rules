@@ -1297,9 +1297,9 @@ class WorkflowTests(unittest.TestCase):
         text = (ROOT / rel).read_text(encoding='utf-8')
         check_language(text, 'zh-CN', rel, min_han=100)
         self.assertNotRegex(text, r'(?i)(?<![A-Za-z])[A-Za-z]:[\\/]')
-        for forbidden in ('C:\\Users\\', 'C:/Users/', '/Users/', '\\Users\\',
-                          'deepseek-harness', 'default-workspace', 'Administrator'):
+        for forbidden in ('C:\\Users\\', 'C:/Users/', '/Users/', '\\Users\\', 'file://'):
             self.assertNotIn(forbidden, text)
+        self.assertNotRegex(text, r'\\\\[A-Za-z0-9_.-]+\\')
         required = [
             '# AI Coding Rules 验证与发布记录',
             '951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9',

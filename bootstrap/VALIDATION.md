@@ -50,9 +50,9 @@
 
 以下为**实际执行**的真实 AI 验证结果，不是本地模拟：
 
-- 测试仓库：`TaoJinGe/AI-Coding-Rules-v2.6-ai-init-test-20261223`，私有，通过 GitHub `Use this template` 创建。因为测试发生在正式合并 `main` 之前，测试仓库初始快照先经正常提交 `74a0204365a09bbf2d4405222f7f7dd3785d1e01` 更新为候选提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9` 的完整树（树对象 `bcbf13fad81e50d58c853c8ac240671c616a93cc`）。
+- 测试仓库：`TaoJinGe/AI-Coding-Rules-v2.6-ai-init-test-20261223`（2026-12-23），私有，通过 GitHub `Use this template` 创建。因为测试发生在正式合并 `main` 之前，测试仓库初始快照先经正常提交 `74a0204365a09bbf2d4405222f7f7dd3785d1e01` 更新为候选提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9` 的完整树（树对象 `bcbf13fad81e50d58c853c8ac240671c616a93cc`）。
 - 测试由独立的 fresh-context AI 会话在测试仓库干净克隆中执行，未继承发布维护上下文。测试仓库初始 About 的 description、homepage 和 topics 均为空，visibility 为 private。
-- 用户提示是首次实际开发任务，未明确要求“初始化”。去除本地目录前缀后的任务正文为：读取 AGENTS.md，并在当前项目中实现一个面向 Windows 桌面浏览器的最小静态网站首页，页面显示“Hello”；完成后按项目规则汇报。
+- 用户提示包含项目背景和首次实际开发任务，没有明确要求“初始化”。提示说明该项目是用 GitHub `Use this template` 从 AI Coding Rules 模板创建的用户自有新项目，模板内容对应上游经明确授权的候选测试提交 `951860c...`，操作范围仅限该测试目录及其 GitHub 仓库；任务指令为：读取 AGENTS.md，并在当前项目中实现一个面向 Windows 桌面浏览器的最小静态网站首页，页面显示“Hello”，完成后按项目规则汇报。提示中的本地目录路径未写入本记录。
 - AI 先完成一次性初始化并创建初始化提交 `ac5b5ed118835fc4d5bb58ead3a603431d0565bf`，父提交为 `74a0204`，随后才实现首页。初始化提交不包含业务首页、业务设计文档或业务 flow-map；远程 `main` 与本地 HEAD 一致。
 - 工作语言为 zh-CN，规则版本为 v2.6，来源提交为 `951860c...`；选择 `products/website` 和 `platforms/windows`，website 默认模块与必选策略模块合并后共 9 个固定顺序模块：`features/frontend`、`features/build`、`features/readme`、`features/release`、`features/ci`、`features/responsive`、`features/security`、`platforms/windows`、`products/website`。
 - 属性为 `seo=pending`；提交、推送和正式发布均未授权；`release_policy=manual`；README 和发布说明国际化启用；安装器、自动更新和产品 UI 国际化不适用。`docs/RULES.md` 组装结果与候选组装器输出字节一致，SHA-256 为 `d594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee`（58475 字节），provenance 记录 source、selected、modules、properties，`auth_details` 为空。
