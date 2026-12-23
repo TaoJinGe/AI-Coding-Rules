@@ -1506,7 +1506,8 @@ def verify_extension_source(source_root, source_commit, expected_version, locale
 
 
 def extend_same_version(project, source_root, expected_source, expected_version, locale,
-                        add_modules, work_root, attempt, authorized=True, required_text=None):
+                        add_modules, work_root, attempt, authorized=True, required_text=None,
+                        property_updates=None):
     check(authorized, 'same-version module authorization is missing')
     verify_extension_source(source_root, expected_source, expected_version, locale)
     current_path = project / 'docs/RULES.md'
@@ -1520,6 +1521,9 @@ def extend_same_version(project, source_root, expected_source, expected_version,
     check(metadata['source'] == expected_source,
           'current source record differs from the expected source')
     properties = properties_from_provenance(metadata)
+    new_properties = dict(properties)
+    if property_updates:
+        new_properties.update(property_updates)
     old_candidate, _ = prepare_candidate(
         source_root, work_root, attempt + '-official-old', locale,
         metadata['selected'], metadata['omitted'], properties, expected_source)
@@ -1529,7 +1533,7 @@ def extend_same_version(project, source_root, expected_source, expected_version,
             new_selected.append(module)
     new_candidate, new_report = prepare_candidate(
         source_root, work_root, attempt + '-official-new', locale,
-        new_selected, metadata['omitted'], properties, expected_source)
+        new_selected, metadata['omitted'], new_properties, expected_source)
     merge_result = run_bytes(
         ['git', 'merge-file', '-p', current_path, old_candidate, new_candidate],
         check=False)
@@ -1603,7 +1607,7 @@ class WorkflowTests(unittest.TestCase):
                 work_root = self.root / 'extensions' / locale
                 result = extend_same_version(
                     project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
-                    'first', required_text=custom)
+                    'first', required_text=custom, property_updates={'seo': 'enabled'})
                 metadata = result['metadata']
                 check(metadata['source'] == SOURCE, 'extension source changed')
                 check(metadata['selected'] == expected_expanded_selected,
@@ -1613,8 +1617,15 @@ class WorkflowTests(unittest.TestCase):
                 check(metadata['modules'] == EXTENSION_MODULES,
                       'expanded module closure differs: ' + repr(metadata['modules']))
                 expected_properties = extension_properties(locale)
+                check(metadata['properties']['seo'] == 'enabled',
+                      'newly authorized capability property was not enabled')
                 check(metadata['properties']['readme'] == 'partial',
                       'readme property was not preserved')
+                for key, value in base_metadata['properties'].items():
+                    if key == 'seo':
+                        continue
+                    check(metadata['properties'][key] == value,
+                          'unrelated property changed: ' + key)
                 check(metadata['properties']['git_commit_auth'] == 'standing',
                       'authorization property was not preserved')
                 check(metadata['auth_details']['git_commit_auth'] ==
@@ -1644,7 +1655,7 @@ class WorkflowTests(unittest.TestCase):
                       'extension modified unexpected files: ' + repr(changed))
                 repeat = extend_same_version(
                     project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
-                    'repeat', required_text=custom)
+                    'repeat', required_text=custom, property_updates={'seo': 'enabled'})
                 check(repeat['merged'] == result['merged'],
                       'repeated extension is not idempotent')
                 check(project_file_snapshot(project) == after,
