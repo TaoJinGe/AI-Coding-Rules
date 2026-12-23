@@ -776,6 +776,8 @@ def finish_initialization(project, scenario, candidate, report, root, record):
           'installed rules do not match the verified candidate')
     check(all((project / path).exists() for path in ('docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md')),
           'maps are missing')
+    for path in ('docs/design/product', 'docs/design/technical'):
+        check((project / path).is_dir(), 'original design directory missing: ' + path)
     for rel in sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {}))):
         path = project / rel
         check(path.exists() and file_blob(path) == record['baseline_tree'][rel],
@@ -1229,6 +1231,7 @@ class WorkflowTests(unittest.TestCase):
                 '禁止强推、覆盖远程、绕过保护、改写历史、改远程地址或发布。',
                 '推送失败或结果未知时保留本地提交及真实进度，报告未完成',
                 '授权不包括已有项目迁移、后续开发提交推送、发布、部署或其他仓库。',
+                '保留用户文件、LICENSE、docs/RULES.md、地图、todo、设计目录及其占位文件。',
                 '禁止AI改写、摘要、重排、重编号规则',
             ],
             'en': [
@@ -1237,6 +1240,7 @@ class WorkflowTests(unittest.TestCase):
                 'Never force-push, overwrite remote work, bypass branch protection, rewrite history, change remotes or create a release.',
                 'If push fails or its result is unknown, retain the local commit and true progress and report incomplete initialization',
                 'This authorization excludes existing-project migration, later development commits/pushes, releases, deployment and other repositories.',
+                'Preserve user files, LICENSE, docs/RULES.md, maps, todo, design directories and their placeholder files.',
                 'never let AI rewrite, summarize, reorder or renumber rules',
             ],
             'zh-TW': [
@@ -1245,6 +1249,7 @@ class WorkflowTests(unittest.TestCase):
                 '禁止強推、覆蓋遠端、繞過保護、改寫歷史、改遠端位址或發布。',
                 '推送失敗或結果未知時保留本機提交及真實進度，回報未完成',
                 '授權不包括既有專案遷移、後續開發提交推送、發布、部署或其他儲存庫。',
+                '保留使用者檔案、LICENSE、docs/RULES.md、地圖、todo、設計目錄及其佔位檔案。',
                 '禁止AI改寫、摘要、重排、重編號規則',
             ],
             'es': [
@@ -1253,6 +1258,7 @@ class WorkflowTests(unittest.TestCase):
                 'Nunca hagas force-push, sobrescribas trabajo remoto, eludas la protección de rama, reescribas historial, cambies remotos ni crees un release.',
                 'Si el push falla o su resultado es desconocido, conserva el commit local y el progreso real e informa inicialización incompleta',
                 'Esta autorización excluye la migración de proyectos existentes, commits/pushes de desarrollo posteriores, releases, despliegue y otros repositorios.',
+                'Conserva archivos del usuario, LICENSE, docs/RULES.md, mapas, todo, directorios de diseño y sus archivos de marcador.',
                 'nunca permitas que la IA reescriba, resuma, reordene o renumere reglas',
             ],
             'ja': [
@@ -1261,6 +1267,7 @@ class WorkflowTests(unittest.TestCase):
                 'force-push、リモートの上書き、保護回避、履歴改変、リモートアドレス変更、リリース作成を禁止します。',
                 'push失敗または結果不明ならローカルcommitと実際の進捗を保持し、未完了初期化を報告します。',
                 'この承認は既存プロジェクトの移行、後続の開発commit/push、リリース、デプロイ、他のリポジトリを含みません。',
+                'マップ、todo、設計ディレクトリとそのプレースホルダーファイルを保持します。',
                 'AIによるルールの書換え、要約、並べ替え、再採番を禁止し',
             ],
         }
@@ -1311,9 +1318,10 @@ class WorkflowTests(unittest.TestCase):
             'd594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee',
             '真实 AI 首次初始化验证（v2.6，已执行）',
             'v2.6.1-candidate', 'fix/v2.6.1-language-audit',
-            '**27 项通过**', '**6 项通过**', '8/8', '2/2',
+            '**28 项通过**', '**6 项通过**', '8/8', '2/2',
             '没有重新执行真实 AI 初始化验证',
             '模板分发范围与模板文件必要性评估', '.gitkeep',
+            '后续机制审查补充（本轮）', '保留设计目录及其占位文件',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)

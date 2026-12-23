@@ -437,6 +437,20 @@ class AssemblyTests(unittest.TestCase):
                 self.assertEqual(fields[3].strip(), MANIFEST['locales'][locale]['scopes']['product'])
                 self.assertEqual(report['properties']['product'], 'other')
 
+    def test_same_version_module_addition(self):
+        base_out, base_report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, [], [], {})
+        self.assertEqual(base_report['modules'], MANIFEST['required'])
+        expanded_out, expanded_report = assemble(
+            ROOT, MANIFEST, 'zh-CN', SOURCE, ['products/website'], [], {})
+        self.assertEqual(expanded_report['source'], SOURCE)
+        self.assertEqual(expanded_report['selected'], ['products/website'])
+        self.assertTrue(set(base_report['modules']) <= set(expanded_report['modules']))
+        self.assertIn('products/website', expanded_report['modules'])
+        again_out, again_report = assemble(
+            ROOT, MANIFEST, 'zh-CN', SOURCE, ['products/website'], [], {})
+        self.assertEqual(expanded_out, again_out)
+        self.assertEqual(expanded_report, again_report)
+
     def test_mixed_unknown_product_and_known_product(self):
         for locale in MANIFEST['locales']:
             with self.subTest(locale=locale):
@@ -627,6 +641,12 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '核对全部选中模块的Git对象哈希、SHA-256、固定顺序'),
                 ('RULES.md', '保留全部有效记录'),
                 ('RULES.md', '不因任务结束擅自删除用户素材'),
+                ('RULES.md', '未知类型使用通用规则'),
+                ('RULES.md', '不新建无实际用途的目录'),
+                ('RULES.md', '不提前生成登录、支付或任何特定业务模块'),
+                ('RULES.md', '保留用户文件、设计目录及其占位文件'),
+                ('RULES.md', '后续开发出现新的产品类型、平台或专项能力时'),
+                ('RULES.md', '不虚构获取或验证结果'),
                 ('features/release.md', '普通提交不构成发布或额外授权'),
             ],
             'en': [
@@ -637,6 +657,12 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Do not relax them without authorization'),
                 ('RULES.md', 'by default, do not manually modify generated or third-party artifacts'),
                 ('RULES.md', 'retain only local progress'),
+                ('RULES.md', 'unknown types use common rules'),
+                ('RULES.md', 'Do not create directories without real use.'),
+                ('RULES.md', 'never pre-create login, payments or any other business-specific module'),
+                ('RULES.md', 'preserve user files, design directories and their placeholder files'),
+                ('RULES.md', 'When later development introduces a new product type, platform or specialized capability'),
+                ('RULES.md', 'never fabricate fetch or verification results'),
                 ('features/release.md', 'A normal commit is not a release action or extra authorization'),
                 ('features/i18n.md', 'Do not hardcode visible text'),
                 ('features/readme.md', 'Do not change software UI languages without authorization'),
@@ -657,6 +683,12 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'conserva solo el progreso local'),
                 ('RULES.md', 'información comercial sensible'),
                 ('RULES.md', 'Las funciones nuevas o con cambios materiales requieren primero un diseño de producto y técnico'),
+                ('RULES.md', 'tipos desconocidos usan reglas comunes'),
+                ('RULES.md', 'No crees directorios sin uso real.'),
+                ('RULES.md', 'no precrees autenticación, pagos ni módulos concretos.'),
+                ('RULES.md', 'Conserva archivos del usuario, directorios de diseño y sus archivos de marcador'),
+                ('RULES.md', 'Cuando el desarrollo posterior introduzca un nuevo tipo de producto, plataforma o capacidad especializada'),
+                ('RULES.md', 'nunca inventes resultados de obtención o verificación'),
                 ('AGENTS.md', 'Las funciones nuevas o con cambios materiales requieren un diseño de producto y técnico proporcionado a su escala'),
                 ('features/release.md', 'Un commit normal no es una acción de release ni una autorización adicional'),
                 ('features/release.md', 'todas las traducciones correspondientes'),
@@ -681,6 +713,12 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'パスの列挙だけにしない'),
                 ('RULES.md', 'ローカル進捗のみ保持'),
                 ('RULES.md', '判断せずに'),
+                ('RULES.md', '不明型は共通ルールを使う'),
+                ('RULES.md', '実用途のないディレクトリを作らない'),
+                ('RULES.md', 'ログイン、決済等の特定機能モジュールを事前作成しない'),
+                ('RULES.md', '利用者ファイル、設計ディレクトリとそのプレースホルダーファイルを保持'),
+                ('RULES.md', '後続の開発で新しい製品種別、プラットフォーム、専門能力が現れたとき'),
+                ('RULES.md', '取得結果や検証結果を捏造してはならず'),
                 ('features/release.md', '通常のcommitはリリース動作でも追加承認でもなく、13.2に従う。'),
                 ('features/i18n.md', '利用者が切り替えて保存できる'),
                 ('features/readme.md', '実際のプロジェクト名'),
@@ -700,6 +738,12 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '保留全部有效記錄'),
                 ('RULES.md', '不因任務結束擅自刪除使用者素材'),
                 ('RULES.md', '無授權僅保留本機進度'),
+                ('RULES.md', '未知類型用通用規則'),
+                ('RULES.md', '不建無用途目錄'),
+                ('RULES.md', '不預建登入、付款或任何特定功能模組'),
+                ('RULES.md', '保留使用者檔案、設計目錄及其佔位檔案'),
+                ('RULES.md', '後續開發出現新的產品類型、平台或專項能力時'),
+                ('RULES.md', '不虛構取得或驗證結果'),
                 ('features/release.md', '一般提交不構成發布或額外授權'),
                 ('products/skill.md', '適用與不適用範圍'),
                 ('products/extension.md', '禁止無關蒐集'),
