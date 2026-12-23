@@ -243,7 +243,7 @@
       },
       "blobs": {
         "AGENTS.md": "b36a28171615397c62bcb92e47768058cd221a76",
-        "RULES.md": "33038286870b05d9850ccccf8ba1d2e137cd967a",
+        "RULES.md": "945768df521505f49c0887bb5c530f1aa0a9b683",
         "features/api.md": "a5e7d23fcc7d674c2443d5d543890ab025ada2dd",
         "features/branding.md": "5849d379f8b9016941d39fe657f1dd06ffb57274",
         "features/build.md": "01933ff022ff62a5307349035a37b7bad8b428e6",
@@ -401,7 +401,7 @@
       },
       "blobs": {
         "AGENTS.md": "e58857754a90236e46c26f77f1e874c4a6705f82",
-        "RULES.md": "a1a46c41099504e90a4aad66bb76fa7cf825e660",
+        "RULES.md": "659158bc0b3a1bac99d5ce20455630de12edaa29",
         "features/api.md": "c6da15b6d6eb207cc207ebd8ff48098e16737085",
         "features/branding.md": "7224f1e1b4c117b505a7b02f9e10e9e4868d0f7e",
         "features/build.md": "385fa9b4fc9a2a03a147c3a6fa2c1ae3449a47a5",
@@ -559,7 +559,7 @@
       },
       "blobs": {
         "AGENTS.md": "046f88b4237dfede72033f58b07340b41257db19",
-        "RULES.md": "8ecdb358b269d8433a0589d05ec23d608c80d301",
+        "RULES.md": "42651c04c19458edf80278b72569e4cfb31bf267",
         "features/api.md": "0577fb06c073e791de46e8455d01921dd577e9cc",
         "features/branding.md": "73eedd89b6839f595a32ad384bf9244850ec7f47",
         "features/build.md": "d84078439d35554b476b30eb404fa847ce7bda38",
@@ -717,7 +717,7 @@
       },
       "blobs": {
         "AGENTS.md": "53ac2f255932a353d14189d5760e72969fcfec08",
-        "RULES.md": "694f02c695fd0b7a11673cad9fea36300af14412",
+        "RULES.md": "2320377aa8348038ce5c54f2b0bb87f2532481c2",
         "features/api.md": "bf36d42b93b6cb1bfdc5a03a9113e2496b3e2135",
         "features/branding.md": "2bab7f3c449bd0cccd26c93a89ce75b1786f7908",
         "features/build.md": "be60982320c5683eee52e2370139ec5ed3c5cdc9",
@@ -875,7 +875,7 @@
       },
       "blobs": {
         "AGENTS.md": "b4156cd21146f76143c12df92743ab9cf8d3cbd5",
-        "RULES.md": "db711b457e48301b2c30d0841c936d44b2866cd6",
+        "RULES.md": "a1d44bee777d6e5b35c5553054ef8f9f888f6182",
         "features/api.md": "bcd3ba2d51022ce147cc6b50f19756799cc2070e",
         "features/branding.md": "01facedbe8c6e0a8e0559bbf4d2c60733f085770",
         "features/build.md": "4858d06ac033a1db7287b1f16abb7d58851f5367",

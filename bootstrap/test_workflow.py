@@ -1262,10 +1262,26 @@ def resolve_provenance_conflict(text):
     check(any(line.strip() for line in custom), 'local custom section missing from conflict')
     while custom and not custom[-1].strip():
         custom.pop()
-    custom.append('\n')
-    if not new_provenance.endswith('\n'):
-        new_provenance += '\n'
-    result = ''.join(lines[:start] + custom + [new_provenance] + lines[end + 1:])
+    new_content = list(theirs[:next(
+        index for index, line in enumerate(theirs)
+        if line.startswith('<!-- AI-Coding-Rules provenance:'))])
+    while new_content and not new_content[0].strip():
+        new_content.pop(0)
+    while new_content and not new_content[-1].strip():
+        new_content.pop()
+    replacement = []
+    if custom:
+        replacement.extend(custom)
+    if new_content:
+        if replacement:
+            replacement.append('\n')
+        replacement.extend(new_content)
+    if replacement:
+        replacement.append('\n')
+    replacement.extend(theirs[
+        next(index for index, line in enumerate(theirs)
+             if line.startswith('<!-- AI-Coding-Rules provenance:')):])
+    result = ''.join(lines[:start] + replacement + lines[end + 1:])
     check('<<<<<<<' not in result and '>>>>>>>' not in result,
           'conflict markers remain after resolution')
     return result
