@@ -115,6 +115,12 @@ def help_text(messages):
     return '\n'.join(lines)
 
 
+def configure_output():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -346,6 +352,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
 
 
 def main():
+    configure_output()
     argv = sys.argv[1:]
     root = Path(__file__).resolve().parent.parent
     requested = find_requested_locale(argv)
