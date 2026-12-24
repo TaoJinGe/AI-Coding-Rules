@@ -553,6 +553,48 @@ class AssemblyTests(unittest.TestCase):
         self.assertNotIn('features/installer', report['modules'])
         self.assertIn(('"source":"' + SOURCE + '"').encode('ascii'), out)
 
+    def test_provenance_comment_terminator_safety(self):
+        area = 'Only zh-CN; <!-- keep --> and --!> markers; JSON must stay intact.'
+        details = (
+            '2026-12-24; repository example/project; operation commit; '
+            'conditions keep <!-- and --> and --!> markers; exceptions none')
+        custom = '## Local custom rule\n\n- Preserve this section with literal --> and --!> markers.'
+        marker = '<!-- AI-Coding-Rules provenance: '
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                out, report = assemble(
+                    ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [],
+                    {'readme': 'partial',
+                     'areas': {'readme': area},
+                     'git_commit_auth': {'mode': 'standing', 'details': details}})
+                self.assertEqual(report['areas'], {'readme': area})
+                self.assertEqual(report['auth_details'], {'git_commit_auth': details})
+                text = out.decode('utf-8')
+                start = text.rfind(marker)
+                self.assertGreaterEqual(start, 0)
+                end = text.rfind(' -->')
+                self.assertGreater(end, start)
+                payload = text[start + len(marker):end]
+                self.assertNotIn('<', payload)
+                self.assertNotIn('>', payload)
+                self.assertNotIn('-->', payload)
+                self.assertNotIn('--!>', payload)
+                self.assertEqual(text[start:].count('-->'), 1)
+                parsed = json.loads(payload)
+                self.assertEqual(parsed['areas'], {'readme': area})
+                self.assertEqual(parsed['auth_details'], {'git_commit_auth': details})
+                custom_text = (
+                    text[:start].rstrip('\n') + '\n\n' + custom + '\n\n' + text[start:])
+                self.assertEqual(custom_text.count(custom), 1)
+                custom_start = custom_text.rfind(marker)
+                custom_end = custom_text.rfind(' -->')
+                custom_payload = custom_text[custom_start + len(marker):custom_end]
+                self.assertNotIn('<', custom_payload)
+                self.assertNotIn('>', custom_payload)
+                self.assertEqual(
+                    json.loads(custom_payload)['auth_details'],
+                    {'git_commit_auth': details})
+
     def test_modified_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -655,6 +697,8 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '同版本专项补齐：沿用上述官方基线重建、确定性组装和三方合并机制'),
                 ('RULES.md', '新增模块涉及的状态属性须由本次授权明确指定'),
                 ('RULES.md', '合并冲突须同时保留新官方模块内容和本地自定义'),
+                ('RULES.md', '只允许更新组装后的规则文件、来源记录以及按第0.1节记录本次授权与验证的相关todo'),
+                ('RULES.md', '不得修改无关文件'),
                 ('RULES.md', '核验上游仓库/提交、版本与语言标记、清单及全部选中模块哈希'),
                 ('RULES.md', '全新标准模板项目的接入任务使用'),
                 ('RULES.md', '标准初始化完成后不保留'),
@@ -681,6 +725,8 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Same-version module restoration: reuse the official-baseline reconstruction, deterministic assembly and three-way merge mechanism'),
                 ('RULES.md', 'Property states affected by newly added modules must be explicitly specified by that authorization'),
                 ('RULES.md', 'When resolving merge conflicts, preserve both new official module content and local customizations'),
+                ('RULES.md', 'Only the assembled rule file, provenance and the related todo recording this authorization and verification under section 0.1'),
+                ('RULES.md', 'do not modify unrelated files'),
                 ('RULES.md', 'Verify the upstream repository/commit, version and language markers, manifest and all selected module hashes'),
                 ('RULES.md', 'A new standard template project uses'),
                 ('RULES.md', 'After standard initialization, do not retain'),
@@ -717,6 +763,8 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Restauración de módulos de la misma versión: reutiliza la reconstrucción de la base oficial, el ensamblaje determinista y la fusión a tres bandas'),
                 ('RULES.md', 'Los estados de propiedad afectados por los módulos nuevos deben especificarse explícitamente en esa autorización'),
                 ('RULES.md', 'Al resolver conflictos de fusión, conserva tanto el contenido oficial nuevo de los módulos como las personalizaciones locales'),
+                ('RULES.md', 'Solo pueden actualizarse el archivo de reglas ensamblado, la procedencia y el todo relacionado que registre esta autorización y verificación según la sección 0.1'),
+                ('RULES.md', 'no modifiques archivos no relacionados'),
                 ('RULES.md', 'Verifica repositorio/commit upstream, versión e indicadores de idioma, manifiesto y hashes de todos los módulos seleccionados'),
                 ('RULES.md', 'Un proyecto estándar nuevo de plantilla usa'),
                 ('RULES.md', 'Tras la inicialización estándar no conserves'),
@@ -757,6 +805,8 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '同版モジュール復元：上記の公式ベースライン再構築、決定的な組立、三者マージの仕組みを再利用'),
                 ('RULES.md', '追加モジュールに関係する属性状態は当該承認で明示し'),
                 ('RULES.md', 'マージ競合時は新しい公式モジュール内容とローカルカスタムの双方を保持'),
+                ('RULES.md', '更新できるのは組立後のルールファイル、出所記録、および0.1に従って今回の承認と検証を記録する関連todoのみ'),
+                ('RULES.md', '無関係なファイルの変更'),
                 ('RULES.md', '上流リポジトリ/commit、版と言語マーカー、マニフェスト、選択した全モジュールのハッシュを検証'),
                 ('RULES.md', '新規標準テンプレートプロジェクトの導入タスクは'),
                 ('RULES.md', '標準初期化完了後は'),
@@ -792,6 +842,8 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '同版本專項補齊：沿用上述官方基準重建、確定性組裝及三方合併機制'),
                 ('RULES.md', '新增模組涉及之屬性狀態須由本次授權明確指定'),
                 ('RULES.md', '合併衝突須同時保留新官方模組內容和本機自訂'),
+                ('RULES.md', '只允許更新組裝後的規則檔案、來源記錄以及依第0.1節記錄本次授權與核實的相關todo'),
+                ('RULES.md', '不得修改無關檔案'),
                 ('RULES.md', '核實上游儲存庫／提交、版本與語言標記、清單及全部選中模組雜湊'),
                 ('RULES.md', '全新標準範本專案的接入任務使用'),
                 ('RULES.md', '標準初始化完成後不保留'),

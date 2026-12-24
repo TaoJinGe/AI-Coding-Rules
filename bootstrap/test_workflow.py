@@ -1543,7 +1543,8 @@ def verify_extension_source(source_root, source_commit, expected_version, locale
 
 def extend_same_version(project, source_root, expected_source, expected_version, locale,
                         add_modules, work_root, attempt, authorized=True, required_text=None,
-                        property_updates=None):
+                        property_updates=None, authorization_todo=None,
+                        authorization_record=None):
     check(authorized, 'same-version module authorization is missing')
     verify_extension_source(source_root, expected_source, expected_version, locale)
     current_path = project / 'docs/RULES.md'
@@ -1586,6 +1587,12 @@ def extend_same_version(project, source_root, expected_source, expected_version,
         check(merged.count(required_text) == 1,
               'custom rule content was not preserved exactly once')
     write_text(current_path, merged)
+    if authorization_todo:
+        check(authorization_todo.startswith('docs/todo/'),
+              'authorized task record must be a todo file')
+        check(authorization_record is not None,
+              'authorized todo content is missing')
+        write_text(project / authorization_todo, authorization_record)
     return {
         'merged': merged,
         'metadata': provenance(merged),
@@ -1627,11 +1634,21 @@ class WorkflowTests(unittest.TestCase):
                 project = record['project']
                 rules_path = project / 'docs/RULES.md'
                 custom = EXTENSION_CUSTOM[locale]
+                todo_rel = 'docs/todo/002-extension.md'
+                todo_initial = (
+                    '# Module extension authorization\n\n'
+                    '- Requested modules: features/seo, platforms/macos\n'
+                    '- Status: authorized; verification pending.\n')
+                todo_final = (
+                    '# Module extension authorization\n\n'
+                    '- Requested modules: features/seo, platforms/macos\n'
+                    '- Status: source verified; rules and provenance updated.\n')
                 custom_rules = insert_before_provenance(
                     rules_path.read_text(encoding='utf-8'), custom)
                 write_text(rules_path, custom_rules)
-                git(project, 'add', 'docs/RULES.md')
-                git(project, 'commit', '-m', 'Add project custom rule')
+                write_text(project / todo_rel, todo_initial)
+                git(project, 'add', 'docs/RULES.md', todo_rel)
+                git(project, 'commit', '-m', 'Add project custom rule and extension authorization')
                 base_metadata = provenance(custom_rules)
                 check(base_metadata['selected'] == expected_base_selected,
                       'base selected modules differ: ' + repr(base_metadata['selected']))
@@ -1643,7 +1660,8 @@ class WorkflowTests(unittest.TestCase):
                 work_root = self.root / 'extensions' / locale
                 result = extend_same_version(
                     project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
-                    'first', required_text=custom, property_updates={'seo': 'enabled'})
+                    'first', required_text=custom, property_updates={'seo': 'enabled'},
+                    authorization_todo=todo_rel, authorization_record=todo_final)
                 metadata = result['metadata']
                 check(metadata['source'] == SOURCE, 'extension source changed')
                 check(metadata['selected'] == expected_expanded_selected,
@@ -1687,11 +1705,14 @@ class WorkflowTests(unittest.TestCase):
                 check(set(after) == set(before),
                       'extension added or removed project files')
                 changed = sorted(rel for rel in before if before[rel] != after[rel])
-                check(changed == ['docs/RULES.md'],
+                check(changed == ['docs/RULES.md', todo_rel],
                       'extension modified unexpected files: ' + repr(changed))
+                check((project / todo_rel).read_text(encoding='utf-8') == todo_final,
+                      'authorized extension todo was not updated')
                 repeat = extend_same_version(
                     project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
-                    'repeat', required_text=custom, property_updates={'seo': 'enabled'})
+                    'repeat', required_text=custom, property_updates={'seo': 'enabled'},
+                    authorization_todo=todo_rel, authorization_record=todo_final)
                 check(repeat['merged'] == result['merged'],
                       'repeated extension is not idempotent')
                 check(project_file_snapshot(project) == after,
@@ -1700,19 +1721,23 @@ class WorkflowTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     extend_same_version(
                         project, ROOT, fixture_source, VERSION, locale, EXTENSION_ADD,
-                        work_root, 'wrong-commit', required_text=custom)
+                        work_root, 'wrong-commit', required_text=custom,
+                        authorization_todo=todo_rel, authorization_record=todo_final)
                 with self.assertRaises(AssertionError):
                     extend_same_version(
                         project, fixture, fixture_source, VERSION, locale, EXTENSION_ADD,
-                        work_root, 'wrong-version', required_text=custom)
+                        work_root, 'wrong-version', required_text=custom,
+                        authorization_todo=todo_rel, authorization_record=todo_final)
                 with self.assertRaises(AssertionError):
                     extend_same_version(
                         project, self.root / 'missing-source', SOURCE, VERSION, locale,
-                        EXTENSION_ADD, work_root, 'fetch-failure', required_text=custom)
+                        EXTENSION_ADD, work_root, 'fetch-failure', required_text=custom,
+                        authorization_todo=todo_rel, authorization_record=todo_final)
                 with self.assertRaises(AssertionError):
                     extend_same_version(
                         project, ROOT, SOURCE, VERSION, locale, EXTENSION_ADD, work_root,
-                        'unauthorized', authorized=False, required_text=custom)
+                        'unauthorized', authorized=False, required_text=custom,
+                        authorization_todo=todo_rel, authorization_record=todo_final)
                 with self.assertRaises(AssertionError):
                     verify_extension_source(
                         bad_hash_source, bad_hash_commit, SYNTHETIC_VERSION, 'zh-CN')
@@ -1899,10 +1924,13 @@ class WorkflowTests(unittest.TestCase):
             '74a0204365a09bbf2d4405222f7f7dd3785d1e01',
             'ac5b5ed118835fc4d5bb58ead3a603431d0565bf',
             'd594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee',
-            '真实 AI 首次初始化验证（v2.6，已执行）',
+            '真实 AI 验证（v2.6 与 v2.6.1，已执行）',
             'v2.6.1-candidate', 'fix/v2.6.1-language-audit',
-            '**28 项通过**', '**8 项通过**', '8/8', '2/2',
-            '没有重新执行真实 AI 初始化验证',
+            '**29 项通过**', '**8 项通过**', '8/8', '2/2',
+            'v2.6.1 真实 AI 隔离验证', '真实断网注入未完成',
+            'acr-v261-ai-20261224-a',
+            '7742d5915dee6f2ab16485278361e3fb8b552d33',
+            '09c408f52c9450e613e5f8299c44129549c42257227e97577fb1703ce8fc00fa',
             '模板分发范围与模板文件必要性评估', '.gitkeep', '.gitattributes',
             '独立发布前审查意见修复（本轮）', '保留设计目录及其占位文件',
             'P1-1', 'P2-1', 'P3-1',

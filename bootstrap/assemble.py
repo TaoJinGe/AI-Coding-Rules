@@ -327,6 +327,12 @@ def fill_properties(core, manifest, locale, chosen, requested):
     return ''.join(lines).encode('utf-8'), statuses, cleaned_areas, auth_details
 
 
+def provenance_json(meta):
+    """Serialize provenance without raw angle brackets inside the HTML comment."""
+    encoded = json.dumps(meta, ensure_ascii=True, sort_keys=True, separators=(',', ':'))
+    return encoded.replace('<', '\\u003c').replace('>', '\\u003e')
+
+
 def assemble(root, manifest, locale, source, selected, omitted, properties):
     messages = messages_for(manifest, locale)
     if not re.fullmatch(r'[0-9a-f]{40}', source) or source == '0' * 40:
@@ -347,7 +353,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
         parts.append(data)
         evidence[name] = digest(data)
     meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'areas': areas, 'auth_details': auth_details, 'source_sha256': evidence}
-    payload = b'\n'.join(parts) + b'\n<!-- AI-Coding-Rules provenance: ' + json.dumps(meta, ensure_ascii=True, sort_keys=True, separators=(',', ':')).encode('ascii') + b' -->\n'
+    payload = b'\n'.join(parts) + b'\n<!-- AI-Coding-Rules provenance: ' + provenance_json(meta).encode('ascii') + b' -->\n'
     return payload, dict(meta, output_sha256=digest(payload), output_bytes=len(payload))
 
 
