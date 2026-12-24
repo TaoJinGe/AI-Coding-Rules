@@ -7,7 +7,7 @@
 <p align="center"><strong>AIの遠回りを減らし、開発をコントロールする</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1 candidate · v2.6 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.1 候補は v2.6 のルールと組立機構を維持し、五言語の公開利用説明を追加して言語と保守文書の問題を修正します。正式版ではありません。
+v2.6.1 は v2.6 のコアルール、承認、組立機構を維持し、五言語の公開利用説明とCLIローカライズを追加し、同版モジュール復元と標準初期化の整理を完成させ、provenance 境界と保守文書の問題を修正します。
 
 ## すぐ始める
 

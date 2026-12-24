@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1 candidate · v2.6 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-The v2.6.1 candidate retains the v2.6 rules and assembly mechanisms and adds complete five-language public usage documentation with language and maintainer-documentation fixes. It is not a formal release.
+v2.6.1 retains the v2.6 core rules, authorization and assembly mechanisms, adds five-language public documentation and localized CLI messages, completes same-version module restoration and standard initialization cleanup, and fixes provenance-boundary and maintainer-documentation issues.
 
 ## Get started
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local verification for the AI Coding Rules v2.6.1 candidate; does not modify the checkout."""
+"""Local verification for the AI Coding Rules v2.6.1 release; does not modify the checkout."""
 import json
 from pathlib import Path
 import subprocess

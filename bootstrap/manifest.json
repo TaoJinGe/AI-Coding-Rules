@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "v2.6.1-candidate",
+  "version": "v2.6.1",
   "description": "固定顺序，ID 必须精确。必选策略模块仅按适用性执行；选择模块不构成发布、部署或其他远程操作授权。SEO 和额外能力须显式选择。可选默认模块须显式排除。未知项目类型使用通用基线，不虚构模块。",
   "order": [
     "features/frontend",
@@ -242,8 +242,8 @@
         "verify_mismatch": "组装结果与已验证的确定性输出不一致"
       },
       "blobs": {
-        "AGENTS.md": "b36a28171615397c62bcb92e47768058cd221a76",
-        "RULES.md": "7927618ff441f0f18ed7a3928c0302886aa7e927",
+        "AGENTS.md": "f422a1acf9f448903b798f4206258543b7fb5ac2",
+        "RULES.md": "b759f44ac076b60d9f8f56b79fd2ce19633e8d94",
         "features/api.md": "a5e7d23fcc7d674c2443d5d543890ab025ada2dd",
         "features/branding.md": "5849d379f8b9016941d39fe657f1dd06ffb57274",
         "features/build.md": "01933ff022ff62a5307349035a37b7bad8b428e6",
@@ -400,8 +400,8 @@
         "verify_mismatch": "assembled candidate differs from verified deterministic output"
       },
       "blobs": {
-        "AGENTS.md": "e58857754a90236e46c26f77f1e874c4a6705f82",
-        "RULES.md": "6e680048b94f627cd1a0499d31c4b03cd5503445",
+        "AGENTS.md": "4cb4dec0dd350ffe103e52216529003e96d1a771",
+        "RULES.md": "13af7ed6d791b5e955a5acd577b31cd2da62954b",
         "features/api.md": "c6da15b6d6eb207cc207ebd8ff48098e16737085",
         "features/branding.md": "7224f1e1b4c117b505a7b02f9e10e9e4868d0f7e",
         "features/build.md": "385fa9b4fc9a2a03a147c3a6fa2c1ae3449a47a5",
@@ -558,8 +558,8 @@
         "verify_mismatch": "組裝結果與已驗證的確定性輸出不一致"
       },
       "blobs": {
-        "AGENTS.md": "046f88b4237dfede72033f58b07340b41257db19",
-        "RULES.md": "e4f389f9db4787ceac10b9e9e5f04cfbd66e11a5",
+        "AGENTS.md": "f99b03a2e621dd13eb2f06df9811d66e22c695f9",
+        "RULES.md": "f0d2048b5fffde0b79eefde4c236171de45fb2f5",
         "features/api.md": "0577fb06c073e791de46e8455d01921dd577e9cc",
         "features/branding.md": "73eedd89b6839f595a32ad384bf9244850ec7f47",
         "features/build.md": "d84078439d35554b476b30eb404fa847ce7bda38",
@@ -716,8 +716,8 @@
         "verify_mismatch": "el candidato ensamblado difiere de la salida determinista verificada"
       },
       "blobs": {
-        "AGENTS.md": "53ac2f255932a353d14189d5760e72969fcfec08",
-        "RULES.md": "c9e3df5b47cbc8c18fda26892762064285d5dae4",
+        "AGENTS.md": "5b6e9991bb6835a781ad21393ebde7262869f0cf",
+        "RULES.md": "a7a80b8617c02842b813b5ca433b6b18f00cb07f",
         "features/api.md": "bf36d42b93b6cb1bfdc5a03a9113e2496b3e2135",
         "features/branding.md": "2bab7f3c449bd0cccd26c93a89ce75b1786f7908",
         "features/build.md": "be60982320c5683eee52e2370139ec5ed3c5cdc9",
@@ -874,8 +874,8 @@
         "verify_mismatch": "組立結果が検証済みの決定的出力と一致しません"
       },
       "blobs": {
-        "AGENTS.md": "b4156cd21146f76143c12df92743ab9cf8d3cbd5",
-        "RULES.md": "d7510f44aa0c4a2f084d8d860be8c3536d57b69e",
+        "AGENTS.md": "e3fd84112e922c3c93398635b7ab68615bb1111f",
+        "RULES.md": "ca9dcb98a94ed7be5d84b53471e0ca103237c7f6",
         "features/api.md": "bcd3ba2d51022ce147cc6b50f19756799cc2070e",
         "features/branding.md": "01facedbe8c6e0a8e0559bbf4d2c60733f085770",
         "features/build.md": "4858d06ac033a1db7287b1f16abb7d58851f5367",

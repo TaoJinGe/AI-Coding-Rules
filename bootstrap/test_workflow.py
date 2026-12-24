@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Permanent initialization and upgrade regression tests for the AI Coding Rules v2.6.1 candidate.
+"""Permanent initialization and upgrade regression tests for the AI Coding Rules v2.6.1 release.
 
 The tests use temporary projects and local bare remotes only.  They do not touch
 GitHub, the upstream template checkout, or the external validation directories.
@@ -1925,9 +1925,11 @@ class WorkflowTests(unittest.TestCase):
             'ac5b5ed118835fc4d5bb58ead3a603431d0565bf',
             'd594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee',
             '真实 AI 验证（v2.6 与 v2.6.1，已执行）',
-            'v2.6.1-candidate', 'fix/v2.6.1-language-audit',
+            'release: v2.6.1', 'fix/v2.6.1-language-audit',
+            '正式发布提交', 'v2.6.1 正式发布',
             '**29 项通过**', '**8 项通过**', '8/8', '2/2',
             'v2.6.1 真实 AI 隔离验证', '真实断网注入未完成',
+            '自定义规则 fixture', '测试操作者',
             'acr-v261-ai-20261224-a',
             '7742d5915dee6f2ab16485278361e3fb8b552d33',
             '09c408f52c9450e613e5f8299c44129549c42257227e97577fb1703ce8fc00fa',
