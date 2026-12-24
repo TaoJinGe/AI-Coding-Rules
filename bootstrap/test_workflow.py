@@ -5,6 +5,9 @@ The tests use temporary projects and local bare remotes only.  They do not touch
 GitHub, the upstream template checkout, or the external validation directories.
 They simulate the documented initialization and upgrade outcomes and do not claim
 to validate a real AI agent's behavior; the real AI validation is recorded separately.
+
+The test environment must have complete Git history, including the v2.5 baseline
+commit and the v2.6.1 tag/commit; shallow clones are not sufficient.
 """
 import hashlib
 import json
@@ -386,20 +389,139 @@ EXPECTED_TODO_TEXT = {'zh-CN': {'title': '模板初始化',
         'completion_value': 'ローカル確認が通り、該当する場合は、この保管を導入した初期化commitが指定リモート既定ブランチに存在します。',
         'trigger': 'トリガー'}}
 
-EXPECTED_PROJECT_NAV = {
-    ('en', ('zh-CN', 'en')): {
-        'zh-CN': '<strong>简体中文</strong> · <a href="README.md">English</a>',
-        'en': '<a href="README.zh-CN.md">简体中文</a> · <strong>English</strong>',
-    },
-    ('en', ('zh-CN', 'en', 'ja')): {
-        'zh-CN': '<strong>简体中文</strong> · <a href="README.md">English</a> · '
-                 '<a href="README.ja.md">日本語</a>',
-        'en': '<a href="README.zh-CN.md">简体中文</a> · <strong>English</strong> · '
-              '<a href="README.ja.md">日本語</a>',
-        'ja': '<a href="README.zh-CN.md">简体中文</a> · <a href="README.md">English</a> · '
-              '<strong>日本語</strong>',
-    },
-}
+EXPECTED_PROJECT_NAV = {('en', ('zh-CN', 'en')): {'zh-CN': '<strong>简体中文</strong> · <a href="README.md">English</a>',
+                           'en': '<a href="README.zh-CN.md">简体中文</a> · <strong>English</strong>'},
+ ('en', ('zh-CN', 'en', 'ja')): {'zh-CN': '<strong>简体中文</strong> · <a href="README.md">English</a> · <a '
+                                          'href="README.ja.md">日本語</a>',
+                                 'en': '<a href="README.zh-CN.md">简体中文</a> · <strong>English</strong> · <a '
+                                       'href="README.ja.md">日本語</a>',
+                                 'ja': '<a href="README.zh-CN.md">简体中文</a> · <a href="README.md">English</a> '
+                                       '· <strong>日本語</strong>'},
+ ('zh-CN', ('zh-CN', 'en', 'zh-TW', 'es', 'ja')): {'zh-CN': '<strong>简体中文</strong> · <a '
+                                                            'href="README.en.md">English</a> · <a '
+                                                            'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                            'href="README.es.md">Español</a> · <a '
+                                                            'href="README.ja.md">日本語</a>',
+                                                   'en': '<a href="README.md">简体中文</a> · '
+                                                         '<strong>English</strong> · <a '
+                                                         'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                         'href="README.es.md">Español</a> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                   'zh-TW': '<a href="README.md">简体中文</a> · <a '
+                                                            'href="README.en.md">English</a> · '
+                                                            '<strong>繁體中文</strong> · <a '
+                                                            'href="README.es.md">Español</a> · <a '
+                                                            'href="README.ja.md">日本語</a>',
+                                                   'es': '<a href="README.md">简体中文</a> · <a '
+                                                         'href="README.en.md">English</a> · <a '
+                                                         'href="README.zh-TW.md">繁體中文</a> · '
+                                                         '<strong>Español</strong> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                   'ja': '<a href="README.md">简体中文</a> · <a '
+                                                         'href="README.en.md">English</a> · <a '
+                                                         'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                         'href="README.es.md">Español</a> · '
+                                                         '<strong>日本語</strong>'},
+ ('en', ('zh-CN', 'en', 'zh-TW', 'es', 'ja')): {'zh-CN': '<strong>简体中文</strong> · <a '
+                                                         'href="README.md">English</a> · <a '
+                                                         'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                         'href="README.es.md">Español</a> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                'en': '<a href="README.zh-CN.md">简体中文</a> · '
+                                                      '<strong>English</strong> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                      'href="README.es.md">Español</a> · <a '
+                                                      'href="README.ja.md">日本語</a>',
+                                                'zh-TW': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                         'href="README.md">English</a> · '
+                                                         '<strong>繁體中文</strong> · <a '
+                                                         'href="README.es.md">Español</a> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                'es': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                      'href="README.md">English</a> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · '
+                                                      '<strong>Español</strong> · <a '
+                                                      'href="README.ja.md">日本語</a>',
+                                                'ja': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                      'href="README.md">English</a> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                      'href="README.es.md">Español</a> · '
+                                                      '<strong>日本語</strong>'},
+ ('zh-TW', ('zh-CN', 'en', 'zh-TW', 'es', 'ja')): {'zh-CN': '<strong>简体中文</strong> · <a '
+                                                            'href="README.en.md">English</a> · <a '
+                                                            'href="README.md">繁體中文</a> · <a '
+                                                            'href="README.es.md">Español</a> · <a '
+                                                            'href="README.ja.md">日本語</a>',
+                                                   'en': '<a href="README.zh-CN.md">简体中文</a> · '
+                                                         '<strong>English</strong> · <a '
+                                                         'href="README.md">繁體中文</a> · <a '
+                                                         'href="README.es.md">Español</a> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                   'zh-TW': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                            'href="README.en.md">English</a> · '
+                                                            '<strong>繁體中文</strong> · <a '
+                                                            'href="README.es.md">Español</a> · <a '
+                                                            'href="README.ja.md">日本語</a>',
+                                                   'es': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                         'href="README.en.md">English</a> · <a '
+                                                         'href="README.md">繁體中文</a> · '
+                                                         '<strong>Español</strong> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                   'ja': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                         'href="README.en.md">English</a> · <a '
+                                                         'href="README.md">繁體中文</a> · <a '
+                                                         'href="README.es.md">Español</a> · '
+                                                         '<strong>日本語</strong>'},
+ ('es', ('zh-CN', 'en', 'zh-TW', 'es', 'ja')): {'zh-CN': '<strong>简体中文</strong> · <a '
+                                                         'href="README.en.md">English</a> · <a '
+                                                         'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                         'href="README.md">Español</a> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                'en': '<a href="README.zh-CN.md">简体中文</a> · '
+                                                      '<strong>English</strong> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                      'href="README.md">Español</a> · <a '
+                                                      'href="README.ja.md">日本語</a>',
+                                                'zh-TW': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                         'href="README.en.md">English</a> · '
+                                                         '<strong>繁體中文</strong> · <a '
+                                                         'href="README.md">Español</a> · <a '
+                                                         'href="README.ja.md">日本語</a>',
+                                                'es': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                      'href="README.en.md">English</a> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · '
+                                                      '<strong>Español</strong> · <a '
+                                                      'href="README.ja.md">日本語</a>',
+                                                'ja': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                      'href="README.en.md">English</a> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                      'href="README.md">Español</a> · <strong>日本語</strong>'},
+ ('ja', ('zh-CN', 'en', 'zh-TW', 'es', 'ja')): {'zh-CN': '<strong>简体中文</strong> · <a '
+                                                         'href="README.en.md">English</a> · <a '
+                                                         'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                         'href="README.es.md">Español</a> · <a '
+                                                         'href="README.md">日本語</a>',
+                                                'en': '<a href="README.zh-CN.md">简体中文</a> · '
+                                                      '<strong>English</strong> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                      'href="README.es.md">Español</a> · <a '
+                                                      'href="README.md">日本語</a>',
+                                                'zh-TW': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                         'href="README.en.md">English</a> · '
+                                                         '<strong>繁體中文</strong> · <a '
+                                                         'href="README.es.md">Español</a> · <a '
+                                                         'href="README.md">日本語</a>',
+                                                'es': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                      'href="README.en.md">English</a> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · '
+                                                      '<strong>Español</strong> · <a '
+                                                      'href="README.md">日本語</a>',
+                                                'ja': '<a href="README.zh-CN.md">简体中文</a> · <a '
+                                                      'href="README.en.md">English</a> · <a '
+                                                      'href="README.zh-TW.md">繁體中文</a> · <a '
+                                                      'href="README.es.md">Español</a> · '
+                                                      '<strong>日本語</strong>'}}
+
 
 
 def expected_project_readme_navigation(primary, locale, selected):
@@ -413,6 +535,7 @@ def expected_project_readme_navigation(primary, locale, selected):
     return EXPECTED_PROJECT_NAV[key][locale]
 
 BASELINE_V25 = '4b056849be900cc173a9557720b3114931385bfb'
+V261_BASELINE = 'a679c8ef189fb14d003ed06d56e03c3fa9a20533'
 SECRET_PATTERNS = [
     re.compile(r'ghp_[A-Za-z0-9]{20,}'),
     re.compile(r'github_pat_[A-Za-z0-9_]{20,}'),
@@ -655,12 +778,13 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def extract_template(destination):
+def extract_template(destination, source=None):
     destination.mkdir(parents=True, exist_ok=True)
     archive = destination.parent / (destination.name + '-template.zip')
     if archive.exists():
         archive.unlink()
-    run(['git', '-C', ROOT, 'archive', '--format=zip', '-o', archive, SOURCE])
+    run(['git', '-C', ROOT, 'archive', '--format=zip', '-o', archive,
+         SOURCE if source is None else source])
     with zipfile.ZipFile(archive) as package:
         package.extractall(destination)
     archive.unlink()
@@ -1064,6 +1188,75 @@ def verify_standard_tree(project):
           'standard initialized directory set differs: ' + repr(sorted(dirs)))
 
 
+def parse_documented_directory_tree(block):
+    files = set()
+    dirs = set()
+    stack = []
+    for line in block.splitlines():
+        if not line.strip():
+            continue
+        prefix_len = 0
+        while line[prefix_len:prefix_len + 4] in ('│   ', '    '):
+            prefix_len += 4
+        rest = line[prefix_len:]
+        if rest.startswith(('├── ', '└── ')):
+            name = rest[4:].strip()
+            parent = stack[:prefix_len // 4 + 1]
+        else:
+            check(prefix_len == 0, 'invalid root entry in documented directory tree: ' + line)
+            name = rest.strip()
+            parent = []
+        check(bool(name), 'empty entry in documented directory tree')
+        if name.endswith('/'):
+            path = '/'.join(parent + [name[:-1]])
+            check(path not in dirs, 'duplicate documented directory: ' + path)
+            dirs.add(path)
+            stack = parent + [name[:-1]]
+        else:
+            path = '/'.join(parent + [name])
+            check(path not in files, 'duplicate documented file: ' + path)
+            files.add(path)
+            stack = parent
+    return files, dirs
+
+
+def documented_initialized_tree(text):
+    blocks = re.findall(r'```text\n(.*?)\n```', text, flags=re.S)
+    matches = [block for block in blocks
+               if 'AGENTS.md' in block.splitlines() and '├── RULES.md' in block.splitlines()]
+    check(len(matches) == 1, 'README must contain exactly one initialized directory example')
+    return parse_documented_directory_tree(matches[0])
+
+
+def initialization_staging_allowed(project, scenario, staged):
+    targets = set(project_readme_files(
+        scenario['locale'], set(scenario['readme_locales'])).values())
+    allowed_files = targets | {
+        'AGENTS.md',
+        'docs/RULES.md',
+        'docs/code-map/INDEX.md',
+        'docs/flow-map/INDEX.md',
+        'docs/todo/completed/001-initialization.md',
+    }
+    for rel in staged:
+        if rel in allowed_files:
+            continue
+        if rel == '.gitattributes':
+            if not (project / rel).exists():
+                continue
+            return False
+        if rel in README_FILES.values():
+            if rel not in targets and not (project / rel).exists():
+                continue
+            return False
+        if rel.startswith(('languages/', 'bootstrap/')):
+            if rel in SOURCE_TREE and not (project / rel).exists():
+                continue
+            return False
+        return False
+    return True
+
+
 def verify_remote(project, scenario, candidate, agents_bytes, record):
     remote = record['remote']
     local_head = git_out(project, 'rev-parse', 'HEAD')
@@ -1150,15 +1343,12 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     verify_project_language(project, scenario, candidate, report, record)
     if is_standard_scenario(scenario):
         verify_standard_tree(project)
+    for rel, text in scenario.get('_injected_business_artifacts', {}).items():
+        write_text(project / rel, text)
     git(project, 'add', '-A')
     staged = [line for line in git_out(project, 'diff', '--cached', '--name-only').splitlines() if line]
-    allowed = (
-        set(README_FILES.values())
-        | set(project_readme_files(scenario['locale'], set(scenario['readme_locales'])).values())
-        | {'AGENTS.md', '.gitattributes'}
-    )
-    check(all(path in allowed or path.startswith(('docs/', 'languages/', 'bootstrap/'))
-              for path in staged), 'staged path outside initialization scope: ' + repr(staged))
+    check(initialization_staging_allowed(project, scenario, staged),
+          'staged path outside initialization scope: ' + repr(staged))
     git(project, 'commit', '-m', 'Initialize project from AI Coding Rules ' + VERSION)
     record['init_commit'] = git_out(project, 'rev-parse', 'HEAD')
     record['staged'] = staged
@@ -1511,6 +1701,23 @@ def create_v25_project(root):
     return project, old_agents, old_rules, local_agents, local_rules, custom_agents_line, custom_section
 
 
+def create_v261_fixture(root):
+    result = run(['git', '-C', ROOT, 'cat-file', '-e', V261_BASELINE + '^{commit}'],
+                 check=False)
+    check(result.returncode == 0,
+          'v2.6.1 baseline commit is not available (full Git history is required): ' +
+          V261_BASELINE)
+    fixture = root / 'fixtures' / 'v2.6.1-template'
+    extract_template(fixture, V261_BASELINE)
+    return fixture
+
+
+def legacy_v261_readme(project_name, locale):
+    navigation = readme_navigation(locale, set(README_ORDER))
+    return '<h1 align="center">%s</h1>\n\n<p align="center">\n  %s\n</p>\n\n%s\n' % (
+        project_name, navigation, README_DESCRIPTION[locale])
+
+
 def create_synthetic_fixture(root):
     fixture = root / 'fixtures' / 'v2.7-synthetic-template'
     extract_template(fixture)
@@ -1856,6 +2063,13 @@ class WorkflowTests(unittest.TestCase):
             'es': 'Un proyecto derivado genera por defecto solo README.md en el idioma seleccionado',
             'ja': '派生プロジェクトは既定で選択言語の README.md のみを生成',
         }
+        bootstrap_history = {
+            'zh-CN': 'v2.5 基线提交和 v2.6.1 tag 的完整 Git 历史',
+            'en': 'complete Git history including the v2.5 baseline commit and the v2.6.1 tag',
+            'zh-TW': 'v2.5 基線提交與 v2.6.1 tag 的完整 Git 歷史',
+            'es': 'historial Git completo, incluidos el commit base v2.5 y la etiqueta v2.6.1',
+            'ja': 'v2.5 基準コミットと v2.6.1 タグを含む完全なGit履歴',
+        }
         for locale in README_ORDER:
             rel = README_FILES[locale]
             text = (ROOT / rel).read_text(encoding='utf-8')
@@ -1869,6 +2083,8 @@ class WorkflowTests(unittest.TestCase):
             bootstrap_text = (ROOT / bootstrap_rel).read_text(encoding='utf-8')
             self.assertIn(bootstrap_policy[locale], bootstrap_text,
                           bootstrap_rel + ' lacks the README default policy')
+            self.assertIn(bootstrap_history[locale], bootstrap_text,
+                          bootstrap_rel + ' lacks the full Git history test requirement')
             self.assertEqual(leading_nav(bootstrap_text),
                              readme_navigation(locale, README_ORDER))
             check_language(without_leading_nav(bootstrap_text), locale, bootstrap_rel, min_han=30)
@@ -1881,6 +2097,44 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn(token, bootstrap_text, bootstrap_rel + ' lacks ' + token)
         self.assertEqual(root_shapes, {(7, 6)})
         self.assertEqual(bootstrap_shapes, {(8, 2, 1)})
+
+    def test_multilingual_readme_for_all_primary_languages(self):
+        selected = list(README_ORDER)
+        for primary in README_ORDER:
+            with self.subTest(primary=primary):
+                scenario = {
+                    'name': 'multilingual-all-five-' + primary.lower(),
+                    'project_name': 'Multilingual README Project ' + primary,
+                    'locale': primary,
+                    'select': ['products/mcp'],
+                    'omit': [],
+                    'properties': {'readme': 'enabled'},
+                    'mode': 'local_only_no_remote',
+                    'readme_locales': selected,
+                }
+                record = run_initialization_scenario(self.root, scenario)
+                project = record['project']
+                requested = project_readme_files(primary, set(selected))
+                self.assertEqual(set(requested.values()),
+                                 {'README.md'} | {'README.' + locale + '.md'
+                                                  for locale in README_ORDER
+                                                  if locale != primary})
+                readmes = sorted(path.name for path in project.glob('README*.md'))
+                self.assertEqual(readmes, sorted(requested.values()))
+
+    def test_root_readme_initialization_directory_examples(self):
+        for locale in README_ORDER:
+            rel = README_FILES[locale]
+            text = (ROOT / rel).read_text(encoding='utf-8')
+            files, dirs = documented_initialized_tree(text)
+            self.assertEqual(files, STANDARD_INIT_FILES,
+                             rel + ' documented initialized files differ from the standard tree')
+            self.assertEqual(dirs, STANDARD_INIT_DIRS,
+                             rel + ' documented initialized directories differ from the standard tree')
+            self.assertEqual(
+                sorted(line for line in text.splitlines()
+                       if re.fullmatch(r'README(?:\.[A-Za-z-]+)?\.md', line)),
+                ['README.md'], rel + ' directory example must show only README.md')
 
     def test_root_agents_and_initialization_guides(self):
         root = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
@@ -1920,6 +2174,10 @@ class WorkflowTests(unittest.TestCase):
                 '默认只生成所选工作语言的 README.md',
                 '派生项目默认只生成所选语言的 README.md',
                 'readme 默认禁用',
+                '初始化阶段不得编写业务代码、业务设计文档或业务任务记录',
+                '确认未混入业务成果后提交',
+                '必须先完成初始化提交、推送及远程核验',
+                '初始化授权不得由AI自行扩大',
             ],
             'en': [
                 'Prefer an explicitly requested working language',
@@ -1933,6 +2191,10 @@ class WorkflowTests(unittest.TestCase):
                 'by default generate only the selected working language README.md',
                 'A derived project generates only the selected-language README.md by default',
                 'readme defaults to disabled',
+                'During initialization do not write business code, business design documents or business task records',
+                'ensure no business artifacts are included',
+                'complete the initialization commit, push and remote verification before beginning any business development',
+                'AI must not expand initialization authorization on its own',
             ],
             'zh-TW': [
                 '工作語言優先採用使用者明確指定的語言',
@@ -1946,6 +2208,10 @@ class WorkflowTests(unittest.TestCase):
                 '預設只產生所選工作語言的 README.md',
                 '派生專案預設只產生所選語言的 README.md',
                 'readme 預設停用',
+                '初始化階段不得編寫業務程式碼、業務設計文件或業務任務記錄',
+                '確認未混入業務成果',
+                '必須先完成初始化提交、推送及遠端核驗',
+                '初始化授權不得由AI自行擴大',
             ],
             'es': [
                 'Prefiere el idioma de trabajo indicado explícitamente',
@@ -1959,6 +2225,10 @@ class WorkflowTests(unittest.TestCase):
                 'por defecto genera solo README.md en el idioma de trabajo seleccionado',
                 'Un proyecto derivado genera por defecto solo README.md en el idioma seleccionado',
                 'readme está desactivado por defecto',
+                'Durante la inicialización no escribas código de negocio, documentos de diseño de negocio ni registros de tareas de negocio',
+                'confirma que no se incluyan productos de negocio',
+                'completa el commit de inicialización, el push y la verificación remota antes de iniciar el primer desarrollo de negocio',
+                'La IA no debe ampliar por sí sola la autorización de inicialización',
             ],
             'ja': [
                 '作業言語は利用者が明示した言語を優先',
@@ -1972,6 +2242,10 @@ class WorkflowTests(unittest.TestCase):
                 '既定では選択した作業言語の README.md のみを生成',
                 '派生プロジェクトは既定で選択言語の README.md だけを生成',
                 'readme の既定は無効',
+                '初期化段階では業務コード、業務設計文書、業務タスク記録を書かず',
+                '実際にstageされたファイルと内容',
+                '初期化commit、push、リモート検証を先に完了してから業務開発を開始します',
+                'AIは初期化承認を独自に拡大してはならず',
             ],
         }
         for locale in README_ORDER:
@@ -2015,6 +2289,28 @@ class WorkflowTests(unittest.TestCase):
                                     <= set(record['restored_from_baseline']))
                 self.assertTrue((record['project'] / 'docs/todo/completed/001-initialization.md').exists())
 
+    def test_business_artifacts_cannot_enter_initialization_commit(self):
+        base = next(scenario for scenario in SCENARIOS
+                    if scenario['name'] == 'mobile-android-zh-tw')
+        scenario = dict(base)
+        scenario['name'] = 'reject-business-artifacts'
+        injected = {
+            'index.html': '<!doctype html><title>Business artifact</title>\n',
+            'docs/design/README.md': '# Business design entry\n\nMust not enter initialization.\n',
+            'docs/design/product/README.md': '# Business product design\n\nMust not enter initialization.\n',
+            'docs/design/technical/README.md': '# Business technical design\n\nMust not enter initialization.\n',
+            'docs/todo/completed/002-homepage.md': '# 002 Homepage implementation\n\nBusiness task record.\n',
+            'docs/flow-map/home/INDEX.md': '# Homepage flow\n\nBusiness flow index.\n',
+        }
+        scenario['_injected_business_artifacts'] = injected
+        with self.assertRaises(AssertionError) as caught:
+            run_initialization_scenario(self.root, scenario)
+        message = str(caught.exception)
+        self.assertIn('staged path outside initialization scope', message)
+        for rel in injected:
+            self.assertIn(rel, message,
+                          'business artifact was not identified in rejected staged paths: ' + rel)
+
     def test_validation_record_language_and_evidence(self):
         rel = 'bootstrap/VALIDATION.md'
         text = (ROOT / rel).read_text(encoding='utf-8')
@@ -2037,7 +2333,16 @@ class WorkflowTests(unittest.TestCase):
             '正式发布提交', 'v2.6.1 正式发布',
             'v2.6.2-candidate', 'release: pending', 'fix/v2.6.2-readme-default',
             'v2.6.2 候选',
-            '**29 项通过**', '**8 项通过**', '8/8', '2/2',
+            '**29 项通过**', '**8 项通过**', '**12 项通过**', '8/8', '2/2',
+            'v2.6.2 独立复审', '中文会话越界',
+            'TaoJinGe/acr-v262-ai-zh-20261224', 'TaoJinGe/acr-v262-ai-en-20261224',
+            '1782da2353b2ecd0fc736da139f77e1ade109d38',
+            '4db89962eb26ef4c2e96332ddf9421e99eed7477',
+            'test_root_readme_initialization_directory_examples',
+            'test_business_artifacts_cannot_enter_initialization_commit',
+            'test_multilingual_readme_for_all_primary_languages',
+            'test_v261_five_language_readme_upgrade_keeps_legacy_names',
+            'STANDARD_INIT_FILES',
             'v2.6.1 真实 AI 隔离验证', '真实断网注入未完成',
             '自定义规则 fixture', '测试操作者',
             'acr-v261-ai-20261224-a',
@@ -2097,6 +2402,56 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('| Git提交授权 | 长期授权（本项目 main；2026-01-01 起） |', new_rules)
         self.assertEqual(provenance(new_rules)['source'], SOURCE)
         self.assertEqual(git_out(project, 'rev-parse', 'HEAD'), head_before)
+
+    def test_v261_five_language_readme_upgrade_keeps_legacy_names(self):
+        fixture = create_v261_fixture(self.root)
+        project = self.root / 'projects' / 'upgrade-v261-readmes'
+        selected = ['products/desktop', 'platforms/windows']
+        properties = {}
+        old_candidate, _ = prepare_candidate(
+            fixture, self.root, 'upgrade-v261-base', 'en', selected, [], properties,
+            V261_BASELINE)
+        old_rules = old_candidate.read_text(encoding='utf-8')
+        self.assertIn('AI Coding Rules v2.6.1', old_rules)
+        self.assertIn('release: v2.6.1', old_rules)
+        write_text(project / 'docs/RULES.md', old_rules)
+        write_text(project / 'AGENTS.md',
+                   (fixture / 'languages/en/AGENTS.md').read_text(encoding='utf-8'))
+        write_bytes(project / 'LICENSE', (fixture / 'LICENSE').read_bytes())
+        project_name = 'Legacy v2.6.1 Five README Project'
+        legacy_names = {locale: README_FILES[locale] for locale in README_ORDER}
+        for locale, rel in legacy_names.items():
+            write_text(project / rel, legacy_v261_readme(project_name, locale))
+        write_text(project / 'docs/code-map/INDEX.md', '# Legacy code map\n\nUnchanged.\n')
+        write_text(project / 'docs/flow-map/INDEX.md', '# Legacy flow map\n\nUnchanged.\n')
+        write_text(project / 'docs/todo/completed/001-v261-project.md',
+                   '# 001 v2.6.1 project\n\nUnchanged task record.\n')
+        write_text(project / 'docs/design/README.md', '# Legacy design\n\nExisting design.\n')
+        initialize_git(project, 'v2.6.1 initialized project with five legacy READMEs')
+        before = {rel: (project / rel).read_bytes() for rel in legacy_names.values()}
+        before_head = git_out(project, 'rev-parse', 'HEAD')
+        new_candidate, _ = prepare_candidate(
+            ROOT, self.root, 'upgrade-v262-new', 'en', selected, [], properties, SOURCE)
+        new_rules = new_candidate.read_text(encoding='utf-8')
+        self.assertIn(VERSION, new_rules)
+        new_agents = git_show(SOURCE, 'languages/en/AGENTS.md').decode('utf-8')
+        write_text(project / 'docs/RULES.md', new_rules)
+        write_text(project / 'AGENTS.md', new_agents)
+        changed = sorted(line[3:] for line in
+                         git(project, 'status', '--porcelain').stdout.splitlines() if line.strip())
+        self.assertEqual(changed, ['AGENTS.md', 'docs/RULES.md'])
+        for locale, rel in legacy_names.items():
+            self.assertTrue((project / rel).exists(),
+                            'legacy README was removed during upgrade: ' + rel)
+            self.assertEqual((project / rel).read_bytes(), before[rel],
+                             'legacy README was rewritten during upgrade: ' + rel)
+        self.assertEqual(
+            sorted(path.name for path in project.glob('README*.md')),
+            sorted(legacy_names.values()),
+            'rule upgrade renamed or reordered legacy README files')
+        self.assertIn('<a href="README.en.md">English</a>', before['README.md'].decode('utf-8'))
+        self.assertIn('<a href="README.md">简体中文</a>', before['README.en.md'].decode('utf-8'))
+        self.assertEqual(git_out(project, 'rev-parse', 'HEAD'), before_head)
 
     def test_module_to_synthetic_v27_upgrade(self):
         project = self.root / 'projects' / 'upgrade-module-zh'

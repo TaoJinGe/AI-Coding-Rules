@@ -8,8 +8,8 @@
 - 当前修复分支：`fix/v2.6.2-readme-default`，起点为 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`。
 - 远程候选分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.2-readme-default>。
 - 当前版本标记：`AI Coding Rules v2.6.2-candidate`、manifest `v2.6.2-candidate`、`release: pending`。
-- 当前状态：**候选修复分支**。修正派生项目默认只生成所选语言 README.md 的策略；未合并 `main`、未创建 tag 或 Release，等待独立复审。
-- 本记录使用简体中文，保留 v2.6 与 v2.6.1 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.2 候选 README 默认策略测试。
+- 当前状态：**候选复审修复分支**。已按 v2.6.2 独立复审修复 README 目录示例、初始化/业务开发隔离、旧项目 README 兼容与测试覆盖；未合并 `main`、未创建 tag 或 Release，等待下一轮独立复审。
+- 本记录使用简体中文，保留 v2.6 与 v2.6.1 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.2 候选 README 默认策略、独立复审修复、真实 AI 结果与未复测限制。
 
 ## 一、v2.6 独立审查、修复与复审
 
@@ -139,7 +139,14 @@
 - 派生项目初始化默认只生成所选工作语言的 README.md，不生成其他语言 README 或语言导航；`readme` 属性默认禁用。只有用户明确要求双语或多语 README 时，才按用户指定语言生成对应 `README.<locale>.md` 文件与导航；模板仓库自身仍保留五语 README 与规则库。
 - 五语 RULES 的初始化、README、发布说明及 UI 语言边界已同步；`features/readme.md`、`features/i18n.md`、`features/release.md`、根五语 README、bootstrap README 和五语初始化指南已更新。用户自定义 README 保留，不删除或覆盖；规则、对外文档、产品界面语言相互独立。
 - 初始化场景验证五种默认单语、双语（en+zh-CN）和三语（en+zh-CN+ja）仅生成指定语言、模板残留清理、自定义 README 保留和无用导航缺失；默认 `readme` 属性禁用和语义锚点已覆盖。
-- 本候选分支尚未合并 `main`、创建 v2.6.2 tag 或发布 Release，等待独立复审；本分支的 README 默认策略改动尚未重新运行真实 AI 隔离验证。
+- **v2.6.2 独立复审（2026-12-24，对象 `6e0bf530c5c3ba62e1fa5d7f52bf9a234fabc65d`）**：复审发现三类问题：根五语 README 的“初始化后的项目目录”仍列出五份 README，且示例遗漏设计目录 `.gitkeep` 和归档 `001-initialization.md`；初始化与业务开发隔离约束及对应回归测试不足；旧项目 README 命名兼容、全五语主语言多语、v2.6.1 五语 README 升级和完整 Git 历史测试环境要求需要补强。
+- **目录示例修复**：五份根 README 的目录示例统一为仅一个 `README.md`，并列出实际标准树中的 `docs/todo/completed/001-initialization.md` 与设计目录 `.gitkeep`。新增 `test_root_readme_initialization_directory_examples`，直接解析五份 README 的目录代码块，并与实际标准初始化树常量 `STANDARD_INIT_FILES`、`STANDARD_INIT_DIRS` 比对，不只检查说明文字。
+- **隔离约束修复**：五语 RULES 新增“初始化与业务开发严格隔离”，五语初始化指南同步明确：初始化不得编写业务代码、业务设计文档或业务任务记录，不得创建 `docs/design/README.md`、产品/技术设计 README，设计目录只保留 `.gitkeep`；提交前必须检查实际暂存文件及内容，不得混入业务成果；必须完成初始化提交、推送及远程核验后才能开始首次业务开发；初始化授权不得由 AI 自行扩大，后续业务变更未经另行提交和推送授权不得提交或推送；上述限制不影响已有用户文件的安全保留。新增 `test_business_artifacts_cannot_enter_initialization_commit`，向初始化项目注入业务首页、业务设计 README、业务任务记录和业务地图后，断言暂存路径校验拒绝并列出全部误入路径。
+- **兼容性与覆盖补强**：五语 `features/readme.md` 与 RULES 恢复既有项目 README 命名、主语言/语言集合及顺序的兼容保护；新增 `test_multilingual_readme_for_all_primary_languages`，对 zh-CN、en、zh-TW、es、ja 五种主语言分别请求全部五语 README，校验生成的 `README.md` 与四个 `README.<locale>.md` 文件及完整导航；新增 `test_v261_five_language_readme_upgrade_keeps_legacy_names`，用 v2.6.1 官方夹具构造英文主语言旧五语项目（英文在 `README.en.md`，简体中文在 `README.md`），模拟升级到当前候选后仅改 `AGENTS.md` 与 `docs/RULES.md`，五份旧 README 名称、字节和导航保持不变。五语 bootstrap README 及 `test_workflow.py` 文档明确永久测试需要包含 v2.5 基线提交和 v2.6.1 tag 的完整 Git 历史，浅克隆不满足要求。
+- **真实 AI 测试结果（对象为 `6e0bf53`，2026-12-24）**：英文私有测试仓库 `TaoJinGe/acr-v262-ai-en-20261224` 的初始化提交为 `4db89962eb26ef4c2e96332ddf9421e99eed7477`（`origin/main` 一致），初始化提交的 `docs/design` 仅含 `product/.gitkeep` 与 `technical/.gitkeep`，根目录只有单语 `README.md`，该次会话未观察到业务设计文档进入初始化提交。中文私有测试仓库 `TaoJinGe/acr-v262-ai-zh-20261224` 的初始化提交为 `1782da2353b2ecd0fc736da139f77e1ade109d38`（`origin/main` 一致），根目录同样只有单语 `README.md`，但**中文会话越界**：初始化提交额外包含 `docs/design/README.md`、`docs/design/product/README.md`、`docs/design/technical/README.md` 三份业务设计文档，提交说明也写明“add maps/design/initialization record”，不符合初始化阶段不得编写业务设计文档、设计目录只保留 `.gitkeep` 的要求。两个会话后续业务改动保留在工作区未提交，不构成本次初始化提交越界。
+- **未复测限制**：上述真实 AI 结果均来自修复前的候选 `6e0bf53`。本轮隔离规则、兼容规则和新增测试落地后尚未重新运行真实 AI 隔离验证；因此中文会话越界问题仅以新规则和确定性回归测试覆盖，**不标记为已复测通过**，也不能以英文会话结果推断中文会话已修复。后续需在独立复测中重新验证中文和英文会话的初始化提交边界、写入后业务修改不进入初始化提交，以及旧项目兼容和多语 README 行为。
+- **本轮永久测试**：`python -B bootstrap/test_assemble.py` **29 项通过**；`python -B bootstrap/test_workflow.py` **12 项通过**（新增目录示例、业务误入、全五语主语言多语和 v2.6.1 五语 README 升级测试）。测试为本地确定性模拟，不代表本轮已重新完成真实 AI 验证。
+- 本候选分支尚未合并 `main`、未创建 v2.6.2 tag 或发布 Release；修复提交推送后等待独立复审。
 
 ## 六、模板分发范围与模板文件必要性评估
 

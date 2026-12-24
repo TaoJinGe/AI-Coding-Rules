@@ -69,10 +69,6 @@ Reglas → mapas/diseño pertinentes → impacto → todo → implementación y 
 ```text
 AGENTS.md
 README.md
-README.en.md
-README.zh-TW.md
-README.es.md
-README.ja.md
 LICENSE
 docs/
 ├── RULES.md
@@ -82,9 +78,12 @@ docs/
 │   └── INDEX.md
 ├── todo/
 │   └── completed/
+│       └── 001-initialization.md
 └── design/
     ├── product/
+    │   └── .gitkeep
     └── technical/
+        └── .gitkeep
 ```
 
 Ambos mapas empiezan en `INDEX.md`; el agente crea índices hijos según directorios y dominios reales, máximo 300 líneas por archivo y división recursiva sin límite fijo. Lee solo índices pertinentes.

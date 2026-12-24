@@ -69,10 +69,6 @@ Read rules → navigate relevant maps/design → analyze impact → plan todo �
 ```text
 AGENTS.md
 README.md
-README.en.md
-README.zh-TW.md
-README.es.md
-README.ja.md
 LICENSE
 docs/
 ├── RULES.md
@@ -82,9 +78,12 @@ docs/
 │   └── INDEX.md
 ├── todo/
 │   └── completed/
+│       └── 001-initialization.md
 └── design/
     ├── product/
+    │   └── .gitkeep
     └── technical/
+        └── .gitkeep
 ```
 
 Both maps start at `INDEX.md`. The agent creates child indexes by actual directories and functional domains, each at most 300 lines, recursively without a fixed limit. Read only relevant indexes.

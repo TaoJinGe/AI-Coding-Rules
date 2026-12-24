@@ -22,4 +22,4 @@ python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select
 python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select products/desktop platforms/windows --verify /path/to/new-candidate.md
 ```
 
-其他语言使用相同的模块 ID 与固定顺序。首次组装只复制原文，允许确定性填充属性表和来源标记；不由 AI 归纳、重排或重新编号。正式发布前维护者运行 `python bootstrap/test_assemble.py` 和 `python bootstrap/test_workflow.py`；老版本条款追踪由维护者核验并记录。程序只负责候选组装与校验，初始化提交、README 生成及安全清理由 Agent 依据根入口完成。候选版需明确授权测试；未经完整验证不可作为正式版本。 派生项目默认只生成所选语言的 README.md，不生成其他语言文件或语言导航；`readme` 属性默认禁用，只有用户明确要求多语言 README 时才按指定语言生成。
+其他语言使用相同的模块 ID 与固定顺序。首次组装只复制原文，允许确定性填充属性表和来源标记；不由 AI 归纳、重排或重新编号。正式发布前维护者运行 `python bootstrap/test_assemble.py` 和 `python bootstrap/test_workflow.py`；老版本条款追踪由维护者核验并记录。程序只负责候选组装与校验，初始化提交、README 生成及安全清理由 Agent 依据根入口完成。候选版需明确授权测试；未经完整验证不可作为正式版本。 派生项目默认只生成所选语言的 README.md，不生成其他语言文件或语言导航；`readme` 属性默认禁用，只有用户明确要求多语言 README 时才按指定语言生成。 运行永久测试需要包含 v2.5 基线提交和 v2.6.1 tag 的完整 Git 历史，浅克隆无法满足。

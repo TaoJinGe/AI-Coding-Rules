@@ -69,10 +69,6 @@ AI依固定清單選擇模組並逐字組裝、驗證，清理未修改的無用
 ```text
 AGENTS.md
 README.md
-README.en.md
-README.zh-TW.md
-README.es.md
-README.ja.md
 LICENSE
 docs/
 ├── RULES.md
@@ -82,9 +78,12 @@ docs/
 │   └── INDEX.md
 ├── todo/
 │   └── completed/
+│       └── 001-initialization.md
 └── design/
     ├── product/
+    │   └── .gitkeep
     └── technical/
+        └── .gitkeep
 ```
 
 兩類地圖都從 `INDEX.md` 開始，AI依真實目錄及功能逐級建立子索引；每份最多300行，可持續拆分，無須一次讀取全部索引。

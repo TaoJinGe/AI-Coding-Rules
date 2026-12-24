@@ -69,10 +69,6 @@ AI Coding Rules の最新正式版（https://github.com/TaoJinGe/AI-Coding-Rules
 ```text
 AGENTS.md
 README.md
-README.en.md
-README.zh-TW.md
-README.es.md
-README.ja.md
 LICENSE
 docs/
 ├── RULES.md
@@ -82,9 +78,12 @@ docs/
 │   └── INDEX.md
 ├── todo/
 │   └── completed/
+│       └── 001-initialization.md
 └── design/
     ├── product/
+    │   └── .gitkeep
     └── technical/
+        └── .gitkeep
 ```
 
 両マップは `INDEX.md` から始まり、実ディレクトリ・機能領域に応じ下位索引を作成します。各300行以下、固定上限なく分割し関連索引のみ読みます。
