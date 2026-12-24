@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local verification for the AI Coding Rules v2.6.1 release; does not modify the checkout."""
+"""Local verification for the AI Coding Rules v2.6.2 candidate; does not modify the checkout."""
 import json
 from pathlib import Path
 import subprocess
@@ -192,6 +192,12 @@ class AssemblyTests(unittest.TestCase):
                 scopes = MANIFEST['locales'][locale]['scopes']
                 out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], {})
                 self.assertEqual(report['properties']['new_tab'], 'not_applicable')
+                self.assertEqual(report['properties']['readme'], 'disabled')
+                readme_row = next(line for line in out.decode('utf-8').splitlines()
+                                  if line.startswith('| ' + rows['readme'] + ' | '))
+                readme_fields = readme_row.split('|')
+                self.assertEqual(readme_fields[2].strip(), words['disabled'])
+                self.assertEqual(readme_fields[3].strip(), scopes['readme'])
                 lines = out.decode('utf-8').splitlines()
                 for key in ('seo', 'new_tab'):
                     row = next(line for line in lines if line.startswith('| ' + rows[key] + ' | '))
@@ -704,6 +710,12 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '标准初始化完成后不保留'),
                 ('RULES.md', '.gitattributes'),
                 ('features/release.md', '普通提交不构成发布或额外授权'),
+                ('RULES.md', '默认只生成所选语言的 README.md'),
+                ('RULES.md', '规则语言、对外文档（如项目README和发布说明）语言、产品界面语言相互独立决定'),
+                ('features/i18n.md', '本模块仅决定产品界面语言，不决定对外 README、发布说明或规则语言'),
+                ('features/readme.md', '派生项目默认只生成所选工作语言的 README.md'),
+                ('features/readme.md', '属性默认禁用'),
+                ('features/release.md', '不要求与 README 一致'),
             ],
             'en': [
                 ('RULES.md', 'enabling one does not automatically enable the other'),
@@ -740,6 +752,12 @@ class AssemblyTests(unittest.TestCase):
                 ('products/skill.md', 'applicability and non-applicability'),
                 ('products/data.md', 'Fix processing steps, dependencies and random seeds'),
                 ('platforms/windows.md', 'the fixed wizard order'),
+                ('RULES.md', 'by default generate only the selected-language README.md'),
+                ('RULES.md', 'rule language, public documentation languages (such as project README and release notes) and product UI languages are decided independently'),
+                ('features/i18n.md', 'This module governs product UI languages only; it does not set public README, release-note or rule languages'),
+                ('features/readme.md', 'a derived project generates only README.md in the selected working language'),
+                ('features/readme.md', 'property defaults to disabled'),
+                ('features/release.md', 'does not have to match README'),
             ],
             'es': [
                 ('RULES.md', 'habilitar una no habilita automáticamente la otra'),
@@ -783,6 +801,12 @@ class AssemblyTests(unittest.TestCase):
                 ('products/data.md', 'Fija pasos de procesamiento, dependencias y semillas'),
                 ('platforms/windows.md', 'el orden fijo del asistente'),
                 ('platforms/windows.md', 'Si ambas no están disponibles, usa una unidad fija local apta y escribible; si ninguna está disponible, informa del error.'),
+                ('RULES.md', 'por defecto genera solo README.md en el idioma seleccionado'),
+                ('RULES.md', 'el idioma de las reglas, los idiomas de la documentación pública (como README del proyecto y notas de release) y los idiomas de la interfaz de producto se deciden de forma independiente'),
+                ('features/i18n.md', 'Este módulo rige solo los idiomas de la interfaz de producto; no determina los idiomas de README público, notas de release ni reglas'),
+                ('features/readme.md', 'un proyecto derivado genera solo README.md en el idioma de trabajo seleccionado'),
+                ('features/readme.md', 'está desactivada por defecto'),
+                ('features/release.md', 'no tiene que coincidir con README'),
             ],
             'ja': [
                 ('RULES.md', '一方を有効にしても他方を自動的に有効にしない'),
@@ -824,6 +848,12 @@ class AssemblyTests(unittest.TestCase):
                 ('products/embedded.md', 'ファームウェア更新のロールバック'),
                 ('products/data.md', '処理手順、依存、乱数シードを適用時に固定して再現可能にし'),
                 ('platforms/windows.md', 'ウィザード順序は固定で'),
+                ('RULES.md', '既定では選択言語の README.md のみ生成'),
+                ('RULES.md', 'ルール言語、公開文書（プロジェクトREADMEやリリースノートなど）の言語、製品UIの言語は独立に決定'),
+                ('features/i18n.md', '本モジュールは製品UIの言語だけを定め、公開README、リリースノート、ルール言語は決定しない'),
+                ('features/readme.md', '派生プロジェクトは既定で選択した作業言語の README.md のみを生成'),
+                ('features/readme.md', '属性の既定は無効'),
+                ('features/release.md', 'README と一致する必要はなく'),
             ],
             'zh-TW': [
                 ('RULES.md', '核對全部選中模組的Git物件雜湊、SHA-256、固定順序'),
@@ -853,6 +883,12 @@ class AssemblyTests(unittest.TestCase):
                 ('products/extension.md', '禁止無關蒐集'),
                 ('platforms/windows.md', '安裝精靈順序固定'),
                 ('platforms/windows.md', '升級預設沿用舊路徑'),
+                ('RULES.md', '預設只產生所選語言的 README.md'),
+                ('RULES.md', '規則語言、對外文件（如專案README與發布說明）語言、產品介面語言相互獨立決定'),
+                ('features/i18n.md', '本模組僅決定產品介面語言，不決定對外 README、發布說明或規則語言'),
+                ('features/readme.md', '派生專案預設只產生所選工作語言的 README.md'),
+                ('features/readme.md', '屬性預設停用'),
+                ('features/release.md', '不要求與 README 一致'),
             ],
         }
         for locale, items in anchors.items():

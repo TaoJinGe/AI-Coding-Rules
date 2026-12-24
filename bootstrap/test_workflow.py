@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Permanent initialization and upgrade regression tests for the AI Coding Rules v2.6.1 release.
+"""Permanent initialization and upgrade regression tests for the AI Coding Rules v2.6.2 candidate.
 
 The tests use temporary projects and local bare remotes only.  They do not touch
 GitHub, the upstream template checkout, or the external validation directories.
@@ -44,10 +44,6 @@ STANDARD_INIT_FILES = {
     'AGENTS.md',
     'LICENSE',
     'README.md',
-    'README.en.md',
-    'README.zh-TW.md',
-    'README.es.md',
-    'README.ja.md',
     'docs/RULES.md',
     'docs/code-map/INDEX.md',
     'docs/flow-map/INDEX.md',
@@ -390,32 +386,31 @@ EXPECTED_TODO_TEXT = {'zh-CN': {'title': '模板初始化',
         'completion_value': 'ローカル確認が通り、該当する場合は、この保管を導入した初期化commitが指定リモート既定ブランチに存在します。',
         'trigger': 'トリガー'}}
 
-EXPECTED_NAV = {
-    frozenset(README_ORDER): {'zh-CN': '<strong>简体中文</strong> · <a href="README.en.md">English</a> · <a '
-          'href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a '
-          'href="README.ja.md">日本語</a>',
- 'en': '<a href="README.md">简体中文</a> · <strong>English</strong> · <a '
-       'href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · <a '
-       'href="README.ja.md">日本語</a>',
- 'zh-TW': '<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · '
-          '<strong>繁體中文</strong> · <a href="README.es.md">Español</a> · <a '
-          'href="README.ja.md">日本語</a>',
- 'es': '<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a '
-       'href="README.zh-TW.md">繁體中文</a> · <strong>Español</strong> · <a '
-       'href="README.ja.md">日本語</a>',
- 'ja': '<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a '
-       'href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a> · '
-       '<strong>日本語</strong>'},
-    frozenset(('zh-CN', 'en')): {'zh-CN': '<strong>简体中文</strong> · <a href="README.en.md">English</a>',
- 'en': '<a href="README.md">简体中文</a> · <strong>English</strong>'},
+EXPECTED_PROJECT_NAV = {
+    ('en', ('zh-CN', 'en')): {
+        'zh-CN': '<strong>简体中文</strong> · <a href="README.md">English</a>',
+        'en': '<a href="README.zh-CN.md">简体中文</a> · <strong>English</strong>',
+    },
+    ('en', ('zh-CN', 'en', 'ja')): {
+        'zh-CN': '<strong>简体中文</strong> · <a href="README.md">English</a> · '
+                 '<a href="README.ja.md">日本語</a>',
+        'en': '<a href="README.zh-CN.md">简体中文</a> · <strong>English</strong> · '
+              '<a href="README.ja.md">日本語</a>',
+        'ja': '<a href="README.zh-CN.md">简体中文</a> · <a href="README.md">English</a> · '
+              '<strong>日本語</strong>',
+    },
 }
 
 
-def expected_readme_navigation(locale, selected):
-    key = frozenset(selected)
-    if key not in EXPECTED_NAV:
-        raise AssertionError('no independent expected navigation for selected set: ' + repr(sorted(selected)))
-    return EXPECTED_NAV[key][locale]
+def expected_project_readme_navigation(primary, locale, selected):
+    ordered = tuple(item for item in README_ORDER if item in selected)
+    if len(ordered) == 1:
+        check(locale == ordered[0], 'single expected README locale differs')
+        return None
+    key = (primary, ordered)
+    if key not in EXPECTED_PROJECT_NAV:
+        raise AssertionError('no independent expected navigation for project set: ' + repr(key))
+    return EXPECTED_PROJECT_NAV[key][locale]
 
 BASELINE_V25 = '4b056849be900cc173a9557720b3114931385bfb'
 SECRET_PATTERNS = [
@@ -523,6 +518,31 @@ def readme_navigation(locale, selected):
             parts.append('<strong>' + label + '</strong>')
         else:
             parts.append('<a href="' + README_FILES[item] + '">' + label + '</a>')
+    return ' · '.join(parts)
+
+
+def project_readme_file(primary, locale):
+    return 'README.md' if locale == primary else 'README.' + locale + '.md'
+
+
+def project_readme_files(primary, selected):
+    return {
+        locale: project_readme_file(primary, locale)
+        for locale in README_ORDER if locale in selected
+    }
+
+
+def project_readme_navigation(locale, primary, selected):
+    ordered = [item for item in README_ORDER if item in selected]
+    if len(ordered) <= 1:
+        return None
+    parts = []
+    for item in ordered:
+        label = LANG_LABEL[item]
+        if item == locale:
+            parts.append('<strong>' + label + '</strong>')
+        else:
+            parts.append('<a href="' + project_readme_file(primary, item) + '">' + label + '</a>')
     return ' · '.join(parts)
 
 
@@ -760,31 +780,47 @@ def prepare_candidate(project, root, name, locale, select, omit, properties, sou
     return candidate, verified
 
 
-def readme_text(project_name, locale, selected):
-    navigation = readme_navigation(locale, selected)
-    return '<h1 align="center">%s</h1>\n\n<p align="center">\n  %s\n</p>\n\n%s\n' % (
-        project_name, navigation, README_DESCRIPTION[locale])
+def readme_text(project_name, locale, selected, primary):
+    navigation = project_readme_navigation(locale, primary, selected)
+    if navigation:
+        return '<h1 align="center">%s</h1>\n\n<p align="center">\n  %s\n</p>\n\n%s\n' % (
+            project_name, navigation, README_DESCRIPTION[locale])
+    return '<h1 align="center">%s</h1>\n\n%s\n' % (project_name, README_DESCRIPTION[locale])
 
 
 def install_readmes(project, scenario):
+    primary = scenario['locale']
     selected = set(scenario['readme_locales'])
+    check(primary in selected, 'primary README locale is not selected')
+    requested = project_readme_files(primary, selected)
+    custom = set(scenario.get('modify_files', {})) | set(scenario.get('user_files', {}))
     removed = []
     preserved = []
+    for locale, rel in requested.items():
+        path = project / rel
+        if rel in custom:
+            preserved.append(rel)
+            continue
+        if path.exists() and not (rel in SOURCE_TREE and file_blob(path) == SOURCE_TREE[rel]):
+            preserved.append(rel)
+            continue
+        write_text(path, readme_text(scenario['project_name'], locale, selected, primary))
+    target_paths = set(requested.values())
     for locale in README_ORDER:
         rel = README_FILES[locale]
+        if rel in target_paths:
+            continue
         path = project / rel
-        is_template = rel in SOURCE_TREE and path.exists() and file_blob(path) == SOURCE_TREE[rel]
-        if locale in selected:
-            if path.exists() and not is_template:
-                preserved.append(rel)
-                continue
-            write_text(path, readme_text(scenario['project_name'], locale, selected))
-        elif path.exists():
-            if is_template:
-                path.unlink()
-                removed.append(rel)
-            else:
-                preserved.append(rel)
+        if not path.exists():
+            continue
+        if rel in custom:
+            preserved.append(rel)
+            continue
+        if rel in SOURCE_TREE and file_blob(path) == SOURCE_TREE[rel]:
+            path.unlink()
+            removed.append(rel)
+        else:
+            preserved.append(rel)
     return removed, preserved
 
 
@@ -887,50 +923,65 @@ def unmodified_readme_copy(project, locale):
 
 def parse_generated_readme(text):
     match = re.fullmatch(
-        r'<h1 align="center">(.*?)</h1>\n\n<p align="center">\n  (.*?)\n</p>\n\n(.*)\n',
+        r'<h1 align="center">(.*?)</h1>\n\n(?:<p align="center">\n  (.*?)\n</p>\n\n)?(.*)\n',
         text, flags=re.S)
     check(match is not None, 'generated README structure is invalid')
     return match.groups()
 
 
 def verify_readmes(project, scenario):
+    primary = scenario['locale']
     selected = set(scenario['readme_locales'])
-    modified = scenario.get('modify_files', {})
-    for locale in README_ORDER:
-        rel = README_FILES[locale]
+    check(primary in selected, 'primary README locale is not selected')
+    custom = dict(scenario.get('user_files', {}))
+    custom.update(scenario.get('modify_files', {}))
+    requested = project_readme_files(primary, selected)
+    target_paths = set(requested.values())
+    for locale, rel in requested.items():
         path = project / rel
-        if locale not in selected:
-            if rel in modified:
-                check(path.exists() and path.read_text(encoding='utf-8') == modified[rel],
-                      'unselected custom README was not preserved: ' + rel)
-            else:
-                check(not path.exists(), 'unselected template README still exists: ' + rel)
-            continue
         check(path.exists(), 'selected README is missing: ' + rel)
-        if rel in modified:
-            check(path.read_text(encoding='utf-8') == modified[rel],
+        if rel in custom:
+            check(path.read_text(encoding='utf-8') == custom[rel],
                   'custom README content changed: ' + rel)
             continue
         title, nav, body = parse_generated_readme(path.read_text(encoding='utf-8'))
         check(title == scenario['project_name'], 'README title is not the project name: ' + rel)
-        check(nav == expected_readme_navigation(locale, selected),
+        check(nav == expected_project_readme_navigation(primary, locale, selected),
               'README navigation does not match selected languages: ' + rel)
         check(body == EXPECTED_README_DESCRIPTION[locale], 'README body differs from expected language: ' + rel)
-        expected_links = {
-            README_FILES[item]: LANG_LABEL[item]
-            for item in README_ORDER if item in selected and item != locale
-        }
-        links = dict(re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav))
-        check(links == expected_links, 'README language links are incorrect: ' + rel)
-        check('<strong>' + LANG_LABEL[locale] + '</strong>' in nav,
-              'README current language is not marked: ' + rel)
-        for target in expected_links:
-            check((project / target).exists(), 'README language link target is missing: ' + target)
+        if nav is not None:
+            expected_links = {
+                project_readme_file(primary, item): LANG_LABEL[item]
+                for item in README_ORDER if item in selected and item != locale
+            }
+            links = dict(re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav))
+            check(links == expected_links, 'README language links are incorrect: ' + rel)
+            check('<strong>' + LANG_LABEL[locale] + '</strong>' in nav,
+                  'README current language is not marked: ' + rel)
+            for target in expected_links:
+                check((project / target).exists(), 'README language link target is missing: ' + target)
         check_language(body, locale, 'README ' + rel)
         for other in README_ORDER:
             if other != locale:
                 check(EXPECTED_README_DESCRIPTION[other] not in body,
                       'README contains another language body: ' + rel)
+    for locale in README_ORDER:
+        rel = README_FILES[locale]
+        if rel in target_paths:
+            continue
+        path = project / rel
+        if not path.exists():
+            continue
+        if rel in custom:
+            check(path.read_text(encoding='utf-8') == custom[rel],
+                  'custom unrequested README changed: ' + rel)
+        else:
+            check(not (rel in SOURCE_TREE and file_blob(path) == SOURCE_TREE[rel]),
+                  'unneeded template README remains: ' + rel)
+    for rel, text in custom.items():
+        if re.fullmatch(r'README(?:\.[A-Za-z-]+)?\.md', rel):
+            check((project / rel).exists() and (project / rel).read_text(encoding='utf-8') == text,
+                  'custom README was not preserved: ' + rel)
 
 
 def verify_todo(project, scenario, report, record):
@@ -991,7 +1042,8 @@ def is_standard_scenario(scenario):
     return (
         not scenario.get('user_files')
         and not scenario.get('modify_files')
-        and set(scenario['readme_locales']) == set(README_ORDER)
+        and scenario['readme_locales'] == [scenario['locale']]
+        and scenario.get('properties', {}).get('readme', 'disabled') == 'disabled'
     )
 
 
@@ -1029,8 +1081,13 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
           'archived setup todo is missing from the remote tree')
     check(all(path in remote_tree for path in ('docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md')),
           'remote maps are incomplete')
-    for locale in scenario['readme_locales']:
-        rel = README_FILES[locale]
+    primary = scenario['locale']
+    requested = project_readme_files(primary, set(scenario['readme_locales']))
+    target_paths = set(requested.values())
+    for locale in README_ORDER:
+        if locale not in requested:
+            continue
+        rel = requested[locale]
         check(rel in remote_tree, 'selected README is missing on the remote: ' + rel)
         if rel in SOURCE_TREE:
             check(remote_tree[rel] != SOURCE_TREE[rel],
@@ -1043,10 +1100,11 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
             and '.gitattributes' not in scenario.get('user_files', {})):
         raise AssertionError('unmodified template .gitattributes remains on the remote')
     for locale in README_ORDER:
-        if locale not in scenario['readme_locales']:
-            rel = README_FILES[locale]
-            if rel in remote_tree and SOURCE_TREE.get(rel) == remote_tree[rel]:
-                raise AssertionError('unused template README remains on the remote: ' + rel)
+        rel = README_FILES[locale]
+        if rel in target_paths:
+            continue
+        if rel in remote_tree and SOURCE_TREE.get(rel) == remote_tree[rel]:
+            raise AssertionError('unused template README remains on the remote: ' + rel)
     for rel in sorted(set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {}))):
         check(rel in remote_tree and remote_tree[rel] == record['baseline_tree'][rel],
               'preserved user/modified file changed on the remote: ' + rel)
@@ -1054,7 +1112,7 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
         'AGENTS.md', 'docs/RULES.md',
         'docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md',
         'docs/todo/completed/001-initialization.md',
-    ] + [README_FILES[locale] for locale in scenario['readme_locales']]
+    ] + [requested[locale] for locale in README_ORDER if locale in requested]
     for rel in content_paths:
         check(remote_tree.get(rel) == file_blob(project / rel),
               'remote content differs from local verified content: ' + rel)
@@ -1066,13 +1124,9 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     agents_bytes = install_root_agents(project, scenario['locale'])
     left = leftover_template_files(project)
     check(not left, 'unmodified template files remain: ' + repr(left))
-    for locale in scenario['readme_locales']:
-        check(not unmodified_readme_copy(project, locale),
-              'selected README was not converted: ' + README_FILES[locale])
     for locale in README_ORDER:
-        if locale not in scenario['readme_locales']:
-            check(not unmodified_readme_copy(project, locale),
-                  'unused template README remains: ' + README_FILES[locale])
+        check(not unmodified_readme_copy(project, locale),
+              'template README remains: ' + README_FILES[locale])
     check((project / 'docs/RULES.md').read_bytes() == candidate.read_bytes(),
           'installed rules do not match the verified candidate')
     check(all((project / path).exists() for path in ('docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md')),
@@ -1100,6 +1154,7 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     staged = [line for line in git_out(project, 'diff', '--cached', '--name-only').splitlines() if line]
     allowed = (
         set(README_FILES.values())
+        | set(project_readme_files(scenario['locale'], set(scenario['readme_locales'])).values())
         | {'AGENTS.md', '.gitattributes'}
     )
     check(all(path in allowed or path.startswith(('docs/', 'languages/', 'bootstrap/'))
@@ -1154,6 +1209,8 @@ def simulate_partial_cleanup(project, scenario):
 def restore_missing_template(project, record):
     restored = []
     for rel, blob in record['baseline_tree'].items():
+        if rel.startswith('README'):
+            continue
         if rel not in SOURCE_TREE or blob != SOURCE_TREE[rel]:
             continue
         if (project / rel).exists():
@@ -1315,7 +1372,7 @@ SCENARIOS = [
         'omit': [],
         'properties': {},
         'mode': 'push',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['zh-CN'],
         'user_files': {'PROJECT-NOTES.md': 'User-maintained notes for the workflow project.\n'},
     },
     {
@@ -1326,10 +1383,10 @@ SCENARIOS = [
         'omit': [],
         'properties': {},
         'mode': 'local_only_remote',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['en'],
         'user_files': {'languages/user-notes.txt': 'User-owned note inside the template tree.\n'},
         'modify_files': {
-            'README.en.md': '# Workflow Website\n\nUser-customized English README to preserve.\n',
+            'README.md': '# Workflow Website\n\nUser-customized README to preserve.\n',
         },
     },
     {
@@ -1340,7 +1397,7 @@ SCENARIOS = [
         'omit': ['features/i18n'],
         'properties': {'ui_i18n': 'disabled'},
         'mode': 'push',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['zh-TW'],
     },
     {
         'name': 'mcp-ja',
@@ -1350,7 +1407,7 @@ SCENARIOS = [
         'omit': [],
         'properties': {},
         'mode': 'push',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['ja'],
     },
     {
         'name': 'unknown-es',
@@ -1358,12 +1415,9 @@ SCENARIOS = [
         'project_name': 'Workflow Unknown Type',
         'select': ['features/build', 'features/security', 'platforms/linux'],
         'omit': [],
-        'properties': {
-            'readme': 'partial',
-            'areas': {'readme': 'Simplified Chinese and English READMEs only'},
-        },
+        'properties': {},
         'mode': 'push',
-        'readme_locales': ['zh-CN', 'en'],
+        'readme_locales': ['es'],
     },
     {
         'name': 'mixed-en',
@@ -1372,12 +1426,17 @@ SCENARIOS = [
         'select': ['products/website', 'products/desktop', 'platforms/windows',
                    'platforms/macos', 'features/seo'],
         'omit': [],
-        'properties': {'product': 'other'},
+        'properties': {
+            'product': 'other',
+            'readme': 'partial',
+            'areas': {'readme': 'English, Simplified Chinese and Japanese READMEs only'},
+        },
         'mode': 'push',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['zh-CN', 'en', 'ja'],
         'modify_files': {
             'languages/ja/features/api.md': '## API contracts\n\nUser-modified template file; preserve it.\n',
             '.gitattributes': '*.py text eol=lf\n*.md text eol=lf\n',
+            'README.es.md': '# Workflow Mixed\n\nUser-customized Spanish README to preserve.\n',
         },
     },
     {
@@ -1388,7 +1447,7 @@ SCENARIOS = [
         'omit': [],
         'properties': {},
         'mode': 'recovery_push_fail',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['en'],
     },
     {
         'name': 'first-task-cli-en',
@@ -1396,10 +1455,14 @@ SCENARIOS = [
         'project_name': 'Workflow CLI',
         'select': ['products/cli', 'platforms/linux'],
         'omit': [],
-        'properties': {},
+        'properties': {
+            'readme': 'partial',
+            'areas': {'readme': 'English and Simplified Chinese READMEs only'},
+        },
         'mode': 'local_only_no_remote',
-        'readme_locales': README_ORDER,
+        'readme_locales': ['zh-CN', 'en'],
         'trigger': ('First actionable development task triggered this one-time initialization; '
+                    'the user explicitly requested English and Simplified Chinese READMEs; '
                     'no business code was written during setup.'),
     },
 ]
@@ -1500,8 +1563,8 @@ def project_file_snapshot(project):
 
 def extension_properties(locale):
     return {
-        'readme': 'partial',
-        'areas': {'readme': EXTENSION_AREA[locale]},
+        'new_tab': 'partial',
+        'areas': {'new_tab': EXTENSION_AREA[locale]},
         'git_commit_auth': {'mode': 'standing', 'details': EXTENSION_AUTH[locale]},
     }
 
@@ -1628,7 +1691,7 @@ class WorkflowTests(unittest.TestCase):
                     'omit': list(EXTENSION_OMIT),
                     'properties': extension_properties(locale),
                     'mode': 'local_only_no_remote',
-                    'readme_locales': README_ORDER,
+                    'readme_locales': [locale],
                 }
                 record = run_initialization_scenario(self.root, scenario)
                 project = record['project']
@@ -1673,8 +1736,8 @@ class WorkflowTests(unittest.TestCase):
                 expected_properties = extension_properties(locale)
                 check(metadata['properties']['seo'] == 'enabled',
                       'newly authorized capability property was not enabled')
-                check(metadata['properties']['readme'] == 'partial',
-                      'readme property was not preserved')
+                check(metadata['properties']['new_tab'] == 'partial',
+                      'new_tab property was not preserved')
                 for key, value in base_metadata['properties'].items():
                     if key == 'seo':
                         continue
@@ -1685,7 +1748,7 @@ class WorkflowTests(unittest.TestCase):
                 check(metadata['auth_details']['git_commit_auth'] ==
                       expected_properties['git_commit_auth']['details'],
                       'authorization details were not preserved')
-                check(metadata['areas']['readme'] == expected_properties['areas']['readme'],
+                check(metadata['areas']['new_tab'] == expected_properties['areas']['new_tab'],
                       'property area was not preserved')
                 check(result['merged'].count(custom) == 1,
                       'custom rule was not preserved exactly once')
@@ -1779,9 +1842,24 @@ class WorkflowTests(unittest.TestCase):
         ]
         root_shapes = set()
         bootstrap_shapes = set()
+        root_policy = {
+            'zh-CN': '默认只生成所选语言的 README.md',
+            'en': 'Generate only the selected-language README.md by default',
+            'zh-TW': '預設只產生所選語言的 README.md',
+            'es': 'Genera por defecto solo README.md en el idioma seleccionado',
+            'ja': '既定では選択言語の README.md のみを生成',
+        }
+        bootstrap_policy = {
+            'zh-CN': '派生项目默认只生成所选语言的 README.md',
+            'en': 'A derived project generates only the selected-language README.md by default',
+            'zh-TW': '派生專案預設只產生所選語言的 README.md',
+            'es': 'Un proyecto derivado genera por defecto solo README.md en el idioma seleccionado',
+            'ja': '派生プロジェクトは既定で選択言語の README.md のみを生成',
+        }
         for locale in README_ORDER:
             rel = README_FILES[locale]
             text = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertIn(root_policy[locale], text, rel + ' lacks the README default policy')
             self.assertEqual(leading_nav(text), readme_navigation(locale, README_ORDER))
             check_language(without_leading_nav(text), locale, rel, min_han=30)
             root_shapes.add((len(re.findall(r'^## ', text, re.M)), text.count('```')))
@@ -1789,6 +1867,8 @@ class WorkflowTests(unittest.TestCase):
                              [README_FILES[locale]])
             bootstrap_rel = 'bootstrap/' + README_FILES[locale]
             bootstrap_text = (ROOT / bootstrap_rel).read_text(encoding='utf-8')
+            self.assertIn(bootstrap_policy[locale], bootstrap_text,
+                          bootstrap_rel + ' lacks the README default policy')
             self.assertEqual(leading_nav(bootstrap_text),
                              readme_navigation(locale, README_ORDER))
             check_language(without_leading_nav(bootstrap_text), locale, bootstrap_rel, min_han=30)
@@ -1837,6 +1917,9 @@ class WorkflowTests(unittest.TestCase):
                 '保留用户文件、LICENSE、docs/RULES.md、地图、todo、设计目录及其占位文件。',
                 '标准初始化完成后不保留',
                 '禁止AI改写、摘要、重排、重编号规则',
+                '默认只生成所选工作语言的 README.md',
+                '派生项目默认只生成所选语言的 README.md',
+                'readme 默认禁用',
             ],
             'en': [
                 'Prefer an explicitly requested working language',
@@ -1847,6 +1930,9 @@ class WorkflowTests(unittest.TestCase):
                 'Preserve user files, LICENSE, docs/RULES.md, maps, todo, design directories and their placeholder files.',
                 'After standard initialization, do not retain',
                 'never let AI rewrite, summarize, reorder or renumber rules',
+                'by default generate only the selected working language README.md',
+                'A derived project generates only the selected-language README.md by default',
+                'readme defaults to disabled',
             ],
             'zh-TW': [
                 '工作語言優先採用使用者明確指定的語言',
@@ -1857,6 +1943,9 @@ class WorkflowTests(unittest.TestCase):
                 '保留使用者檔案、LICENSE、docs/RULES.md、地圖、todo、設計目錄及其佔位檔案。',
                 '標準初始化完成後不保留',
                 '禁止AI改寫、摘要、重排、重編號規則',
+                '預設只產生所選工作語言的 README.md',
+                '派生專案預設只產生所選語言的 README.md',
+                'readme 預設停用',
             ],
             'es': [
                 'Prefiere el idioma de trabajo indicado explícitamente',
@@ -1867,6 +1956,9 @@ class WorkflowTests(unittest.TestCase):
                 'Conserva archivos del usuario, LICENSE, docs/RULES.md, mapas, todo, directorios de diseño y sus archivos de marcador.',
                 'Tras la inicialización estándar no conserves',
                 'nunca permitas que la IA reescriba, resuma, reordene o renumere reglas',
+                'por defecto genera solo README.md en el idioma de trabajo seleccionado',
+                'Un proyecto derivado genera por defecto solo README.md en el idioma seleccionado',
+                'readme está desactivado por defecto',
             ],
             'ja': [
                 '作業言語は利用者が明示した言語を優先',
@@ -1877,6 +1969,9 @@ class WorkflowTests(unittest.TestCase):
                 'マップ、todo、設計ディレクトリとそのプレースホルダーファイルを保持します。',
                 '標準初期化完了後は',
                 'AIによるルールの書換え、要約、並べ替え、再採番を禁止し',
+                '既定では選択した作業言語の README.md のみを生成',
+                '派生プロジェクトは既定で選択言語の README.md だけを生成',
+                'readme の既定は無効',
             ],
         }
         for locale in README_ORDER:
@@ -1895,6 +1990,19 @@ class WorkflowTests(unittest.TestCase):
 
     def test_initialization_scenarios(self):
         self.assertEqual({scenario['locale'] for scenario in SCENARIOS}, set(README_ORDER))
+        self.assertEqual(
+            {scenario['locale'] for scenario in SCENARIOS
+             if scenario['readme_locales'] == [scenario['locale']]},
+            set(README_ORDER))
+        self.assertTrue(any(len(scenario['readme_locales']) == 2 for scenario in SCENARIOS))
+        self.assertTrue(any(len(scenario['readme_locales']) == 3 for scenario in SCENARIOS))
+        for scenario in SCENARIOS:
+            if len(scenario['readme_locales']) == 1:
+                self.assertEqual(scenario['properties'].get('readme', 'disabled'),
+                                 'disabled')
+            else:
+                self.assertEqual(scenario['properties'].get('readme'), 'partial')
+                self.assertIn('readme', scenario['properties'].get('areas', {}))
         for scenario in SCENARIOS:
             with self.subTest(scenario=scenario['name']):
                 record = run_initialization_scenario(self.root, scenario)
@@ -1925,8 +2033,10 @@ class WorkflowTests(unittest.TestCase):
             'ac5b5ed118835fc4d5bb58ead3a603431d0565bf',
             'd594a178480490f05dbdef7c1d008a80ce1622cf82c3959b708834b11552baee',
             '真实 AI 验证（v2.6 与 v2.6.1，已执行）',
-            'release: v2.6.1', 'fix/v2.6.1-language-audit',
+            'release: v2.6.1',
             '正式发布提交', 'v2.6.1 正式发布',
+            'v2.6.2-candidate', 'release: pending', 'fix/v2.6.2-readme-default',
+            'v2.6.2 候选',
             '**29 项通过**', '**8 项通过**', '8/8', '2/2',
             'v2.6.1 真实 AI 隔离验证', '真实断网注入未完成',
             '自定义规则 fixture', '测试操作者',

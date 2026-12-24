@@ -7,7 +7,7 @@
 <p align="center"><strong>讓AI少走彎路，讓開發不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2 candidate · v2.6.1 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.1 保留 v2.6 的核心規則、授權與組裝機制，補齊五語公共使用說明與五語 CLI 本地化，完善同版本專項補齊與標準初始化目錄清理，並修正 provenance 邊界與維護文件問題。
+v2.6.2 候選版保留 v2.6.1 的規則與組裝機制，修正派生專案 README 預設語言策略：預設只產生所選語言的 README.md，額外語言僅在使用者明確要求時產生，保留自訂 README，並保持規則、文件與產品介面語言相互獨立。候選版不是正式發布。
 
 ## 立即開始
 
@@ -31,9 +31,9 @@ v2.6.1 保留 v2.6 的核心規則、授權與組裝機制，補齊五語公共�
 讀取 AGENTS.md，使用繁體中文初始化本專案。
 ```
 
-AI依固定清單選擇模組並逐字組裝、驗證，清理未修改的無用原件，建立真實索引、五語專案README、設定適用GitHub簡介、歸檔、提交推送及核驗。僅初始化則停止，已明確開發則繼續原授權任務。首次實際開發或明確初始化僅授權本次限定操作，使用者及工具限制優先，不授權後續提交、推送、發布、部署。GitHub不執行初始化；未自動讀取AGENTS.md需明確指示。
+AI依固定清單選擇模組並逐字組裝、驗證，清理未修改的無用原件，建立真實索引、所選語言的 README.md（僅在明確要求時產生額外語言）、設定適用GitHub簡介、歸檔、提交推送及核驗。僅初始化則停止，已明確開發則繼續原授權任務。首次實際開發或明確初始化僅授權本次限定操作，使用者及工具限制優先，不授權後續提交、推送、發布、部署。GitHub不執行初始化；未自動讀取AGENTS.md需明確指示。
 
-預設五語README，保留自訂內容，只寫確認事實；About單欄位使用對外語言或簡潔雙語。可關閉或選擇其他語言。
+預設只產生所選語言的 README.md，不加入其他語言檔案或無用語言導覽；只有使用者明確要求多語言 README 時才產生指定語言檔案與導覽。保留自訂內容，只寫確認事實；About 單欄位使用對外語言或簡潔雙語。
 
 ## 已初始化專案如何升級
 

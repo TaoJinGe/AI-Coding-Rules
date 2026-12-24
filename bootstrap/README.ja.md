@@ -22,4 +22,4 @@ python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select
 python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select products/desktop platforms/windows --verify /path/to/new-candidate.md
 ```
 
-他の言語も同じモジュール ID と固定順を使います。初回の組立は原文をコピーするだけで、属性表と由来を決定的に埋めることを許可します。AI による要約、並べ替え、再採番は禁止です。正式リリース前に保守者が `python bootstrap/test_assemble.py` と `python bootstrap/test_workflow.py` を実行します。旧版の条項追跡は保守者が検証して記録します。プログラムは候補の組立と検証だけを担当し、初期化の commit、README 生成、安全な整理は Agent がルート入口に従って行います。候補版は明示的な承認を得たテストが必要で、完全な検証なしに正式版として扱えません。
+他の言語も同じモジュール ID と固定順を使います。初回の組立は原文をコピーするだけで、属性表と由来を決定的に埋めることを許可します。AI による要約、並べ替え、再採番は禁止です。正式リリース前に保守者が `python bootstrap/test_assemble.py` と `python bootstrap/test_workflow.py` を実行します。旧版の条項追跡は保守者が検証して記録します。プログラムは候補の組立と検証だけを担当し、初期化の commit、README 生成、安全な整理は Agent がルート入口に従って行います。候補版は明示的な承認を得たテストが必要で、完全な検証なしに正式版として扱えません。 派生プロジェクトは既定で選択言語の README.md のみを生成し、他の言語ファイルや言語ナビゲーションを作りません。`readme` 属性の既定は無効で、追加の README 言語は利用者が明示的に要求した場合だけ生成します。

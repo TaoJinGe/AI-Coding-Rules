@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2 candidate · v2.6.1 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.1 conserva las reglas, la autorización y los mecanismos de ensamblaje de v2.6, añade documentación pública y mensajes de CLI localizados en cinco idiomas, completa la restauración de módulos de la misma versión y la limpieza estándar de inicialización, y corrige problemas de límites de provenance y documentación de mantenimiento.
+La versión candidata v2.6.2 conserva las reglas y los mecanismos de ensamblaje de v2.6.1 y corrige el idioma predeterminado del README en proyectos derivados: por defecto solo se genera README.md en el idioma seleccionado, otros idiomas solo se generan cuando el usuario los pide explícitamente, los README personalizados se conservan y los idiomas de reglas, documentación e interfaz de producto siguen siendo independientes. No es un release formal.
 
 ## Empieza aquí
 
@@ -31,9 +31,9 @@ Una plantilla gratuita de GitHub para agentes de programación con IA. Crea tu p
 Lee AGENTS.md e inicializa este proyecto en español.
 ```
 
-El agente selecciona módulos con manifiesto fijo, ensambla texto exacto, verifica, limpia originales intactos innecesarios, crea mapas y cinco README reales, configura About aplicable, archiva, hace commit/push y verifica. Si solo se pidió inicializar se detiene; de lo contrario continúa la tarea ya autorizada. Primera tarea real o inicialización explícita solo autoriza estas operaciones, bajo límites del usuario/herramienta; no commits/push/releases/despliegues posteriores. GitHub no ejecuta inicialización; agentes que no leen AGENTS.md necesitan instrucción.
+El agente selecciona módulos con manifiesto fijo, ensambla texto exacto, verifica, limpia originales intactos innecesarios, crea mapas reales y el README.md del idioma seleccionado (idiomas adicionales solo si se solicitan explícitamente), configura About aplicable, archiva, hace commit/push y verifica. Si solo se pidió inicializar se detiene; de lo contrario continúa la tarea ya autorizada. Primera tarea real o inicialización explícita solo autoriza estas operaciones, bajo límites del usuario/herramienta; no commits/push/releases/despliegues posteriores. GitHub no ejecuta inicialización; agentes que no leen AGENTS.md necesitan instrucción.
 
-Genera cinco README por defecto, conserva personalizaciones y usa hechos confirmados. About es un campo en idioma público o bilingüe breve. Se permiten otros idiomas o exclusión.
+Genera por defecto solo README.md en el idioma seleccionado, sin otros archivos de idioma ni navegación sin uso; genera archivos de idioma y navegación adicionales solo cuando el usuario pida explícitamente README multilingües. Conserva personalizaciones y usa hechos confirmados. About es un campo en idioma público o bilingüe breve.
 
 ## Actualizar un proyecto inicializado
 

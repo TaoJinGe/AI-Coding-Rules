@@ -4,12 +4,12 @@
 
 - v2.5 基线：`4b056849be900cc173a9557720b3114931385bfb`（v2.5 的 main 和 tag）。
 - v2.6 正式发布：提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`，tag `v2.6`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6>。
-- 当前发布分支：`fix/v2.6.1-language-audit`，起点为 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`。
-- 远程分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.1-language-audit>。
-- 当前版本标记：`AI Coding Rules v2.6.1`、manifest `v2.6.1`、`release: v2.6.1`。
-- 当前状态：**正式发布提交**。已按最终发布授权将候选版本标记切换为 v2.6.1；本提交推送并合并至 `main`，tag `v2.6.1` 与 GitHub Release v2.6.1 指向本提交。未删除历史版本。
-- v2.6.1 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.1>。
-- 本记录使用简体中文，保留 v2.6 的正式发布、真实 AI 初始化验证和历史审查证据，并补充 v2.6.1 修复、真实 AI 隔离验证与正式发布证据。
+- v2.6.1 正式发布：提交 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`，tag `v2.6.1`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.1>。正式发布提交已合并 `main`。
+- 当前修复分支：`fix/v2.6.2-readme-default`，起点为 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`。
+- 远程候选分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.2-readme-default>。
+- 当前版本标记：`AI Coding Rules v2.6.2-candidate`、manifest `v2.6.2-candidate`、`release: pending`。
+- 当前状态：**候选修复分支**。修正派生项目默认只生成所选语言 README.md 的策略；未合并 `main`、未创建 tag 或 Release，等待独立复审。
+- 本记录使用简体中文，保留 v2.6 与 v2.6.1 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.2 候选 README 默认策略测试。
 
 ## 一、v2.6 独立审查、修复与复审
 
@@ -133,6 +133,13 @@
 - **最新报告 P2-1（provenance 终止符）**：`bootstrap/assemble.py` 新增 `provenance_json`，在 provenance HTML 注释内对全部 JSON 的 `<`/`>` 使用 JSON Unicode 转义，保留完整 JSON 语义，防止 `-->`/`--!>` 提前终止注释并避免 `<!--` 进入注释内容。新增 `test_provenance_comment_terminator_safety` 覆盖五语、`areas`/`auth_details` 含 `-->`、`<!--`、`--!>`、JSON 完整解析及自定义内容共存；`test_assemble` 为 29 项。
 - **最新报告 P2-2（0.1/1.3 冲突）**：五语第1.3节改为只允许更新组装后的规则文件、来源记录以及按0.1节记录本次授权与验证的相关todo；不得修改无关文件。第0.1节“记录于相关todo”由此与1.3一致。`test_same_version_module_extension` 同步允许相关todo更新，并断言仅规则文件和该todo改变、其他文件不变；五语语义锚点新增该条款及“不得修改无关文件”。
 - **最新报告 P3-1（记录修正）**：当前远程状态改为已推送；补充真实 AI 隔离验证结果与真实断网注入未完成限制；明确报告对象为 `1d7d148`、本轮修复后的新提交尚未重新运行真实 AI。该轮保持候选标记，本轮正式发布授权后已切换为 `v2.6.1` / `release: v2.6.1`。
+
+### v2.6.2 候选 README 默认策略修复（当前分支）
+
+- 派生项目初始化默认只生成所选工作语言的 README.md，不生成其他语言 README 或语言导航；`readme` 属性默认禁用。只有用户明确要求双语或多语 README 时，才按用户指定语言生成对应 `README.<locale>.md` 文件与导航；模板仓库自身仍保留五语 README 与规则库。
+- 五语 RULES 的初始化、README、发布说明及 UI 语言边界已同步；`features/readme.md`、`features/i18n.md`、`features/release.md`、根五语 README、bootstrap README 和五语初始化指南已更新。用户自定义 README 保留，不删除或覆盖；规则、对外文档、产品界面语言相互独立。
+- 初始化场景验证五种默认单语、双语（en+zh-CN）和三语（en+zh-CN+ja）仅生成指定语言、模板残留清理、自定义 README 保留和无用导航缺失；默认 `readme` 属性禁用和语义锚点已覆盖。
+- 本候选分支尚未合并 `main`、创建 v2.6.2 tag 或发布 Release，等待独立复审；本分支的 README 默认策略改动尚未重新运行真实 AI 隔离验证。
 
 ## 六、模板分发范围与模板文件必要性评估
 

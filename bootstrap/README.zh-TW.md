@@ -22,4 +22,4 @@ python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select
 python bootstrap/assemble.py --locale zh-CN --source "$VERIFIED_COMMIT" --select products/desktop platforms/windows --verify /path/to/new-candidate.md
 ```
 
-其他語言使用相同的模組 ID 與固定順序。首次組裝只複製原文，允許確定性填充屬性表與來源標記；不由 AI 歸納、重排或重新編號。正式發布前維護者執行 `python bootstrap/test_assemble.py` 與 `python bootstrap/test_workflow.py`；舊版本條款追蹤由維護者核驗並記錄。程式只負責候選組裝與校驗，初始化提交、README 產生及安全清理由 Agent 依據根入口完成。候選版需明確授權測試；未經完整驗證不可作為正式版本。
+其他語言使用相同的模組 ID 與固定順序。首次組裝只複製原文，允許確定性填充屬性表與來源標記；不由 AI 歸納、重排或重新編號。正式發布前維護者執行 `python bootstrap/test_assemble.py` 與 `python bootstrap/test_workflow.py`；舊版本條款追蹤由維護者核驗並記錄。程式只負責候選組裝與校驗，初始化提交、README 產生及安全清理由 Agent 依據根入口完成。候選版需明確授權測試；未經完整驗證不可作為正式版本。 派生專案預設只產生所選語言的 README.md，不產生其他語言檔案或語言導覽；`readme` 屬性預設停用，只有使用者明確要求多語言 README 時才依指定語言產生。

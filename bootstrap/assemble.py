@@ -221,7 +221,7 @@ def fill_properties(core, manifest, locale, chosen, requested):
     flags = {'seo': 'features/seo', 'installer': 'features/installer', 'updater': 'features/updater', 'ui_i18n': 'features/i18n'}
     statuses = {k: ('enabled' if v in chosen else 'not_applicable') for k, v in flags.items()}
     statuses.update(
-        readme='enabled',
+        readme='disabled',
         release_notes='enabled',
         new_tab=('pending' if 'features/frontend' in chosen else 'not_applicable'),
         ci='local_first',

@@ -7,7 +7,7 @@
 <p align="center"><strong>让AI少走弯路，让开发不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.1</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2 candidate · v2.6.1 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.1 保留 v2.6 的核心规则、授权与组装机制，补充五语公共说明与五语 CLI 本地化，完善同版本专项补齐和标准初始化目录清理，并修复 provenance 边界与维护文档问题。
+v2.6.2 候选版保留 v2.6.1 的规则与组装机制，修正派生项目 README 默认语言策略：默认只生成所选语言的 README.md，额外语言仅在用户明确要求时生成，保留自定义 README，并保持规则、文档与产品界面语言相互独立。候选版不是正式发布。
 
 ## 立即开始
 
@@ -31,9 +31,9 @@ v2.6.1 保留 v2.6 的核心规则、授权与组装机制，补充五语公共�
 读取 AGENTS.md，使用简体中文初始化本项目。
 ```
 
-AI 按固定清单选择模块并逐字组装、验证，清理未修改的无用模板原件，生成真实索引和五语项目README，设置适用的GitHub简介，归档、提交、推送并核验。仅初始化则停止；已明确开发则闭环后继续原任务。首次实际开发或明确初始化只授权本次限定操作，用户和工具限制优先，不授权后续提交、推送、发布或部署。GitHub本身不会执行初始化，不自动读取AGENTS.md的工具需明确要求读取。
+AI 按固定清单选择模块并逐字组装、验证，清理未修改的无用模板原件，生成真实索引和所选语言的 README.md（额外语言仅在明确要求时生成），设置适用的GitHub简介，归档、提交、推送并核验。仅初始化则停止；已明确开发则闭环后继续原任务。首次实际开发或明确初始化只授权本次限定操作，用户和工具限制优先，不授权后续提交、推送、发布或部署。GitHub本身不会执行初始化，不自动读取AGENTS.md的工具需明确要求读取。
 
-默认生成五语项目README，保留自定义内容，只写真实事实；About单字段采用对外语言或简洁双语。用户可关闭国际化或指定其他语言。
+默认只生成所选语言的 README.md，不添加其他语言文件或无用语言导航；只有用户明确要求多语言 README 时才生成指定语言文件与导航。保留自定义内容，只写真实事实；About 单字段采用对外语言或简洁双语。
 
 ## 已初始化项目如何升级
 

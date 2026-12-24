@@ -10,7 +10,7 @@
 ### 13.1 Notas y aceptación de descargas
 
 - Con instaladores activados y release autorizado, CI local por defecto; complementa objetivos/capacidades ausentes con nube autorizada o equivalente, sin abandonar, eludir controles obligatorios ni bajar estándares.
-- Notas por defecto en chino simplificado y otros cuatro idiomas; navegación superior igual a README. Respeta base/idiomas distintos o exclusión explícita. Prepara y versiona todas las traducciones correspondientes antes del tag y verifica enlaces al mismo tag.
+- Las notas de release usan por defecto chino simplificado y otros cuatro idiomas; la navegación superior usa el conjunto real de idiomas de las notas y no tiene que coincidir con README, ni se amplía o reduce automáticamente por los idiomas de README o de la interfaz de producto. Respeta la base, los idiomas o la exclusión acordados. Prepara y versiona todas las traducciones correspondientes antes del tag y verifica enlaces al mismo tag.
 - Usa tres secciones HTML <details> / <summary> inicialmente plegadas en Release y en todas las traducciones, con orden e iconos fijos: 🔧 Correcciones, 💡 Nuevas funciones, ⚡ Mejoras. Traduce solo etiquetas, no iconos. Registra cambios reales y señala si no hay cambios en una sección; no inventes. Descargas fuera de secciones, por sistema, arquitectura CPU y tipo real de paquete con recomendaciones; notas de seguridad aparte si procede.
 - Clasifica archivos reales: Windows por arquitectura e instalador/portable; macOS Universal, Apple Silicon, Intel según soporte; Linux por arquitectura/formato soportado.
 - Con artefactos descargables, marca claramente versiones comunes/recomendadas; enlaces directos a adjuntos reales actuales, no solo Assets. Sin recomendación posible, indícalo.

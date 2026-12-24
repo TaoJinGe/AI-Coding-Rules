@@ -1,6 +1,6 @@
 # 專案工作規範 — AI Coding Rules
 
-<!-- AI Coding Rules v2.6.1 | locale: zh-TW | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6.1 -->
+<!-- AI Coding Rules v2.6.2-candidate | locale: zh-TW | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
 - 修改專案前必讀 docs/RULES.md 第0～8節及已組裝適用專項；新增依第1.3節可信來源與獨立授權。規則缺失或不完整暫停回報，不自建替代。
 - 新工作階段首次開發、獨立新任務、規則變更、可觀察的上下文壓縮、中斷恢復或記憶不確定時，重讀本入口及必讀和適用專項，恢復相關todo；重大變更、驗收前複核相關原文。同一連續任務不機械重讀全文（第1節）。
 - 上游：https://github.com/TaoJinGe/AI-Coding-Rules。僅明確要求時檢查或升級規則，依 docs/RULES.md 第1節獨立升級流程保留屬性和自訂，不重新初始化、不改功能、不自動提交推送。
