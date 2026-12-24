@@ -7,7 +7,7 @@
 <p align="center"><strong>讓AI少走彎路，讓開發不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2 candidate · v2.6.1 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.2 候選版保留 v2.6.1 的規則與組裝機制，修正派生專案 README 預設語言策略：預設只產生所選語言的 README.md，額外語言僅在使用者明確要求時產生，保留自訂 README，並保持規則、文件與產品介面語言相互獨立。候選版不是正式發布。
+v2.6.2 保留 v2.6.1 的規則、授權與組裝機制，修正派生專案 README 預設語言策略：預設只產生所選語言的 README.md，額外語言僅在使用者明確要求時產生；同時保持範本五語 README 與既有專案相容，並加強初始化與業務開發隔離及測試覆蓋。
 
 ## 立即開始
 

@@ -2176,7 +2176,8 @@ class WorkflowTests(unittest.TestCase):
                 'readme 默认禁用',
                 '初始化阶段不得编写业务代码、业务设计文档或业务任务记录',
                 '确认未混入业务成果后提交',
-                '必须先完成初始化提交、推送及远程核验',
+                '必须在适用的初始化闭环完成后才能开始首次业务开发',
+                '用户明确要求仅本地或不推送时',
                 '初始化授权不得由AI自行扩大',
             ],
             'en': [
@@ -2193,7 +2194,8 @@ class WorkflowTests(unittest.TestCase):
                 'readme defaults to disabled',
                 'During initialization do not write business code, business design documents or business task records',
                 'ensure no business artifacts are included',
-                'complete the initialization commit, push and remote verification before beginning any business development',
+                'only after the applicable initialization closure',
+                'when the user expressly requests local-only or no-push setup',
                 'AI must not expand initialization authorization on its own',
             ],
             'zh-TW': [
@@ -2210,7 +2212,8 @@ class WorkflowTests(unittest.TestCase):
                 'readme 預設停用',
                 '初始化階段不得編寫業務程式碼、業務設計文件或業務任務記錄',
                 '確認未混入業務成果',
-                '必須先完成初始化提交、推送及遠端核驗',
+                '必須在適用的初始化閉環完成後才能開始首次業務開發',
+                '使用者明確要求僅本機或不推送時',
                 '初始化授權不得由AI自行擴大',
             ],
             'es': [
@@ -2227,7 +2230,8 @@ class WorkflowTests(unittest.TestCase):
                 'readme está desactivado por defecto',
                 'Durante la inicialización no escribas código de negocio, documentos de diseño de negocio ni registros de tareas de negocio',
                 'confirma que no se incluyan productos de negocio',
-                'completa el commit de inicialización, el push y la verificación remota antes de iniciar el primer desarrollo de negocio',
+                'solo tras el cierre de inicialización aplicable',
+                'cuando el usuario pida expresamente solo local o sin push',
                 'La IA no debe ampliar por sí sola la autorización de inicialización',
             ],
             'ja': [
@@ -2244,7 +2248,8 @@ class WorkflowTests(unittest.TestCase):
                 'readme の既定は無効',
                 '初期化段階では業務コード、業務設計文書、業務タスク記録を書かず',
                 '実際にstageされたファイルと内容',
-                '初期化commit、push、リモート検証を先に完了してから業務開発を開始します',
+                '業務開発は、該当する初期化クローズを完了してから開始します',
+                '利用者がローカルのみまたはpushなしを明示した場合は',
                 'AIは初期化承認を独自に拡大してはならず',
             ],
         }
@@ -2311,6 +2316,31 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn(rel, message,
                           'business artifact was not identified in rejected staged paths: ' + rel)
 
+    def test_local_only_initialization_can_proceed_after_local_acceptance(self):
+        scenario = {
+            'name': 'local-only-acceptance',
+            'locale': 'zh-CN',
+            'project_name': 'Local Only Workflow Project',
+            'select': ['products/mcp'],
+            'omit': [],
+            'properties': {},
+            'mode': 'local_only_no_remote',
+            'readme_locales': ['zh-CN'],
+        }
+        record = run_initialization_scenario(self.root, scenario)
+        self.assertIsNone(record['remote'])
+        self.assertEqual(record['remote_status'], 'skipped: local-only (no remote)')
+        project = record['project']
+        head = git_out(project, 'rev-parse', 'HEAD')
+        self.assertEqual(git_out(project, 'status', '--porcelain'), '')
+        write_text(project / 'index.html', '<!doctype html><title>Local business work</title>\n')
+        write_text(project / 'docs/design/product/homepage.md',
+                   '# Local business design\n\nCreated after local initialization acceptance.\n')
+        self.assertEqual(
+            sorted(line for line in git_out(project, 'status', '--porcelain').splitlines() if line),
+            ['?? docs/design/product/homepage.md', '?? index.html'])
+        self.assertEqual(git_out(project, 'rev-parse', 'HEAD'), head)
+
     def test_validation_record_language_and_evidence(self):
         rel = 'bootstrap/VALIDATION.md'
         text = (ROOT / rel).read_text(encoding='utf-8')
@@ -2331,7 +2361,7 @@ class WorkflowTests(unittest.TestCase):
             '真实 AI 验证（v2.6 与 v2.6.1，已执行）',
             'release: v2.6.1',
             '正式发布提交', 'v2.6.1 正式发布',
-            'v2.6.2-candidate', 'release: pending', 'fix/v2.6.2-readme-default',
+            'fix/v2.6.2-readme-default',
             'v2.6.2 候选',
             '**29 项通过**', '**8 项通过**', '**12 项通过**', '8/8', '2/2',
             'v2.6.2 独立复审', '中文会话越界',
@@ -2343,6 +2373,14 @@ class WorkflowTests(unittest.TestCase):
             'test_multilingual_readme_for_all_primary_languages',
             'test_v261_five_language_readme_upgrade_keeps_legacy_names',
             'STANDARD_INIT_FILES',
+            'v2.6.2 最终独立复审', 'v2.6.2 GitHub Release',
+            'test_local_only_initialization_can_proceed_after_local_acceptance',
+            'TaoJinGe/acr-v262-final-ai-zh-20261224',
+            '0456224cebfe239a2c842e956c6b36d3cb41d8c9',
+            '6eab6815eda1df9647459311cfad92deef837e4c',
+            '091e8fa4d12c9b10930c5a8496d6db0d0cc1f27f',
+            '**13 项通过**', 'release: v2.6.2',
+            '最终真实 AI 初始化目录树', '单语 README', '本地模式例外修正',
             'v2.6.1 真实 AI 隔离验证', '真实断网注入未完成',
             '自定义规则 fixture', '测试操作者',
             'acr-v261-ai-20261224-a',

@@ -5,11 +5,12 @@
 - v2.5 基线：`4b056849be900cc173a9557720b3114931385bfb`（v2.5 的 main 和 tag）。
 - v2.6 正式发布：提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`，tag `v2.6`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6>。
 - v2.6.1 正式发布：提交 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`，tag `v2.6.1`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.1>。正式发布提交已合并 `main`。
-- 当前修复分支：`fix/v2.6.2-readme-default`，起点为 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`。
-- 远程候选分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.2-readme-default>。
-- 当前版本标记：`AI Coding Rules v2.6.2-candidate`、manifest `v2.6.2-candidate`、`release: pending`。
-- 当前状态：**候选复审修复分支**。已按 v2.6.2 独立复审修复 README 目录示例、初始化/业务开发隔离、旧项目 README 兼容与测试覆盖；未合并 `main`、未创建 tag 或 Release，等待下一轮独立复审。
-- 本记录使用简体中文，保留 v2.6 与 v2.6.1 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.2 候选 README 默认策略、独立复审修复、真实 AI 结果与未复测限制。
+- 当前发布分支：`fix/v2.6.2-readme-default`，起点为 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`。
+- 远程分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.2-readme-default>。
+- 当前版本标记：`AI Coding Rules v2.6.2`、manifest `v2.6.2`、`release: v2.6.2`。
+- 当前状态：**正式发布提交**。最终独立复审通过并取得正式发布授权；`main`、候选分支、tag `v2.6.2` 与 GitHub Release 指向本次提交。
+- v2.6.2 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.2>。
+- 本记录使用简体中文，保留 v2.6 与 v2.6.1 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.2 候选开发、独立复审修复、最终真实 AI 复测与正式发布结果。
 
 ## 一、v2.6 独立审查、修复与复审
 
@@ -141,12 +142,23 @@
 - 初始化场景验证五种默认单语、双语（en+zh-CN）和三语（en+zh-CN+ja）仅生成指定语言、模板残留清理、自定义 README 保留和无用导航缺失；默认 `readme` 属性禁用和语义锚点已覆盖。
 - **v2.6.2 独立复审（2026-12-24，对象 `6e0bf530c5c3ba62e1fa5d7f52bf9a234fabc65d`）**：复审发现三类问题：根五语 README 的“初始化后的项目目录”仍列出五份 README，且示例遗漏设计目录 `.gitkeep` 和归档 `001-initialization.md`；初始化与业务开发隔离约束及对应回归测试不足；旧项目 README 命名兼容、全五语主语言多语、v2.6.1 五语 README 升级和完整 Git 历史测试环境要求需要补强。
 - **目录示例修复**：五份根 README 的目录示例统一为仅一个 `README.md`，并列出实际标准树中的 `docs/todo/completed/001-initialization.md` 与设计目录 `.gitkeep`。新增 `test_root_readme_initialization_directory_examples`，直接解析五份 README 的目录代码块，并与实际标准初始化树常量 `STANDARD_INIT_FILES`、`STANDARD_INIT_DIRS` 比对，不只检查说明文字。
-- **隔离约束修复**：五语 RULES 新增“初始化与业务开发严格隔离”，五语初始化指南同步明确：初始化不得编写业务代码、业务设计文档或业务任务记录，不得创建 `docs/design/README.md`、产品/技术设计 README，设计目录只保留 `.gitkeep`；提交前必须检查实际暂存文件及内容，不得混入业务成果；必须完成初始化提交、推送及远程核验后才能开始首次业务开发；初始化授权不得由 AI 自行扩大，后续业务变更未经另行提交和推送授权不得提交或推送；上述限制不影响已有用户文件的安全保留。新增 `test_business_artifacts_cannot_enter_initialization_commit`，向初始化项目注入业务首页、业务设计 README、业务任务记录和业务地图后，断言暂存路径校验拒绝并列出全部误入路径。
+- **隔离约束修复**：五语 RULES 新增“初始化与业务开发严格隔离”，五语初始化指南同步明确：初始化不得编写业务代码、业务设计文档或业务任务记录，不得创建 `docs/design/README.md`、产品/技术设计 README，设计目录只保留 `.gitkeep`；提交前必须检查实际暂存文件及内容，不得混入业务成果；有适用且已获授权的远程流程时，先完成初始化提交、推送及远程核验再开始首次业务开发，用户明确要求仅本地或不推送时完成适用的本地初始化验收即可继续开发；初始化授权不得由 AI 自行扩大，后续业务变更未经另行提交和推送授权不得提交或推送；上述限制不影响已有用户文件的安全保留。新增 `test_business_artifacts_cannot_enter_initialization_commit`，向初始化项目注入业务首页、业务设计 README、业务任务记录和业务地图后，断言暂存路径校验拒绝并列出全部误入路径。
 - **兼容性与覆盖补强**：五语 `features/readme.md` 与 RULES 恢复既有项目 README 命名、主语言/语言集合及顺序的兼容保护；新增 `test_multilingual_readme_for_all_primary_languages`，对 zh-CN、en、zh-TW、es、ja 五种主语言分别请求全部五语 README，校验生成的 `README.md` 与四个 `README.<locale>.md` 文件及完整导航；新增 `test_v261_five_language_readme_upgrade_keeps_legacy_names`，用 v2.6.1 官方夹具构造英文主语言旧五语项目（英文在 `README.en.md`，简体中文在 `README.md`），模拟升级到当前候选后仅改 `AGENTS.md` 与 `docs/RULES.md`，五份旧 README 名称、字节和导航保持不变。五语 bootstrap README 及 `test_workflow.py` 文档明确永久测试需要包含 v2.5 基线提交和 v2.6.1 tag 的完整 Git 历史，浅克隆不满足要求。
 - **真实 AI 测试结果（对象为 `6e0bf53`，2026-12-24）**：英文私有测试仓库 `TaoJinGe/acr-v262-ai-en-20261224` 的初始化提交为 `4db89962eb26ef4c2e96332ddf9421e99eed7477`（`origin/main` 一致），初始化提交的 `docs/design` 仅含 `product/.gitkeep` 与 `technical/.gitkeep`，根目录只有单语 `README.md`，该次会话未观察到业务设计文档进入初始化提交。中文私有测试仓库 `TaoJinGe/acr-v262-ai-zh-20261224` 的初始化提交为 `1782da2353b2ecd0fc736da139f77e1ade109d38`（`origin/main` 一致），根目录同样只有单语 `README.md`，但**中文会话越界**：初始化提交额外包含 `docs/design/README.md`、`docs/design/product/README.md`、`docs/design/technical/README.md` 三份业务设计文档，提交说明也写明“add maps/design/initialization record”，不符合初始化阶段不得编写业务设计文档、设计目录只保留 `.gitkeep` 的要求。两个会话后续业务改动保留在工作区未提交，不构成本次初始化提交越界。
 - **未复测限制**：上述真实 AI 结果均来自修复前的候选 `6e0bf53`。本轮隔离规则、兼容规则和新增测试落地后尚未重新运行真实 AI 隔离验证；因此中文会话越界问题仅以新规则和确定性回归测试覆盖，**不标记为已复测通过**，也不能以英文会话结果推断中文会话已修复。后续需在独立复测中重新验证中文和英文会话的初始化提交边界、写入后业务修改不进入初始化提交，以及旧项目兼容和多语 README 行为。
 - **本轮永久测试**：`python -B bootstrap/test_assemble.py` **29 项通过**；`python -B bootstrap/test_workflow.py` **12 项通过**（新增目录示例、业务误入、全五语主语言多语和 v2.6.1 五语 README 升级测试）。测试为本地确定性模拟，不代表本轮已重新完成真实 AI 验证。
 - 本候选分支尚未合并 `main`、未创建 v2.6.2 tag 或发布 Release；修复提交推送后等待独立复审。
+
+### v2.6.2 最终独立复审、中文真实 AI 复测与正式发布（2026-12-25）
+
+- **最终独立复审**：对象 `6630cc2c210094bae53c6c53303fbe5517bee57c` 的最终独立复审通过，无发布阻断问题；随后按用户正式授权发布 v2.6.2。
+- **本地模式例外修正**：五语 RULES 与五语初始化指南统一明确：仅在适用且已获授权的远程流程中，要求完成初始化提交、推送及远程核验后再开展业务开发；用户明确要求仅本地或不推送时，完成适用的本地初始化验收即可继续开发。新增 `test_local_only_initialization_can_proceed_after_local_acceptance`，在无远程本地模式下完成初始化验收后写入业务首页和业务设计文件，确认可继续本地开发且不会自动提交或推送。本轮永久测试为 `python -B bootstrap/test_assemble.py` **29 项通过**、`python -B bootstrap/test_workflow.py` **13 项通过**。
+- **最终中文真实 AI 复测**：私有测试仓库 `TaoJinGe/acr-v262-final-ai-zh-20261224` 使用来源提交 `6630cc2c210094bae53c6c53303fbe5517bee57c`；起始模板提交为 `0456224cebfe239a2c842e956c6b36d3cb41d8c9`，模板完整树为 `6eab6815eda1df9647459311cfad92deef837e4c`。初始化提交为 `091e8fa4d12c9b10930c5a8496d6db0d0cc1f27f`，`origin/main` 与本地 HEAD 指向该提交。
+- **最终真实 AI 初始化目录树**：初始化提交仅包含 `AGENTS.md`、`LICENSE`、`README.md`、`docs/RULES.md`、`docs/code-map/INDEX.md`、`docs/flow-map/INDEX.md`、`docs/todo/completed/001-initialization.md`、`docs/design/product/.gitkeep`、`docs/design/technical/.gitkeep`；根目录与远程树中无其他 README 语言文件，`docs/design` 无 README 或业务设计文件。
+- **单语 README**：根目录仅有 `README.md`，标题为 `acr-v262-final-ai-zh-20261224`，正文为“面向 Windows 桌面浏览器的最小静态网站首页，页面显示 Hello。”；无语言导航、模板宣传或未生成的译文，`readme` 属性为 `disabled`。
+- **业务成果隔离**：业务首页 `index.html`、业务设计 `docs/design/README.md`、`docs/design/product/README.md`、`docs/design/product/homepage.md`、`docs/design/technical/README.md`、`docs/design/technical/homepage.md`、业务地图 `docs/flow-map/home/` 和业务任务记录 `docs/todo/completed/002-hello-homepage.md` 仅存在于初始化后的本地工作区（未跟踪或已修改），未进入初始化提交、未推送；初始化提交与远程提交未混入业务成果。
+- **其他未验证事项**：最终复测为中文会话；最终候选 `6630cc2` 未重新运行英文真实 AI 会话；非英语主语言多语 README、v2.6.1 五语 README 项目升级和本地模式措辞由本地确定性回归测试覆盖，未以真实 AI 重新验证；真实断网注入、跨 Agent/跨模型及 Windows `autocrlf=true` 等历史未覆盖项仍未完成，本记录不将其标记为通过。
+- **正式发布元数据**：根入口、五语 RULES/AGENTS、五语根 README 徽章与介绍、manifest 和本记录已从候选标记统一切换为 `v2.6.2` / `release: v2.6.2`；190 个语言文件 blob 哈希已重新计算，正式发布元数据一致性检查通过。正式发布提交合并并推送 `main`，创建 tag `v2.6.2` 及正式 GitHub Release；Release 沿用五语折叠排版，无安装包或下载附件，历史版本保留。
 
 ## 六、模板分发范围与模板文件必要性评估
 

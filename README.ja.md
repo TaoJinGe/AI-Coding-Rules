@@ -7,7 +7,7 @@
 <p align="center"><strong>AIの遠回りを減らし、開発をコントロールする</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2 candidate · v2.6.1 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.2 候補版は v2.6.1 のルールと組立機構を維持し、派生プロジェクトの README 既定言語方針を修正します。既定では選択言語の README.md のみを生成し、追加言語は利用者が明示的に要求した場合だけ生成し、カスタムREADMEを保持し、ルール・文書・製品UIの言語を独立に保ちます。正式版ではありません。
+v2.6.2 は v2.6.1 のルール、承認、組立機構を維持し、派生プロジェクトの README 既定言語方針を修正します。既定では選択言語の README.md のみを生成し、追加言語は明示的に要求された場合だけ生成します。テンプレートの5言語READMEと既存プロジェクトとの互換性を保ち、初期化と業務開発の分離およびテストカバレッジを強化します。
 
 ## すぐ始める
 

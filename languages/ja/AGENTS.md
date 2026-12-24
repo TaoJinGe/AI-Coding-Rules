@@ -1,6 +1,6 @@
 # プロジェクト指示 — AI Coding Rules
 
-<!-- AI Coding Rules v2.6.2-candidate | locale: ja | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+<!-- AI Coding Rules v2.6.2 | locale: ja | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6.2 -->
 - 編集前にdocs/RULES.md第0～8節と組立済み該当モジュールを読む。追加は1.3の信頼源と別承認に従い、不完全時は停止・報告、代替を捏造しない。
 - 新セッション初回開発、独立新タスク、ルール変更、観測可能なコンテキスト圧縮、復旧、記憶不確実時は入口と必須・該当節を再読し関連todo復元。重大変更・受入前は関連原文を再確認。継続タスクで機械的に全文再読しない（第1節）。
 - 上流：https://github.com/TaoJinGe/AI-Coding-Rules。明示依頼時のみdocs/RULES.md第1節の独立更新手順で開発ルール確認・更新。属性とカスタム保持、再初期化・機能編集・自動commit/push禁止。
