@@ -66,6 +66,11 @@ STANDARD_INIT_DIRS = {
 }
 EXTENSION_SELECT = ['products/desktop', 'platforms/windows']
 EXTENSION_OMIT = ['features/updater']
+EXTENSION_OMISSION_EVIDENCE = {'features/updater': {
+    'kind': 'user_explicit',
+    'basis': 'Test fixture: the user explicitly excluded the updater in the extension baseline.',
+    'quote': 'Do not include the updater in this test project.',
+}}
 EXTENSION_ADD = ['features/seo', 'platforms/macos']
 EXTENSION_BASE_MODULES = [
     'features/frontend', 'features/build', 'features/readme', 'features/release',
@@ -136,7 +141,7 @@ TODO_TEXT = {
     'zh-CN': {
         'title': '模板初始化', 'language': '工作语言', 'version': '规则版本',
         'baseline': '可信模板基线', 'source': '上游来源提交', 'remote': '目标远程/默认分支',
-        'start': '起始提交', 'scope': '授权范围', 'modules': '模块选择', 'omitted': '排除模块',
+        'start': '起始提交', 'scope': '授权范围', 'modules': '模块选择', 'omitted': '排除模块', 'omission_evidence': '排除依据',
         'properties': '属性', 'sha': '候选 SHA-256', 'local': '本地验证',
         'remote_status': '远程状态', 'completion': '完成判据', 'status': '任务状态',
         'preserved': '保留的用户/修改文件', 'none': '无', 'pending': '待完成',
@@ -151,7 +156,7 @@ TODO_TEXT = {
         'version': 'Rules version', 'baseline': 'Trusted template baseline',
         'source': 'Upstream source commit', 'remote': 'Target remote/default branch',
         'start': 'Starting commit', 'scope': 'Authorization scope',
-        'modules': 'Module selection', 'omitted': 'Omitted modules', 'properties': 'Properties',
+        'modules': 'Module selection', 'omitted': 'Omitted modules', 'omission_evidence': 'Omission evidence', 'properties': 'Properties',
         'sha': 'Candidate SHA-256', 'local': 'Local validation', 'remote_status': 'Remote status',
         'completion': 'Completion criterion', 'status': 'Task status',
         'preserved': 'Preserved user/modified files', 'none': 'None', 'pending': 'Pending',
@@ -165,7 +170,7 @@ TODO_TEXT = {
     'zh-TW': {
         'title': '範本初始化', 'language': '工作語言', 'version': '規則版本',
         'baseline': '可信範本基準', 'source': '上游來源提交', 'remote': '目標遠端/預設分支',
-        'start': '起始提交', 'scope': '授權範圍', 'modules': '模組選擇', 'omitted': '排除模組',
+        'start': '起始提交', 'scope': '授權範圍', 'modules': '模組選擇', 'omitted': '排除模組', 'omission_evidence': '排除依據',
         'properties': '屬性', 'sha': '候選 SHA-256', 'local': '本機驗證',
         'remote_status': '遠端狀態', 'completion': '完成判據', 'status': '任務狀態',
         'preserved': '保留的使用者/修改檔案', 'none': '無', 'pending': '待完成',
@@ -180,7 +185,7 @@ TODO_TEXT = {
         'version': 'Versión de reglas', 'baseline': 'Base de plantilla confiable',
         'source': 'Commit de origen upstream', 'remote': 'Remoto objetivo/rama predeterminada',
         'start': 'Commit inicial', 'scope': 'Alcance de autorización',
-        'modules': 'Selección de módulos', 'omitted': 'Módulos omitidos',
+        'modules': 'Selección de módulos', 'omitted': 'Módulos omitidos', 'omission_evidence': 'Evidencia de exclusión',
         'properties': 'Propiedades', 'sha': 'SHA-256 del candidato',
         'local': 'Validación local', 'remote_status': 'Estado remoto',
         'completion': 'Criterio de finalización', 'status': 'Estado de la tarea',
@@ -197,7 +202,7 @@ TODO_TEXT = {
         'title': 'テンプレート初期化', 'language': '作業言語', 'version': 'ルール版',
         'baseline': '信頼できるテンプレート基準', 'source': '上流ソースコミット',
         'remote': '対象リモート/既定ブランチ', 'start': '開始コミット',
-        'scope': '承認範囲', 'modules': 'モジュール選択', 'omitted': '除外モジュール',
+        'scope': '承認範囲', 'modules': 'モジュール選択', 'omitted': '除外モジュール', 'omission_evidence': '除外根拠',
         'properties': '属性', 'sha': '候補 SHA-256', 'local': 'ローカル検証',
         'remote_status': 'リモート状態', 'completion': '完了条件', 'status': 'タスク状態',
         'preserved': '保持した利用者/変更ファイル', 'none': 'なし', 'pending': '待機中',
@@ -835,6 +840,9 @@ def write_todo(project, scenario, stage, report, record):
         '- ' + t['scope'] + ': ' + t['scope_value'],
         '- ' + t['modules'] + ': ' + (', '.join(scenario['select']) or t['none']),
         '- ' + t['omitted'] + ': ' + (', '.join(scenario['omit']) or t['none']),
+        '- ' + t['omission_evidence'] + ': ' + (
+            json.dumps(scenario.get('omission_evidence', {}), ensure_ascii=False, sort_keys=True)
+            if scenario.get('omission_evidence') else t['none']),
         '- ' + t['properties'] + ': ' + json.dumps(scenario['properties'], ensure_ascii=False, sort_keys=True),
         '- ' + t['sha'] + ': ' + (report['output_sha256'] if report else t['pending']),
         '- ' + t['local'] + ': ' + (t['passed'] if stage == 'archived' else t['pending']),
@@ -861,13 +869,15 @@ def write_todo(project, scenario, stage, report, record):
 
 
 def assembler_command(project, locale, select, omit, properties_path, source,
-                      output=None, verify=None):
+                      output=None, verify=None, omission_evidence_path=None):
     args = [
         sys.executable, '-B', 'bootstrap/assemble.py', '--locale', locale,
         '--source', source, '--select', *select,
     ]
     if omit:
         args += ['--omit', *omit]
+    if omission_evidence_path:
+        args += ['--omit-evidence', str(omission_evidence_path)]
     if properties_path:
         args += ['--properties', str(properties_path)]
     if output:
@@ -887,13 +897,20 @@ def command_string(locale, select, omit, properties, source):
     return command
 
 
-def prepare_candidate(project, root, name, locale, select, omit, properties, source):
+def prepare_candidate(project, root, name, locale, select, omit, properties, source,
+                      omission_evidence=None):
     folder = root / 'candidates' / name
     folder.mkdir(parents=True, exist_ok=True)
     props_path = folder / 'properties.json'
     write_text(props_path, json.dumps(properties, ensure_ascii=False, sort_keys=True) + '\n')
+    evidence_path = None
+    if omission_evidence:
+        evidence_path = folder / 'omission-evidence.json'
+        write_text(evidence_path, json.dumps(
+            omission_evidence, ensure_ascii=False, indent=2, sort_keys=True) + '\n')
     candidate = folder / 'rules.md'
-    base = assembler_command(project, locale, select, omit, props_path, source)
+    base = assembler_command(project, locale, select, omit, props_path, source,
+                             omission_evidence_path=evidence_path)
     plan = json.loads(run(base, cwd=project).stdout)
     written = json.loads(run(base + ['--output', str(candidate)], cwd=project).stdout)
     verified = json.loads(run(base + ['--verify', str(candidate)], cwd=project).stdout)
@@ -1443,7 +1460,8 @@ def run_initialization_scenario(root, scenario):
     write_todo(project, scenario, 'in_progress', None, record)
     candidate, report = prepare_candidate(
         project, root, scenario['name'], scenario['locale'], scenario['select'],
-        scenario['omit'], scenario['properties'], SOURCE)
+        scenario['omit'], scenario['properties'], SOURCE,
+        scenario.get('omission_evidence'))
     write_bytes(project / 'docs/RULES.md', candidate.read_bytes())
     install_readmes(project, scenario)
     write_text(project / 'docs/code-map/INDEX.md', MAP_TEXT[scenario['locale']]['code'])
@@ -1455,7 +1473,8 @@ def run_initialization_scenario(root, scenario):
         record['restored_from_baseline'] = restored
         candidate, report = prepare_candidate(
             project, root, scenario['name'] + '-resume', scenario['locale'],
-            scenario['select'], scenario['omit'], scenario['properties'], SOURCE)
+            scenario['select'], scenario['omit'], scenario['properties'], SOURCE,
+            scenario.get('omission_evidence'))
         check((project / 'docs/RULES.md').read_bytes() == candidate.read_bytes(),
               'recreated candidate does not match installed docs/RULES.md')
         cleanup_template(project, scenario['locale'])
@@ -1585,6 +1604,11 @@ SCENARIOS = [
         'project_name': 'Workflow Mobile',
         'select': ['products/mobile', 'platforms/android'],
         'omit': ['features/i18n'],
+        'omission_evidence': {'features/i18n': {
+            'kind': 'user_explicit',
+            'basis': 'Test fixture: the user explicitly excluded product UI localization.',
+            'quote': 'Do not localize the product UI in this test project.',
+        }},
         'properties': {'ui_i18n': 'disabled'},
         'mode': 'push',
         'readme_locales': ['zh-TW'],
@@ -1833,14 +1857,16 @@ def extend_same_version(project, source_root, expected_source, expected_version,
         new_properties.update(property_updates)
     old_candidate, _ = prepare_candidate(
         source_root, work_root, attempt + '-official-old', locale,
-        metadata['selected'], metadata['omitted'], properties, expected_source)
+        metadata['selected'], metadata['omitted'], properties, expected_source,
+        metadata.get('omission_evidence'))
     new_selected = list(metadata['selected'])
     for module in add_modules:
         if module not in new_selected:
             new_selected.append(module)
     new_candidate, new_report = prepare_candidate(
         source_root, work_root, attempt + '-official-new', locale,
-        new_selected, metadata['omitted'], new_properties, expected_source)
+        new_selected, metadata['omitted'], new_properties, expected_source,
+        metadata.get('omission_evidence'))
     merge_result = run_bytes(
         ['git', 'merge-file', '-p', current_path, old_candidate, new_candidate],
         check=False)
@@ -1896,6 +1922,7 @@ class WorkflowTests(unittest.TestCase):
                     'project_name': 'Extension ' + locale,
                     'select': list(EXTENSION_SELECT),
                     'omit': list(EXTENSION_OMIT),
+                    'omission_evidence': dict(EXTENSION_OMISSION_EVIDENCE),
                     'properties': extension_properties(locale),
                     'mode': 'local_only_no_remote',
                     'readme_locales': [locale],
@@ -1924,6 +1951,8 @@ class WorkflowTests(unittest.TestCase):
                       'base selected modules differ: ' + repr(base_metadata['selected']))
                 check(base_metadata['omitted'] == expected_omitted,
                       'base omitted modules differ: ' + repr(base_metadata['omitted']))
+                check(base_metadata['omission_evidence'] == EXTENSION_OMISSION_EVIDENCE,
+                      'base omission evidence differs')
                 check(base_metadata['modules'] == EXTENSION_BASE_MODULES,
                       'base module closure differs: ' + repr(base_metadata['modules']))
                 before = project_file_snapshot(project)
@@ -1938,6 +1967,8 @@ class WorkflowTests(unittest.TestCase):
                       'expanded selected modules differ: ' + repr(metadata['selected']))
                 check(metadata['omitted'] == expected_omitted,
                       'extension changed omitted modules: ' + repr(metadata['omitted']))
+                check(metadata['omission_evidence'] == EXTENSION_OMISSION_EVIDENCE,
+                      'extension changed omission evidence')
                 check(metadata['modules'] == EXTENSION_MODULES,
                       'expanded module closure differs: ' + repr(metadata['modules']))
                 expected_properties = extension_properties(locale)
@@ -2014,6 +2045,95 @@ class WorkflowTests(unittest.TestCase):
                 check(project_file_snapshot(project) == failure_snapshot,
                       'failed extension modified project files')
 
+    def test_sequential_generic_init_then_desktop_mcp_cli_modules(self):
+        scenario = {
+            'name': 'sequential-module-add',
+            'locale': 'zh-CN',
+            'project_name': 'Sequential Module Project',
+            'select': [],
+            'omit': [],
+            'properties': {'git_commit_auth': {
+                'mode': 'standing',
+                'details': '2026-12-25; test fixture; origin; main; commit; condition test; no exceptions',
+            }},
+            'mode': 'local_only_no_remote',
+            'readme_locales': ['zh-CN'],
+        }
+        record = run_initialization_scenario(self.root, scenario)
+        project = record['project']
+        rules_path = project / 'docs/RULES.md'
+        custom = '## 项目自定义规则\n\n- 连续追加模块测试自定义条款保持一次。'
+        custom_rules = insert_before_provenance(rules_path.read_text(encoding='utf-8'), custom)
+        write_text(rules_path, custom_rules)
+        git(project, 'add', 'docs/RULES.md')
+        git(project, 'commit', '-m', 'Add custom project rule before sequential module restoration')
+        initial_metadata = provenance(custom_rules)
+        self.assertEqual(initial_metadata['selected'], [])
+        self.assertEqual(initial_metadata['omitted'], [])
+        self.assertEqual(initial_metadata['omission_evidence'], {})
+        expected_desktop = [
+            'features/frontend', 'features/build', 'features/readme', 'features/release',
+            'features/branding', 'features/ci', 'features/i18n', 'features/installer',
+            'features/responsive', 'features/security', 'features/updater',
+            'platforms/windows', 'products/desktop',
+        ]
+        expected_mcp = expected_desktop + ['products/mcp']
+        expected_cli = [
+            'features/frontend', 'features/build', 'features/readme', 'features/release',
+            'features/branding', 'features/ci', 'features/i18n', 'features/installer',
+            'features/responsive', 'features/security', 'features/updater',
+            'platforms/windows', 'products/cli', 'products/desktop', 'products/mcp',
+        ]
+        steps = [
+            ('desktop', ['products/desktop', 'platforms/windows'],
+             {'ui_i18n': 'enabled', 'installer': 'enabled', 'updater': 'enabled'},
+             expected_desktop,
+             ['platforms/windows', 'products/desktop']),
+            ('mcp', ['products/mcp'], {}, expected_mcp,
+             ['platforms/windows', 'products/desktop', 'products/mcp']),
+            ('cli', ['products/cli'], {}, expected_cli,
+             ['platforms/windows', 'products/cli', 'products/desktop', 'products/mcp']),
+        ]
+        for index, (name, add, updates, expected_modules, expected_selected) in enumerate(steps, 1):
+            with self.subTest(step=name):
+                todo_rel = 'docs/todo/%03d-restore-%s.md' % (index + 1, name)
+                authorization_record = (
+                    '# 同版本专项补齐授权\n\n'
+                    '- Requested modules: %s\n'
+                    '- Status: authorized; source and hashes verified.\n' % ', '.join(add)
+                )
+                result = extend_same_version(
+                    project, ROOT, SOURCE, VERSION, 'zh-CN', add, self.root,
+                    'sequential-' + name, authorized=True,
+                    required_text='连续追加模块测试自定义条款保持一次。',
+                    property_updates=updates,
+                    authorization_todo=todo_rel,
+                    authorization_record=authorization_record)
+                metadata = result['metadata']
+                self.assertEqual(metadata['source'], SOURCE)
+                self.assertEqual(metadata['selected'], expected_selected)
+                self.assertEqual(metadata['omitted'], [])
+                self.assertEqual(metadata['omission_evidence'], {})
+                self.assertEqual(metadata['modules'], expected_modules)
+                self.assertEqual(metadata['properties']['git_commit_auth'], 'standing')
+                self.assertEqual(metadata['properties']['ui_base_language'], 'pending')
+                self.assertEqual(result['merged'].count('连续追加模块测试自定义条款保持一次。'), 1)
+                if name == 'desktop':
+                    self.assertEqual(metadata['properties']['ui_i18n'], 'enabled')
+                    self.assertEqual(metadata['properties']['installer'], 'enabled')
+                    self.assertEqual(metadata['properties']['updater'], 'enabled')
+                heading_lines = result['merged'].splitlines()
+                for module in expected_modules:
+                    heading = (ROOT / 'languages/zh-CN' / (module + '.md')).read_text(
+                        encoding='utf-8').splitlines()[0]
+                    self.assertEqual(heading_lines.count(heading), 1,
+                                     'module heading missing or duplicated: ' + module)
+        cli_metadata = provenance(rules_path.read_text(encoding='utf-8'))
+        self.assertIn('products/cli', cli_metadata['modules'])
+        self.assertIn('products/mcp', cli_metadata['modules'])
+        self.assertIn('products/desktop', cli_metadata['modules'])
+        self.assertIn('features/updater', cli_metadata['modules'])
+
     def test_formal_release_metadata_consistency(self):
         release_marker = 'pending' if VERSION.endswith('-candidate') else VERSION
         base_version = VERSION[:-len('-candidate')] if VERSION.endswith('-candidate') else VERSION
@@ -2040,7 +2160,9 @@ class WorkflowTests(unittest.TestCase):
     def test_public_readmes_language_navigation_and_links(self):
         bootstrap_tokens = [
             '--locale', '--source', '--select', '--omit', '--properties', '--output',
-            '--verify', 'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n',
+            '--verify', '--omit-evidence', 'seo', 'new_tab', 'readme', 'installer',
+            'updater', 'ui_i18n', 'ui_base_language', 'ui_fallback_language',
+            'release_notes_base_language',
             'release_notes', 'ci', 'product', 'areas', 'git_commit_auth',
             'git_push_auth', 'release_auth', 'release_policy', 'enabled', 'disabled',
             'pending', 'not_applicable', 'partial', 'local_first', 'unauthorized',
@@ -2096,7 +2218,7 @@ class WorkflowTests(unittest.TestCase):
             for token in bootstrap_tokens:
                 self.assertIn(token, bootstrap_text, bootstrap_rel + ' lacks ' + token)
         self.assertEqual(root_shapes, {(7, 6)})
-        self.assertEqual(bootstrap_shapes, {(8, 2, 1)})
+        self.assertEqual(bootstrap_shapes, {(9, 2, 1)})
 
     def test_multilingual_readme_for_all_primary_languages(self):
         selected = list(README_ORDER)
@@ -2158,6 +2280,8 @@ class WorkflowTests(unittest.TestCase):
             'languages/zh-CN/RULES.md', 'TaoJinGe/AI-Coding-Rules',
             'TaoJinGe/ai-index-protocol-template', '--locale', '--source', '--select',
             '--omit', '--properties', '--output', '--verify', 'products/desktop',
+            '--omit-evidence', 'ui_base_language', 'ui_fallback_language',
+            'release_notes_base_language',
             'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
             'LICENSE', 'README', '001-initialization.md', '.gitattributes',
         ]
@@ -2389,6 +2513,15 @@ class WorkflowTests(unittest.TestCase):
             '模板分发范围与模板文件必要性评估', '.gitkeep', '.gitattributes',
             '独立发布前审查意见修复（本轮）', '保留设计目录及其占位文件',
             'P1-1', 'P2-1', 'P3-1',
+            'v2.6.3-candidate', 'release: pending', 'fix/v2.6.3-audit-fixes',
+            'bfd7ec71f7e5101723a5c355cfeb81772cd59db5',
+            'ACR-v2.6.2-独立测试审计报告-20261225.md',
+            '**31 项通过**', '**14 项通过**',
+            'test_omission_evidence_gate_and_default_desktop_modules',
+            'test_audit_regression_rule_anchors',
+            'test_sequential_generic_init_then_desktop_mcp_cli_modules',
+            '--omit-evidence', 'ui_base_language', 'release_notes_base_language',
+            'Windows 安装与软件内更新规范',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)

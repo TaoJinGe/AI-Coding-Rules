@@ -24,13 +24,14 @@ FALLBACK_MESSAGES = {
     'omitted_dependency': 'omitted dependency: {detail}',
     'unknown_manifest_module': 'unknown manifest module',
 }
-VALUE_OPTIONS = ('locale', 'source', 'properties', 'output', 'verify')
+VALUE_OPTIONS = ('locale', 'source', 'properties', 'output', 'verify', 'omit-evidence')
 LIST_OPTIONS = ('select', 'omit')
 HELP_OPTIONS = (
     ('--locale <locale>', 'help_locale'),
     ('--source <commit>', 'help_source'),
     ('--select <ID...>', 'help_select'),
     ('--omit <ID...>', 'help_omit'),
+    ('--omit-evidence <file>', 'help_omit_evidence'),
     ('--properties <file>', 'help_properties'),
     ('--output <file>', 'help_output'),
     ('--verify <file>', 'help_verify'),
@@ -206,6 +207,75 @@ def valid_auth_details(value):
     )
 
 
+LANGUAGE_KEYS = {'ui_base_language', 'ui_fallback_language', 'release_notes_base_language'}
+OMISSION_EVIDENCE_KINDS = {'user_explicit', 'applicability', 'platform_limit'}
+EXPLICIT_EXCLUSION_MARKERS = (
+    '不要', '不需', '不用', '不含', '不包含', '不提供', '不安装', '不启用', '不加',
+    '排除', '移除', '去掉', '禁用', '停用', '关闭', '省略', '无需', '無需', '無',
+    '不包含', '不提供', '不安裝', '不啟用', '排除', '移除', '去掉', '停用', '關閉',
+    '省略', 'なし', '無し', '除く', '除外', '無効', '使わない', '入れない',
+    '含まない', 'いらない', '不要です', 'sin ', 'no ', 'excluir', 'omitir',
+    'eliminar', 'desactivar', 'no incluir', 'no añadir', 'no agregar', 'evitar',
+    'not ', 'without', 'exclude', 'omit', 'remove', 'disable', 'skip', "don't",
+    'do not', 'dont', 'never',
+)
+
+
+def valid_language_tag(value):
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= 35
+        and re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', value) is not None
+    )
+
+
+def validate_omission_evidence(manifest, omitted, evidence, messages):
+    omitted_set = set(omitted)
+    if not omitted_set:
+        if evidence not in (None, {}):
+            raise ValueError(messages['omission_evidence_extra'].format(
+                detail=', '.join(sorted(evidence))))
+        return {}
+    if evidence is None:
+        raise ValueError(messages['omission_evidence_required'].format(
+            detail=', '.join(sorted(omitted_set))))
+    if not isinstance(evidence, dict):
+        raise ValueError(messages['invalid_omission_evidence'])
+    missing = omitted_set - set(evidence)
+    extra = set(evidence) - omitted_set
+    if missing:
+        raise ValueError(messages['omission_evidence_required'].format(
+            detail=', '.join(sorted(missing))))
+    if extra:
+        raise ValueError(messages['omission_evidence_extra'].format(
+            detail=', '.join(sorted(extra))))
+    cleaned = {}
+    for module in sorted(omitted_set):
+        item = evidence[module]
+        if not isinstance(item, dict):
+            raise ValueError(messages['invalid_omission_evidence'])
+        kind = item.get('kind')
+        if kind not in OMISSION_EVIDENCE_KINDS:
+            raise ValueError(messages['omission_evidence_kind'].format(
+                key=module, detail=repr(kind)))
+        allowed = {'kind', 'basis', 'quote'} if kind == 'user_explicit' else {'kind', 'basis'}
+        if set(item) != allowed:
+            raise ValueError(messages['invalid_omission_evidence'])
+        if not valid_auth_details(item.get('basis')):
+            raise ValueError(messages['invalid_omission_basis'].format(key=module))
+        entry = {'kind': kind, 'basis': item['basis'].strip()}
+        if kind == 'user_explicit':
+            quote = item.get('quote')
+            if not valid_auth_details(quote):
+                raise ValueError(messages['invalid_omission_quote'].format(key=module))
+            if not any(marker in quote.casefold() for marker in EXPLICIT_EXCLUSION_MARKERS):
+                raise ValueError(messages['omission_quote_not_explicit'].format(key=module))
+            entry['quote'] = quote.strip()
+        cleaned[module] = entry
+    return cleaned
+
+
 def fill_properties(core, manifest, locale, chosen, requested):
     locale_spec = manifest['locales'][locale]
     labels = locale_spec['rows']
@@ -214,7 +284,7 @@ def fill_properties(core, manifest, locale, chosen, requested):
     messages = locale_spec['messages']
     allowed = {'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n',
                'release_notes', 'ci', 'product', 'areas', 'git_commit_auth',
-               'git_push_auth', 'release_auth', 'release_policy'}
+               'git_push_auth', 'release_auth', 'release_policy'} | LANGUAGE_KEYS
     if not isinstance(requested, dict) or set(requested) - allowed:
         raise ValueError(messages['unknown_property_or_non_object'])
     auth_keys = {'git_commit_auth', 'git_push_auth', 'release_auth'}
@@ -229,6 +299,9 @@ def fill_properties(core, manifest, locale, chosen, requested):
         git_push_auth='unauthorized',
         release_auth='unauthorized',
         release_policy='manual',
+        ui_base_language='pending',
+        ui_fallback_language='pending',
+        release_notes_base_language='pending',
     )
     auth_details = {}
     for key in auth_keys & set(requested):
@@ -263,6 +336,8 @@ def fill_properties(core, manifest, locale, chosen, requested):
     for k, v in requested.items():
         if k in {'areas', 'product'} or k in auth_keys or k == 'release_policy':
             continue
+        if k in LANGUAGE_KEYS:
+            continue
         valid = {'local_first', 'pending'} if k == 'ci' else {'enabled', 'disabled', 'pending', 'not_applicable', 'partial'}
         if not isinstance(v, str) or v not in valid:
             raise ValueError(messages['invalid_property'].format(key=k))
@@ -273,6 +348,19 @@ def fill_properties(core, manifest, locale, chosen, requested):
         if k == 'new_tab' and v in {'enabled', 'partial'} and 'features/frontend' not in chosen:
             raise ValueError(messages['enabled_missing_module'].format(key='new_tab'))
         statuses[k] = v
+    for k in LANGUAGE_KEYS:
+        if k not in requested:
+            continue
+        value = requested[k]
+        if not isinstance(value, str) or (
+                value != 'pending' and not valid_language_tag(value)):
+            raise ValueError(messages['invalid_language_tag'].format(key=k))
+        if value != 'pending':
+            if k in {'ui_base_language', 'ui_fallback_language'} and 'features/i18n' not in chosen:
+                raise ValueError(messages['language_requires_ui'].format(key=k))
+            if k == 'release_notes_base_language' and statuses['release_notes'] not in {'enabled', 'partial'}:
+                raise ValueError(messages['language_requires_release_notes'].format(key=k))
+        statuses[k] = value
     if 'product' in requested:
         if requested['product'] != 'other':
             raise ValueError(messages['product_only_other'])
@@ -296,13 +384,16 @@ def fill_properties(core, manifest, locale, chosen, requested):
     platform_parts = [locale_spec['platform_labels'][item]
                       for item in chosen if item.startswith('platforms/')]
     separator = locale_spec.get('list_separator', ', ')
-    values = {
-        k: (
-            words['standing_auth'].format(details=auth_details[k])
-            if k in auth_keys and v == 'standing' else words[v]
-        )
-        for k, v in statuses.items() if k != 'product'
-    }
+    values = {}
+    for k, v in statuses.items():
+        if k == 'product':
+            continue
+        if k in LANGUAGE_KEYS:
+            values[k] = words[v] if v == 'pending' else v
+        elif k in auth_keys and v == 'standing':
+            values[k] = words['standing_auth'].format(details=auth_details[k])
+        else:
+            values[k] = words[v]
     values.update(
         product=separator.join(product_parts) or words.get('other', words['pending']),
         platform=separator.join(platform_parts) or words['pending'],
@@ -333,12 +424,15 @@ def provenance_json(meta):
     return encoded.replace('<', '\\u003c').replace('>', '\\u003e')
 
 
-def assemble(root, manifest, locale, source, selected, omitted, properties):
+def assemble(root, manifest, locale, source, selected, omitted, properties,
+             omission_evidence=None):
     messages = messages_for(manifest, locale)
     if not re.fullmatch(r'[0-9a-f]{40}', source) or source == '0' * 40:
         raise ValueError(messages['invalid_source'])
     if locale not in manifest['locales']:
         raise ValueError(messages['unsupported_locale'])
+    cleaned_evidence = validate_omission_evidence(
+        manifest, omitted, omission_evidence, messages)
     chosen = choose(manifest, selected, omitted, messages)
     hashes = manifest['locales'][locale]['blobs']
     prefix = 'languages/' + locale + '/'
@@ -352,7 +446,7 @@ def assemble(root, manifest, locale, source, selected, omitted, properties):
         data = read_checked(root, prefix + name, hashes[name], messages)
         parts.append(data)
         evidence[name] = digest(data)
-    meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'areas': areas, 'auth_details': auth_details, 'source_sha256': evidence}
+    meta = {'source': source, 'locale': locale, 'selected': sorted(set(selected)), 'omitted': sorted(set(omitted)), 'modules': chosen, 'properties': statuses, 'areas': areas, 'auth_details': auth_details, 'omission_evidence': cleaned_evidence, 'source_sha256': evidence}
     payload = b'\n'.join(parts) + b'\n<!-- AI-Coding-Rules provenance: ' + provenance_json(meta).encode('ascii') + b' -->\n'
     return payload, dict(meta, output_sha256=digest(payload), output_bytes=len(payload))
 
@@ -388,8 +482,16 @@ def main():
                     lineno=exc.lineno, colno=exc.colno))
         else:
             props = {}
+        evidence = None
+        if 'omit-evidence' in options:
+            try:
+                evidence = json.loads(Path(options['omit-evidence']).read_text(encoding='utf-8-sig'))
+            except json.JSONDecodeError as exc:
+                raise ValueError(messages['invalid_omission_evidence_json'].format(
+                    lineno=exc.lineno, colno=exc.colno))
         payload, report = assemble(root, manifest, locale, options['source'],
-                                   options.get('select', []), options.get('omit', []), props)
+                                   options.get('select', []), options.get('omit', []),
+                                   props, evidence)
         if 'output' in options:
             with Path(options['output']).open('xb') as f:
                 f.write(payload)

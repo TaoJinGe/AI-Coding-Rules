@@ -62,7 +62,8 @@ class AssemblyTests(unittest.TestCase):
             with self.subTest(locale=locale):
                 self.assertEqual(set(spec['blobs']), {'RULES.md', 'AGENTS.md'} | {x + '.md' for x in MANIFEST['order']})
                 self.assertEqual(set(spec.get('scopes', {})),
-                                 {'seo', 'new_tab', 'readme', 'installer', 'updater', 'product', 'platform'})
+                                 {'seo', 'new_tab', 'readme', 'installer', 'updater', 'product', 'platform',
+                                  'ui_base_language', 'ui_fallback_language', 'release_notes_base_language'})
                 self.assertTrue(set(AUTH_KEYS) <= set(spec['rows']))
                 self.assertTrue({'unauthorized', 'one_time', 'standing', 'standing_auth', 'manual', 'linked'} <= set(spec['values']))
                 self.assertIn('{details}', spec['values']['standing_auth'])
@@ -176,13 +177,19 @@ class AssemblyTests(unittest.TestCase):
         for item in ('products/website', 'features/frontend', 'features/responsive',
                      'features/build', 'features/security', 'features/seo'):
             self.assertIn(item, report['modules'])
+        frontend_evidence = {'features/frontend': {
+            'kind': 'applicability',
+            'basis': 'The test profile intentionally has no user-facing frontend.',
+        }}
         out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'],
-                               ['features/frontend'], {})
+                               ['features/frontend'], {}, frontend_evidence)
         self.assertNotIn('features/frontend', report['modules'])
         self.assertIn('products/website', report['modules'])
         with self.assertRaises(ValueError):
             assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'],
-                     ['products/website'], {})
+                     ['products/website'], {},
+                     {'products/website': {'kind': 'applicability',
+                                           'basis': 'The test profile uses website features directly.'}})
 
     def test_property_defaults_and_scope(self):
         for locale in MANIFEST['locales']:
@@ -193,6 +200,14 @@ class AssemblyTests(unittest.TestCase):
                 out, report = assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [], {})
                 self.assertEqual(report['properties']['new_tab'], 'not_applicable')
                 self.assertEqual(report['properties']['readme'], 'disabled')
+                for key in ('ui_base_language', 'ui_fallback_language',
+                            'release_notes_base_language'):
+                    self.assertEqual(report['properties'][key], 'pending')
+                    language_row = next(line for line in out.decode('utf-8').splitlines()
+                                        if line.startswith('| ' + rows[key] + ' | '))
+                    language_fields = language_row.split('|')
+                    self.assertEqual(language_fields[2].strip(), words['pending'])
+                    self.assertEqual(language_fields[3].strip(), scopes[key])
                 readme_row = next(line for line in out.decode('utf-8').splitlines()
                                   if line.startswith('| ' + rows['readme'] + ' | '))
                 readme_fields = readme_row.split('|')
@@ -222,9 +237,79 @@ class AssemblyTests(unittest.TestCase):
                            if line.startswith('| ' + rows['readme'] + ' | '))
                 self.assertEqual(row.split('|')[2].strip(), words['partial'])
                 self.assertEqual(row.split('|')[3].strip(), 'Chinese and English only')
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE,
+                                       ['products/desktop', 'platforms/windows'], [],
+                                       {'ui_base_language': 'en', 'ui_fallback_language': 'en',
+                                        'release_notes_base_language': 'en'})
+                self.assertEqual(report['properties']['ui_base_language'], 'en')
+                self.assertEqual(report['properties']['ui_fallback_language'], 'en')
+                self.assertEqual(report['properties']['release_notes_base_language'], 'en')
+                for key in ('ui_base_language', 'ui_fallback_language',
+                            'release_notes_base_language'):
+                    row = next(line for line in out.decode('utf-8').splitlines()
+                               if line.startswith('| ' + rows[key] + ' | '))
+                    self.assertEqual(row.split('|')[2].strip(), 'en')
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE,
+                             ['products/desktop', 'platforms/windows'], [],
+                             {'ui_base_language': 'not a tag'})
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [],
+                             {'ui_base_language': 'en'})
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE, ['products/mcp'], [],
+                             {'release_notes': 'disabled', 'release_notes_base_language': 'en'})
         out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE,
                                ['products/desktop', 'platforms/windows'], [], {})
         self.assertEqual(report['properties']['new_tab'], 'pending')
+
+    def test_omission_evidence_gate_and_default_desktop_modules(self):
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                _, report = assemble(ROOT, MANIFEST, locale, SOURCE,
+                                     ['products/desktop', 'platforms/windows'], [], {})
+                for module in ('features/i18n', 'features/installer', 'features/updater'):
+                    self.assertIn(module, report['modules'])
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE,
+                             ['products/desktop', 'platforms/windows'], ['features/i18n'],
+                             {'ui_i18n': 'disabled'})
+                vague = {'features/i18n': {
+                    'kind': 'user_explicit',
+                    'basis': 'The user wants a small first version.',
+                    'quote': 'Make a small but real first version.',
+                }}
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE,
+                             ['products/desktop', 'platforms/windows'], ['features/i18n'],
+                             {'ui_i18n': 'disabled'}, vague)
+                evidence = {'features/i18n': {
+                    'kind': 'user_explicit',
+                    'basis': 'The user explicitly excluded localized product UI.',
+                    'quote': 'Do not include multilingual UI in this project.',
+                }}
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE,
+                                       ['products/desktop', 'platforms/windows'],
+                                       ['features/i18n'], {'ui_i18n': 'disabled'}, evidence)
+                self.assertNotIn('features/i18n', report['modules'])
+                self.assertEqual(report['omission_evidence'], evidence)
+                self.assertIn(b'"omission_evidence":', out)
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE,
+                             ['products/desktop', 'platforms/windows'], ['features/i18n'],
+                             {'ui_i18n': 'disabled'},
+                             {'features/updater': {'kind': 'applicability',
+                                                  'basis': 'No updater for this test.'}})
+                updater_evidence = {'features/updater': {
+                    'kind': 'platform_limit',
+                    'basis': 'The target store manages application updates.',
+                }}
+                _, report = assemble(ROOT, MANIFEST, locale, SOURCE,
+                                     ['products/desktop', 'platforms/windows'],
+                                     ['features/updater'], {'updater': 'disabled'},
+                                     updater_evidence)
+                self.assertNotIn('features/updater', report['modules'])
+                self.assertEqual(report['omission_evidence'], updater_evidence)
 
     def test_authorization_defaults(self):
         for locale in MANIFEST['locales']:
@@ -353,7 +438,8 @@ class AssemblyTests(unittest.TestCase):
 
     def test_cli_localized_help_and_errors(self):
         help_keys = ('help_locale', 'help_source', 'help_select', 'help_omit',
-                     'help_properties', 'help_output', 'help_verify', 'help_help')
+                     'help_omit_evidence', 'help_properties', 'help_output',
+                     'help_verify', 'help_help')
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
             properties = folder / 'properties.json'
@@ -526,6 +612,185 @@ class AssemblyTests(unittest.TestCase):
                     self.assertIn('features/i18n', report['modules'])
                     self.assertEqual(report['properties']['ui_i18n'], 'enabled')
 
+    def test_audit_regression_rule_anchors(self):
+        anchors = {
+            'zh-CN': [
+                ('RULES.md', '简单版、首版、MVP、小型软件或先做一点等范围描述不构成省略默认模块的授权'),
+                ('RULES.md', '每次接受新的实际开发任务'),
+                ('RULES.md', '包括 CLI、MCP、插件等产品关键词'),
+                ('RULES.md', '规则、代码地图、功能地图、todo、内部设计文档等开发者内部文档统一使用选定工作语言'),
+                ('RULES.md', 'ui_base_language'),
+                ('RULES.md', 'release_notes_base_language'),
+                ('features/i18n.md', '产品界面基准语言与回退语言由'),
+                ('features/i18n.md', '不自行假定中文'),
+                ('features/readme.md', 'README 顶部展示区的项目标题、简介及实际采用的徽章统一居中'),
+                ('features/readme.md', '内容变更先更新约定基准'),
+                ('features/readme.md', '各语言顶部语言导航统一居中'),
+                ('features/release.md', '发布说明国际化默认保留完整五语能力'),
+                ('features/release.md', '默认发布目标与客户端更新源为当前项目 GitHub Releases'),
+                ('features/installer.md', '安装成功后可靠记录实际安装位置'),
+                ('features/updater.md', '默认更新源为当前项目 GitHub 仓库的 GitHub Releases'),
+                ('features/updater.md', '“下载”按钮才变为“安装”按钮'),
+                ('features/updater.md', '下载完成不自动打开安装器、不自动退出软件、不自动执行安装'),
+                ('features/updater.md', '不将安装包提交到 Git 源码历史'),
+                ('products/desktop.md', '而不是占位按钮'),
+                ('platforms/windows.md', r'D:\Program Files (x86)\<软件名>'),
+                ('platforms/windows.md', '盘符下拉菜单'),
+                ('platforms/windows.md', r'E:\MyApps\Example'),
+                ('platforms/windows.md', '“启动软件”复选框'),
+                ('platforms/windows.md', '注册表、安装器记录、实际可执行文件位置'),
+                ('platforms/windows.md', '多个安装实例'),
+                ('features/readme.md', '正文正常左对齐'),
+                ('platforms/windows.md', '停止相关服务或硬件控制并恢复正常安全状态'),
+                ('platforms/windows.md', '并支持正常卸载'),
+                ('features/updater.md', '稳定版本安装包'),
+                ('features/updater.md', '区分更新包签名与系统代码签名'),
+                ('RULES.md', '安装路径、语言配置、发布/更新渠道及授权设置同样保留'),
+                ('features/release.md', '开发者可配置其他可信发布和更新渠道'),
+            ],
+            'en': [
+                ('RULES.md', 'are not authorization to omit defaults'),
+                ('RULES.md', 'On every new actual development task'),
+                ('RULES.md', 'including product keywords such as CLI, MCP or plugin'),
+                ('RULES.md', 'Rules, code maps, flow maps, todo and internal design documents use the selected developer working language'),
+                ('RULES.md', 'ui_base_language'),
+                ('RULES.md', 'release_notes_base_language'),
+                ('features/i18n.md', 'Product UI base and fallback languages are recorded by'),
+                ('features/i18n.md', 'do not assume Chinese'),
+                ('features/readme.md', 'Center the README hero display area'),
+                ('features/readme.md', 'When the base content changes'),
+                ('features/readme.md', 'center each language navigation'),
+                ('features/release.md', 'Release notes localization retains the full five-language capability'),
+                ('features/release.md', 'The default release target and client update source are the current project\'s GitHub Releases'),
+                ('features/installer.md', 'After installation, reliably record the actual install location'),
+                ('features/updater.md', 'The default update source is the current project\'s GitHub repository GitHub Releases'),
+                ('features/updater.md', 'only then the Download button becomes Install'),
+                ('features/updater.md', 'After download, do not automatically open the installer, exit the software or run installation'),
+                ('features/updater.md', 'never commit installers to Git history'),
+                ('products/desktop.md', 'not a placeholder button'),
+                ('platforms/windows.md', r'D:\Program Files (x86)\<software name>'),
+                ('platforms/windows.md', 'drive-letter drop-down'),
+                ('platforms/windows.md', r'E:\MyApps\Example'),
+                ('platforms/windows.md', '"Launch software" checkbox'),
+                ('platforms/windows.md', 'registry, installer records and actual executable location'),
+                ('platforms/windows.md', 'multiple installations, conflicting records'),
+                ('features/readme.md', 'keep body content left-aligned'),
+                ('platforms/windows.md', 'stop related services or hardware control and restore a safe state'),
+                ('platforms/windows.md', 'support normal uninstall'),
+                ('features/updater.md', 'stable installer'),
+                ('features/updater.md', 'distinguishing update-package signatures from system code signing'),
+                ('RULES.md', 'installation paths, language configuration, release/update channels and authorization settings are also preserved'),
+                ('features/release.md', 'the developer may configure other trusted release and update channels'),
+            ],
+            'zh-TW': [
+                ('RULES.md', '簡單版、首版、MVP、小型軟體或先做一點等範圍描述不構成省略預設模組的授權'),
+                ('RULES.md', '每次接受新的實際開發任務'),
+                ('RULES.md', '包括 CLI、MCP、外掛等產品關鍵詞'),
+                ('RULES.md', '規則、程式碼地圖、功能地圖、todo、內部設計文件等開發者內部文件統一使用選定工作語言'),
+                ('RULES.md', 'ui_base_language'),
+                ('RULES.md', 'release_notes_base_language'),
+                ('features/i18n.md', '產品介面基準語言與回退語言由'),
+                ('features/i18n.md', '不自行假定中文'),
+                ('features/readme.md', 'README 頂部展示區的專案標題、簡介及實際採用的徽章統一置中'),
+                ('features/readme.md', '內容變更先更新約定基準'),
+                ('features/readme.md', '各語言頂部語言導覽統一置中'),
+                ('features/release.md', '發布說明國際化預設保留完整五語能力'),
+                ('features/release.md', '預設發布目標與用戶端更新來源為目前專案 GitHub Releases'),
+                ('features/installer.md', '安裝成功後可靠記錄實際安裝位置'),
+                ('features/updater.md', '預設更新來源為目前專案 GitHub 儲存庫的 GitHub Releases'),
+                ('features/updater.md', '「下載」按鈕才變成「安裝」按鈕'),
+                ('features/updater.md', '下載完成不自動開啟安裝器、不自動結束軟體、不自動執行安裝'),
+                ('features/updater.md', '不將安裝包提交到 Git 原始碼歷史'),
+                ('products/desktop.md', '而不是佔位按鈕'),
+                ('platforms/windows.md', r'D:\Program Files (x86)\<軟體名稱>'),
+                ('platforms/windows.md', '磁碟機下拉選單'),
+                ('platforms/windows.md', r'E:\MyApps\Example'),
+                ('platforms/windows.md', '「啟動軟體」核取方塊'),
+                ('platforms/windows.md', '登錄檔、安裝器記錄、實際可執行檔位置'),
+                ('platforms/windows.md', '多個安裝實例'),
+                ('features/readme.md', '正文正常靠左對齊'),
+                ('platforms/windows.md', '停止相關服務或硬體控制並恢復正常安全狀態'),
+                ('platforms/windows.md', '支援正常解除安裝'),
+                ('features/updater.md', '穩定版本安裝包'),
+                ('features/updater.md', '區分更新包簽章與系統程式碼簽章'),
+                ('RULES.md', '安裝路徑、語言設定、發布/更新管道及授權設定同樣保留'),
+                ('features/release.md', '開發者可設定其他可信發布和更新管道'),
+            ],
+            'es': [
+                ('RULES.md', 'no autorizan a omitir valores predeterminados'),
+                ('RULES.md', 'En cada nueva tarea real de desarrollo'),
+                ('RULES.md', 'incluidos términos de producto como CLI, MCP o plugin'),
+                ('RULES.md', 'documentos de diseño interno usan el idioma de trabajo elegido'),
+                ('RULES.md', 'ui_base_language'),
+                ('RULES.md', 'release_notes_base_language'),
+                ('features/i18n.md', 'Los idiomas base y de reserva de la interfaz de producto se registran en'),
+                ('features/i18n.md', 'no asumas chino'),
+                ('features/readme.md', 'Centra el área principal del README'),
+                ('features/readme.md', 'Cuando cambie el contenido base'),
+                ('features/readme.md', 'centra la navegación superior de cada idioma'),
+                ('features/release.md', 'Las notas de release conservan por defecto la capacidad completa de cinco idiomas'),
+                ('features/release.md', 'El destino de release y la fuente de actualización del cliente predeterminados son GitHub Releases del proyecto actual'),
+                ('features/installer.md', 'Tras instalar, registra de forma fiable la ubicación real'),
+                ('features/updater.md', 'La fuente de actualización predeterminada son los GitHub Releases del repositorio GitHub del proyecto actual'),
+                ('features/updater.md', 'el botón Descargar solo entonces cambia a Instalar'),
+                ('features/updater.md', 'Al terminar la descarga no se abre automáticamente el instalador'),
+                ('features/updater.md', 'sin commitearlos al historial Git'),
+                ('products/desktop.md', 'no de un botón de relleno'),
+                ('platforms/windows.md', r'D:\Program Files (x86)\<nombre del software>'),
+                ('platforms/windows.md', 'menú desplegable'),
+                ('platforms/windows.md', r'E:\MyApps\Example'),
+                ('platforms/windows.md', 'casilla «Iniciar software»'),
+                ('platforms/windows.md', 'registro, los registros del instalador y la ubicación real del ejecutable'),
+                ('platforms/windows.md', 'varias instalaciones, registros en conflicto'),
+                ('features/readme.md', 'mantén el cuerpo alineado a la izquierda'),
+                ('platforms/windows.md', 'detén los servicios o el control de hardware relacionado y restaura un estado seguro'),
+                ('platforms/windows.md', 'admiten una desinstalación normal'),
+                ('features/updater.md', 'instalador de versión estable'),
+                ('features/updater.md', 'distinguiendo las firmas del paquete de actualización de la firma de código del sistema'),
+                ('RULES.md', 'rutas de instalación, la configuración de idioma, los canales de release/actualización y la configuración de autorización'),
+                ('features/release.md', 'el desarrollador puede configurar otros canales de release y actualización confiables'),
+            ],
+            'ja': [
+                ('RULES.md', '既定モジュール省略の承認にならない'),
+                ('RULES.md', '新しい実際の開発タスクを受け入れるたびに'),
+                ('RULES.md', 'CLI、MCP、プラグインなどの製品キーワード'),
+                ('RULES.md', 'ルール、コードマップ、フローマップ、todo、内部設計文書などの開発者向け内部文書'),
+                ('RULES.md', 'ui_base_language'),
+                ('RULES.md', 'release_notes_base_language'),
+                ('features/i18n.md', '製品UIの基準言語とフォールバック言語は'),
+                ('features/i18n.md', '中国語を前提にしない'),
+                ('features/readme.md', 'README の上部表示領域（プロジェクト名、紹介、実際に採用したバッジ）は中央揃え'),
+                ('features/readme.md', '基準内容を変更するときは先に合意した基準を更新'),
+                ('features/readme.md', '各言語の上部ナビゲーションを中央揃え'),
+                ('features/release.md', '多言語リリース説明は既定で完全な5言語能力を保持'),
+                ('features/release.md', '既定のリリース先とクライアントの更新元は現在のプロジェクトの GitHub Releases'),
+                ('features/installer.md', 'インストール成功後は実際のインストール位置'),
+                ('features/updater.md', '既定の更新元は現在のプロジェクトの GitHub リポジトリの GitHub Releases'),
+                ('features/updater.md', 'その後だけ「ダウンロード」ボタンが「インストール」へ変わる'),
+                ('features/updater.md', 'ダウンロード完了でインストーラーを自動起動せず、ソフトを自動終了せず、インストールを自動実行しない'),
+                ('features/updater.md', 'GitHub Release Assets'),
+                ('products/desktop.md', '飾りだけではない実際に動作するソフト内更新確認'),
+                ('platforms/windows.md', r'D:\Program Files (x86)\<ソフトウェア名>'),
+                ('platforms/windows.md', 'ドライブ文字ドロップダウン'),
+                ('platforms/windows.md', r'E:\MyApps\Example'),
+                ('platforms/windows.md', '「ソフトウェアを起動」チェックボックス'),
+                ('platforms/windows.md', 'レジストリ、インストーラーの記録、実行ファイルの実際の場所'),
+                ('platforms/windows.md', '複数インストール、記録の競合'),
+                ('features/readme.md', '本文は通常の左揃え'),
+                ('platforms/windows.md', '関連サービスまたはハードウェア制御を停止して安全な状態に復元'),
+                ('platforms/windows.md', '通常のアンインストールにも対応'),
+                ('features/updater.md', '安定版インストーラー'),
+                ('features/updater.md', '更新パッケージ署名とシステムコード署名を区別'),
+                ('RULES.md', 'インストールパス、言語設定、リリース/更新チャネル、承認設定も保持'),
+                ('features/release.md', '開発者は他の信頼できるリリース・更新チャネルを設定でき'),
+            ],
+        }
+        for locale, items in anchors.items():
+            for rel, needle in items:
+                with self.subTest(locale=locale, path=rel, needle=needle):
+                    text = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')
+                    self.assertIn(needle, text)
+
     def test_source_commit_integrity(self):
         self.assertEqual(SOURCE, head_commit())
         blob_count = 0
@@ -645,15 +910,28 @@ class AssemblyTests(unittest.TestCase):
                 'readme': 'partial',
                 'areas': {'readme': 'zh-CN and en only'},
             }), encoding='utf-8')
+            evidence = folder / 'omission-evidence.json'
+            evidence.write_text(json.dumps({'features/updater': {
+                'kind': 'user_explicit',
+                'basis': 'User explicitly excluded automatic updates for this test project.',
+                'quote': 'Do not include automatic updates in this version.',
+            }}), encoding='utf-8')
             command = [sys.executable, str(ROOT / 'bootstrap/assemble.py'), '--locale', 'en',
                        '--source', SOURCE, '--select', 'products/desktop',
-                       '--omit', 'features/updater', '--properties', str(properties)]
+                       '--omit', 'features/updater', '--omit-evidence', str(evidence),
+                       '--properties', str(properties)]
+            missing = subprocess.run(command[:command.index('--omit-evidence')] + command[command.index('--properties'):],
+                                     capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(missing.returncode, 1)
             result = subprocess.run(command + ['--output', str(path)], capture_output=True,
                                     text=True, encoding='utf-8')
             self.assertEqual(result.returncode, 0)
             report = json.loads(result.stdout)
             self.assertNotIn('features/updater', report['modules'])
             self.assertEqual(report['properties']['readme'], 'partial')
+            self.assertIn('omission_evidence', report)
+            self.assertEqual(report['omission_evidence']['features/updater']['kind'],
+                             'user_explicit')
             self.assertIn(b'zh-CN and en only', path.read_bytes())
             verified = subprocess.run(command + ['--verify', str(path)], capture_output=True)
             self.assertEqual(verified.returncode, 0)
@@ -695,7 +973,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '不新建无实际用途的目录'),
                 ('RULES.md', '不提前生成登录、支付或任何特定业务模块'),
                 ('RULES.md', '保留用户文件、设计目录及其占位文件'),
-                ('RULES.md', '后续开发出现新的产品类型、平台或专项能力时'),
+                ('RULES.md', '每次接受新的实际开发任务'),
                 ('RULES.md', '不虚构获取或验证结果'),
                 ('RULES.md', '同版本专项补齐授权'),
                 ('RULES.md', '注明上游仓库、当前版本及精确提交、允许补齐的模块及必要的属性状态、条件和有效期'),
@@ -711,8 +989,8 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '.gitattributes'),
                 ('features/release.md', '普通提交不构成发布或额外授权'),
                 ('RULES.md', '默认只生成所选语言的 README.md'),
-                ('RULES.md', '规则语言、对外文档（如项目README和发布说明）语言、产品界面语言相互独立决定'),
-                ('features/i18n.md', '本模块仅决定产品界面语言，不决定对外 README、发布说明或规则语言'),
+                ('RULES.md', '规则、代码地图、功能地图、todo、内部设计文档等开发者内部文档统一使用选定工作语言'),
+                ('features/i18n.md', '本模块仅决定面向终端用户的产品界面语言'),
                 ('features/readme.md', '派生项目默认只生成所选工作语言的 README.md'),
                 ('features/readme.md', '属性默认禁用'),
                 ('features/release.md', '不要求与 README 一致'),
@@ -738,7 +1016,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Do not create directories without real use.'),
                 ('RULES.md', 'never pre-create login, payments or any other business-specific module'),
                 ('RULES.md', 'preserve user files, design directories and their placeholder files'),
-                ('RULES.md', 'When later development introduces a new product type, platform or specialized capability'),
+                ('RULES.md', 'On every new actual development task'),
                 ('RULES.md', 'never fabricate fetch or verification results'),
                 ('RULES.md', 'same-version module-restoration authorization'),
                 ('RULES.md', 'stating the upstream repository, current version and exact commit, permitted modules and any necessary property states, conditions and validity period'),
@@ -760,10 +1038,10 @@ class AssemblyTests(unittest.TestCase):
                 ('products/extension.md', 'do not collect unrelated data'),
                 ('products/skill.md', 'applicability and non-applicability'),
                 ('products/data.md', 'Fix processing steps, dependencies and random seeds'),
-                ('platforms/windows.md', 'the fixed wizard order'),
+                ('platforms/windows.md', 'installer wizard uses this fixed order'),
                 ('RULES.md', 'by default generate only the selected-language README.md'),
-                ('RULES.md', 'rule language, public documentation languages (such as project README and release notes) and product UI languages are decided independently'),
-                ('features/i18n.md', 'This module governs product UI languages only; it does not set public README, release-note or rule languages'),
+                ('RULES.md', 'Rules, code maps, flow maps, todo and internal design documents use the selected developer working language'),
+                ('features/i18n.md', 'This module governs only the product UI languages for end users'),
                 ('features/readme.md', 'a derived project generates only README.md in the selected working language'),
                 ('features/readme.md', 'property defaults to disabled'),
                 ('features/release.md', 'does not have to match README'),
@@ -790,7 +1068,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'No crees directorios sin uso real.'),
                 ('RULES.md', 'no precrees autenticación, pagos ni módulos concretos.'),
                 ('RULES.md', 'Conserva archivos del usuario, directorios de diseño y sus archivos de marcador'),
-                ('RULES.md', 'Cuando el desarrollo posterior introduzca un nuevo tipo de producto, plataforma o capacidad especializada'),
+                ('RULES.md', 'En cada nueva tarea real de desarrollo'),
                 ('RULES.md', 'nunca inventes resultados de obtención o verificación'),
                 ('RULES.md', 'restauración de módulos de la misma versión'),
                 ('RULES.md', 'indicando repositorio upstream, versión actual y commit exacto, módulos permitidos y los estados de propiedad necesarios, condiciones y periodo de validez'),
@@ -816,11 +1094,11 @@ class AssemblyTests(unittest.TestCase):
                 ('products/skill.md', 'aplicabilidad y no aplicabilidad'),
                 ('products/ai.md', 'aceptación del respaldo'),
                 ('products/data.md', 'Fija pasos de procesamiento, dependencias y semillas'),
-                ('platforms/windows.md', 'el orden fijo del asistente'),
-                ('platforms/windows.md', 'Si ambas no están disponibles, usa una unidad fija local apta y escribible; si ninguna está disponible, informa del error.'),
+                ('platforms/windows.md', 'sigue este orden fijo'),
+                ('platforms/windows.md', 'si ninguna es utilizable'),
                 ('RULES.md', 'por defecto genera solo README.md en el idioma seleccionado'),
-                ('RULES.md', 'el idioma de las reglas, los idiomas de la documentación pública (como README del proyecto y notas de release) y los idiomas de la interfaz de producto se deciden de forma independiente'),
-                ('features/i18n.md', 'Este módulo rige solo los idiomas de la interfaz de producto; no determina los idiomas de README público, notas de release ni reglas'),
+                ('RULES.md', 'Las reglas, los mapas de código y flujo, el todo y los documentos de diseño interno usan el idioma de trabajo elegido por el desarrollador'),
+                ('features/i18n.md', 'Este módulo rige solo los idiomas de la interfaz de producto para usuarios finales'),
                 ('features/readme.md', 'un proyecto derivado genera solo README.md en el idioma de trabajo seleccionado'),
                 ('features/readme.md', 'está desactivada por defecto'),
                 ('features/release.md', 'no tiene que coincidir con README'),
@@ -845,7 +1123,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '実用途のないディレクトリを作らない'),
                 ('RULES.md', 'ログイン、決済等の特定機能モジュールを事前作成しない'),
                 ('RULES.md', '利用者ファイル、設計ディレクトリとそのプレースホルダーファイルを保持'),
-                ('RULES.md', '後続の開発で新しい製品種別、プラットフォーム、専門能力が現れたとき'),
+                ('RULES.md', '新しい実際の開発タスクを受け入れるたびに'),
                 ('RULES.md', '取得結果や検証結果を捏造してはならず'),
                 ('RULES.md', '同版モジュール復元承認'),
                 ('RULES.md', '上流リポジトリ、現在の版と正確なcommit、許可するモジュールと必要な属性状態、条件、有効期間を明記'),
@@ -871,10 +1149,10 @@ class AssemblyTests(unittest.TestCase):
                 ('products/mcp.md', '切断と再接続'),
                 ('products/embedded.md', 'ファームウェア更新のロールバック'),
                 ('products/data.md', '処理手順、依存、乱数シードを適用時に固定して再現可能にし'),
-                ('platforms/windows.md', 'ウィザード順序は固定で'),
+                ('platforms/windows.md', 'インストーラーは固定順序'),
                 ('RULES.md', '既定では選択言語の README.md のみ生成'),
-                ('RULES.md', 'ルール言語、公開文書（プロジェクトREADMEやリリースノートなど）の言語、製品UIの言語は独立に決定'),
-                ('features/i18n.md', '本モジュールは製品UIの言語だけを定め、公開README、リリースノート、ルール言語は決定しない'),
+                ('RULES.md', 'ルール、コードマップ、フローマップ、todo、内部設計文書などの開発者向け内部文書'),
+                ('features/i18n.md', '本モジュールはエンドユーザー向け製品UIの言語だけを定め'),
                 ('features/readme.md', '派生プロジェクトは既定で選択した作業言語の README.md のみを生成'),
                 ('features/readme.md', '属性の既定は無効'),
                 ('features/release.md', 'README と一致する必要はなく'),
@@ -895,7 +1173,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '不建無用途目錄'),
                 ('RULES.md', '不預建登入、付款或任何特定功能模組'),
                 ('RULES.md', '保留使用者檔案、設計目錄及其佔位檔案'),
-                ('RULES.md', '後續開發出現新的產品類型、平台或專項能力時'),
+                ('RULES.md', '每次接受新的實際開發任務'),
                 ('RULES.md', '不虛構取得或驗證結果'),
                 ('RULES.md', '同版本專項補齊授權'),
                 ('RULES.md', '註明上游儲存庫、目前版本及確切提交、允許補齊的模組及必要的屬性狀態、條件和有效期'),
@@ -912,11 +1190,11 @@ class AssemblyTests(unittest.TestCase):
                 ('features/release.md', '一般提交不構成發布或額外授權'),
                 ('products/skill.md', '適用與不適用範圍'),
                 ('products/extension.md', '禁止無關蒐集'),
-                ('platforms/windows.md', '安裝精靈順序固定'),
-                ('platforms/windows.md', '升級預設沿用舊路徑'),
+                ('platforms/windows.md', '安裝精靈固定順序'),
+                ('platforms/windows.md', '預設沿用該位置'),
                 ('RULES.md', '預設只產生所選語言的 README.md'),
-                ('RULES.md', '規則語言、對外文件（如專案README與發布說明）語言、產品介面語言相互獨立決定'),
-                ('features/i18n.md', '本模組僅決定產品介面語言，不決定對外 README、發布說明或規則語言'),
+                ('RULES.md', '規則、程式碼地圖、功能地圖、todo、內部設計文件等開發者內部文件統一使用選定工作語言'),
+                ('features/i18n.md', '本模組僅決定面向終端使用者的產品介面語言'),
                 ('features/readme.md', '派生專案預設只產生所選工作語言的 README.md'),
                 ('features/readme.md', '屬性預設停用'),
                 ('features/release.md', '不要求與 README 一致'),

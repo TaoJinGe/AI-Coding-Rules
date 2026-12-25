@@ -1,6 +1,6 @@
 # Project instructions — AI Coding Rules
 
-<!-- AI Coding Rules v2.6.2 | locale: en | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6.2 -->
+<!-- AI Coding Rules v2.6.3-candidate | locale: en | initialized rules | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
 - Before editing read docs/RULES.md sections 0–8 and applicable assembled modules; add needed modules only under separate authorization from a trusted source per 1.3. If rules are missing/incomplete, stop and report; never invent replacements.
 - At first development in a new session, independent new task, rule change, observable context compaction, recovery or uncertain recall, reread this entry and mandatory/applicable rules, restore relevant todo; review relevant original rules before major changes and acceptance. Do not mechanically reread everything within one continuous task (section 1).
 - Upstream: https://github.com/TaoJinGe/AI-Coding-Rules. Check or upgrade development rules only on explicit request, using the independent upgrade process in docs/RULES.md section 1; preserve project properties/customizations, no reinitialization, business edits or automatic commit/push.

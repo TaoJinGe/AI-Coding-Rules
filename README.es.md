@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.2</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3 candidate · v2.6.2 stable</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.2 conserva las reglas, la autorización y los mecanismos de ensamblaje de v2.6.1 y corrige el idioma predeterminado del README en proyectos derivados: por defecto solo se genera README.md en el idioma seleccionado y los idiomas adicionales solo se generan cuando se solicitan explícitamente; también conserva los README en cinco idiomas de la plantilla y la compatibilidad con proyectos existentes, y refuerza el aislamiento entre inicialización y desarrollo de negocio y la cobertura de pruebas.
+La versión candidata v2.6.3 conserva las reglas, la autorización y los mecanismos de ensamblaje de v2.6.2. Corrige la omisión de módulos predeterminados, la falta de detección de módulos especializados posteriores, la pérdida de requisitos de formato/traducción del README y problemas de idioma base; añade validación estricta de selección de módulos y propiedades de idioma, y completa el asistente de instalación de Windows, la detección de la ubicación de instalación y las reglas de actualización dentro de la aplicación. No es un release formal.
 
 ## Empieza aquí
 

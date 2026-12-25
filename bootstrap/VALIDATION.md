@@ -5,12 +5,12 @@
 - v2.5 基线：`4b056849be900cc173a9557720b3114931385bfb`（v2.5 的 main 和 tag）。
 - v2.6 正式发布：提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`，tag `v2.6`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6>。
 - v2.6.1 正式发布：提交 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`，tag `v2.6.1`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.1>。正式发布提交已合并 `main`。
-- 当前发布分支：`fix/v2.6.2-readme-default`，起点为 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`。
-- 远程分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.2-readme-default>。
-- 当前版本标记：`AI Coding Rules v2.6.2`、manifest `v2.6.2`、`release: v2.6.2`。
-- 当前状态：**正式发布提交**。最终独立复审通过并取得正式发布授权；`main`、候选分支、tag `v2.6.2` 与 GitHub Release 指向本次提交。
-- v2.6.2 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.2>。
-- 本记录使用简体中文，保留 v2.6 与 v2.6.1 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.2 候选开发、独立复审修复、最终真实 AI 复测与正式发布结果。
+- v2.6.2 正式发布：提交 `42acefc524480b07cd8d35001e6bd70082671e71`，tag `v2.6.2`，v2.6.2 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.2>。正式发布提交由 `fix/v2.6.2-readme-default` 合并至 `main`。
+- 当前修复分支：`fix/v2.6.3-audit-fixes`，起点为 `bfd7ec71f7e5101723a5c355cfeb81772cd59db5`（v2.6.2 正式发布后的验证记录勘误提交）。
+- 远程候选分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.3-audit-fixes>。
+- 当前版本标记：`AI Coding Rules v2.6.3-candidate`、manifest `v2.6.3-candidate`、`release: pending`。
+- 当前状态：**候选修复分支**。已按 v2.6.2 独立测试审计报告完成集中修复；未合并 `main`、未创建 tag 或 Release，等待独立复审。
+- 本记录使用简体中文，保留 v2.6、v2.6.1 与 v2.6.2 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.3 候选审计修复。
 
 ## 一、v2.6 独立审查、修复与复审
 
@@ -160,6 +160,18 @@
 - **其他未验证事项**：最终复测为中文会话；最终候选 `6630cc2` 未重新运行英文真实 AI 会话；非英语主语言多语 README、v2.6.1 五语 README 项目升级和本地模式措辞由本地确定性回归测试覆盖，未以真实 AI 重新验证；真实断网注入、跨 Agent/跨模型及 Windows `autocrlf=true` 等历史未覆盖项仍未完成，本记录不将其标记为通过。
 - **正式发布元数据**：根入口、五语 RULES/AGENTS、五语根 README 徽章与介绍、manifest 和本记录已从候选标记统一切换为 `v2.6.2` / `release: v2.6.2`；190 个语言文件 blob 哈希已重新计算，正式发布元数据一致性检查通过。正式发布提交合并并推送 `main`，创建 tag `v2.6.2` 及正式 GitHub Release；Release 沿用五语折叠排版，无安装包或下载附件，历史版本保留。
 
+### v2.6.3 候选集中修复（当前分支）
+
+- **依据与基线**：以 v2.6.2 正式发布 `42acefc`、审计时的 `main`（含 v2.6.2 发布后验证记录勘误 `bfd7ec7`）及《ACR-v2.6.2-独立测试审计报告-20261225.md》为依据。审计报告的 P1-1（真实 AI 擅自省略桌面默认模块）、P1-2（后续 CLI 追加漏检 `products/cli`）、P2-1（README 旧维护条款意外丢失）、P2-2（发布说明固定简体中文基准）和 P2-3（发布 tag 的当前结论过时）均已逐项核对；v2.6.2 发布后的验证记录勘误已包含在当前候选基线中。
+- **默认模块选择硬门禁**：五语 RULES 与初始化指南明确产品类型确定后必须完整采用 manifest 默认模块及依赖，简单版、首版、MVP、小型软件等范围描述不是省略授权；只有用户明确排除或有可证实、记录的适用性/平台限制例外才可排除。组装器新增 `--omit-evidence`：每个 `--omit` 模块都要求 {kind, basis}（用户明确排除另需 quote）的 JSON 依据，校验类型、非空/长度/控制字符、用户原文明确排除措辞、缺失/额外模块对应关系，并把依据写入 provenance 和接入 todo；未提供依据或仅以“小版本”为理由会被拒绝。新增确定性测试覆盖默认 desktop/windows 完整模块集、遗漏证据拒绝/接受和 CLI 证据文件路径。
+- **后续开发与专项恢复**：五语 RULES 要求在每次接受新实际开发任务时先对照 manifest 检查已安装规则覆盖，特别包含 CLI、MCP、插件等产品关键词；缺少模块时必须在相关业务开发前暂停并取得同版本专项补齐授权。保留未确定产品类型时仅初始化通用规则、清理全部无用模板的能力。新增连续多次恢复测试：先通用初始化，再依次追加 desktop、MCP、CLI；每一步验证模块集合、默认值、来源记录、授权、语言/基准属性、自定义规则与章节唯一性，并保留既有重复追加、获取失败、版本/哈希错误、授权不足和冲突处理测试。
+- **README 版式与同步恢复**：五语 `features/readme.md` 恢复 v2.6.1 中误删的维护要求，并明确顶部标题、简介与徽章统一居中、正文左对齐；单语不显示语言导航；多语导航居中、当前语言加粗、有效相对链接可互切；只维护选定语言，基准变更先更新基准再同步译文，检查功能/安装/使用/配置/安全说明、翻译遗漏与链接；不覆盖用户自定义排版与内容。新增语义锚点覆盖恢复条款，既有五种主语言多语测试与旧项目兼容测试继续通过。
+- **开发者语言与产品语言分离**：新增 manifest 属性 `ui_base_language`、`ui_fallback_language`、`release_notes_base_language`（默认 pending，接受有效语言标签），写入属性表与五语 RULES/指南/README；产品界面基准与回退、发布说明基准由开发者需求和产品实际决定，不强制简体中文，也不强制等于开发者工作语言。五语 `features/i18n.md` 明确内部规则、代码/功能地图、todo、内部设计使用工作语言，不套用产品国际化；可安装软件默认完整五语、匹配系统语言、回退和手动切换记忆保持。五语 `features/release.md` 将发布说明默认五语能力与基准语言解耦，并记录默认当前项目 GitHub Releases 发布/更新源与自定义可信源、来源一致性、不硬编码上游。
+- **Windows 安装与软件内更新规范**：五语 `platforms/windows.md` 完善固定四步向导、首步语言选择与升级保留、D 盘/C 盘默认路径、实际可用固定磁盘下拉、自定义目录校验、安全退出与失败恢复、完成页默认启动和提权边界；并补充注册表/安装器记录/实际可执行文件位置、更新安装器传递验证原安装位置、首次自定义目录升级沿用、避免重复安装及安全迁移。`features/installer.md` 补充通用安装位置记录和升级沿用；`features/updater.md` 完善当前项目 GitHub Releases 默认更新源、自定义可信源、五阶段下载/校验/安装状态机、不得下载后自动安装、平台/架构/签名校验、失败保留和发布资产流程；`products/desktop.md` 明确实际可用的软件内更新不是占位按钮。Windows 专属路径与流程未套用于其他平台。
+- **规则追溯**：对照 v2.5、v2.6.1、v2.6.2 与独立审计报告，确认保留已验证的架构、授权和核心规则；将 v2.6.2 意外删除的 README 维护要求恢复，将固定简体中文发布说明基准修正为可记录基准，保留 v2.6.2 默认单语 README 与旧项目命名兼容等有意调整；未删除与本次需求无关的旧版有效要求。
+- **本轮验证**：`python -B bootstrap/test_assemble.py` **31 项通过**（含 `test_omission_evidence_gate_and_default_desktop_modules`、`test_audit_regression_rule_anchors`），`python -B bootstrap/test_workflow.py` **14 项通过**（含 `test_sequential_generic_init_then_desktop_mcp_cli_modules`）；190 个语言文件 blob 哈希已重新计算。上述为本地静态规则检查与确定性程序测试，不代表 v2.6.3 已执行真实 AI 或真实安装器/更新器测试。
+- **未验证事项**：本轮未运行 v2.6.3 的真实 AI 隔离测试；未构建或运行真实 Windows 安装包/安装向导、软件内更新 UI、签名发布、实际下载/校验/安装/回滚端到端流程。Windows 与 updater 规则只完成静态语义锚点与结构一致性验证，不能替代实际软件运行证据；v2.6.2 已披露的真实断网、跨模型/跨 Agent、Windows `autocrlf=true` 和母语逐句审校限制继续保留。候选分支未合并 `main`、未创建 tag 或 Release。
+
 ## 六、模板分发范围与模板文件必要性评估
 
 - 本记录继续保留在 `bootstrap/VALIDATION.md`，原因如下：
@@ -181,9 +193,9 @@
 - 合成 v2.7 升级 fixture 不是真实上游发布；真实项目遇到来源边界合并冲突时仍须报告并确认。
 - `test_workflow.py` 与 `test_assemble.py` 超过规则文档建议的拆分规模；发布时记录的无 CI、无分支保护及发布提交未签名等维护风险仍需关注。永久测试需要完整 Git 历史。
 - 仍可改进但本轮未扩展的项目：provenance 中的 manifest/assembler 摘要、明确的 v2.5 → v2.6 属性联动说明。
+- v2.6.3 候选尚未运行真实 AI 隔离测试；Windows 安装向导、安装位置识别、软件内更新、签名发布和实际下载/校验/安装/回滚端到端运行均未执行。Windows/updater 规则仅完成静态语义验证，五语翻译仅做结构与语义锚点检查，未请五语母语者逐句审校。
+- v2.6.3 候选未合并 `main`、未创建 tag 或 Release；仍需独立复审及后续正式发布授权。
 
 ## 八、当前结论
 
-v2.6.2 已正式发布，版本标记为 `v2.6.2` / `release: v2.6.2`。模板保留五语规则库和文档，派生项目默认仅生成所选语言的 README.md，标准初始化保留九个文件；初始化与业务开发严格隔离，并保留旧项目 README 兼容性和仅本地模式例外。最终候选独立复审及中文真实 AI 复测通过；正式发布记录显示组装测试 29 项、流程测试 13 项及正式发布元数据一致性检查通过，190 个语言文件 blob 哈希已重新计算。未验证事项见第七节，不将确定性模拟等同于真实 AI 验证。
-
-本次发布后的文档勘误仅更新验证记录的历史状态与当前结论，不改变规则、组装器、测试或正式发布快照；未重新运行测试。
+v2.6.2 仍是最新正式发布版本（提交 `42acefc524480b07cd8d35001e6bd70082671e71`，tag `v2.6.2`）。当前候选分支 `fix/v2.6.3-audit-fixes` 基于 `main` 的验证记录勘误提交 `bfd7ec71f7e5101723a5c355cfeb81772cd59db5`，版本标记为 `v2.6.3-candidate` / `release: pending`，已完成审计报告 P1/P2 修复；候选永久测试为组装测试 31 项、工作流测试 14 项通过，190 个语言文件 blob 哈希已重新计算，候选正式发布元数据一致性检查通过。候选尚未合并 `main`、未创建 v2.6.3 tag 或 Release；真实 AI、真实安装器和真实更新流程未执行，详见第七节。v2.6.2 正式发布后的 VALIDATION 勘误已在当前基线中，未移动 v2.6.2 tag 或 Release。
