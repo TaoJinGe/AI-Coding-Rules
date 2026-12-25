@@ -16,7 +16,7 @@
 
 ---
 
-The v2.6.3 candidate retains the v2.6.2 rules, authorization and assembly mechanisms. It fixes audit-reported omission of default modules, missed later specialized modules, lost README layout/translation requirements and language-base issues; adds hard module-selection validation and language properties; and completes the Windows installer wizard, install-location detection and in-app update rules. It is not a formal release.
+v2.6.3 candidate retains v2.6.2 rules, authorization and assembly mechanisms and fixes audit-reported module-selection, later specialized-module coverage, README legacy clauses, language tags and base-language issues. The program checks only module structure, optional-default closure, omission-attestation fields and BCP 47 well-formed syntax; it cannot prove quote authenticity or semantic authorization, and ambiguity requires explicit user confirmation by the AI with an auditable record for human review. It also completes the Windows installer wizard, install-location detection and in-app update rules. It is not a formal release.
 
 ## Get started
 

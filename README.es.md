@@ -16,7 +16,7 @@
 
 ---
 
-La versión candidata v2.6.3 conserva las reglas, la autorización y los mecanismos de ensamblaje de v2.6.2. Corrige la omisión de módulos predeterminados, la falta de detección de módulos especializados posteriores, la pérdida de requisitos de formato/traducción del README y problemas de idioma base; añade validación estricta de selección de módulos y propiedades de idioma, y completa el asistente de instalación de Windows, la detección de la ubicación de instalación y las reglas de actualización dentro de la aplicación. No es un release formal.
+La versión candidata v2.6.3 conserva las reglas, la autorización y los mecanismos de ensamblaje de v2.6.2 y corrige problemas informados por la auditoría en selección de módulos, cobertura de módulos especializados posteriores, cláusulas heredadas del README, etiquetas de idioma e idiomas base. El programa solo comprueba estructura de módulos, cierre opcional de valores predeterminados, campos de la atestación de exclusión y sintaxis bien formada BCP 47; no puede probar autenticidad de citas ni autorización semántica, y la ambigüedad exige confirmación explícita del usuario por la IA con un registro auditable para revisión humana. También completa el asistente de instalación de Windows, la detección de ubicación y las reglas de actualización en la aplicación. No es un release formal.
 
 ## Empieza aquí
 

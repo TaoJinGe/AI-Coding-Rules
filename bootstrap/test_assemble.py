@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 
-from assemble import assemble, blob_hash, choose, digest, read_checked
+import assemble as assembler_module
+from assemble import assemble, blob_hash, choose, digest, read_checked, valid_language_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = json.loads((ROOT / 'bootstrap/manifest.json').read_text(encoding='utf-8'))
@@ -84,9 +85,6 @@ class AssemblyTests(unittest.TestCase):
     def test_profiles(self):
         cases = [
             [],
-            ['platforms/linux'],
-            ['platforms/windows', 'platforms/macos'],
-            ['features/updater'],
             ['products/desktop', 'platforms/windows'],
             ['products/desktop', 'platforms/macos'],
             ['products/mobile', 'platforms/android'],
@@ -95,7 +93,6 @@ class AssemblyTests(unittest.TestCase):
             ['products/mcp'],
             ['products/skill'],
             ['products/website', 'products/desktop', 'platforms/windows', 'platforms/macos'],
-            ['features/build', 'features/security', 'platforms/linux'],
             ['features/seo'],
         ]
         for locale in MANIFEST['locales']:
@@ -178,8 +175,10 @@ class AssemblyTests(unittest.TestCase):
                      'features/build', 'features/security', 'features/seo'):
             self.assertIn(item, report['modules'])
         frontend_evidence = {'features/frontend': {
-            'kind': 'applicability',
-            'basis': 'The test profile intentionally has no user-facing frontend.',
+            'kind': 'user_explicit',
+            'basis': 'User explicitly confirmed excluding the optional frontend for this backend-only fixture.',
+            'quote': 'I confirm: exclude the frontend from this backend-only fixture.',
+            'confirmed': True,
         }}
         out, report = assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'],
                                ['features/frontend'], {}, frontend_evidence)
@@ -187,9 +186,7 @@ class AssemblyTests(unittest.TestCase):
         self.assertIn('products/website', report['modules'])
         with self.assertRaises(ValueError):
             assemble(ROOT, MANIFEST, 'zh-CN', SOURCE, ['features/seo'],
-                     ['products/website'], {},
-                     {'products/website': {'kind': 'applicability',
-                                           'basis': 'The test profile uses website features directly.'}})
+                     ['products/website'], {})
 
     def test_property_defaults_and_scope(self):
         for locale in MANIFEST['locales']:
@@ -264,45 +261,100 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(report['properties']['new_tab'], 'pending')
 
     def test_omission_evidence_gate_and_default_desktop_modules(self):
+        self.assertFalse(hasattr(assembler_module, 'EXPLICIT_EXCLUSION_MARKERS'))
+        ambiguous_quotes = [
+            'I do not know whether to include the updater.',
+            'No problem adding the updater if you think it is needed.',
+            '要不要安装器或自动更新我还没决定。',
+            'I do not know whether to include the installer or automatic updater.',
+        ]
         for locale in MANIFEST['locales']:
             with self.subTest(locale=locale):
                 _, report = assemble(ROOT, MANIFEST, locale, SOURCE,
                                      ['products/desktop', 'platforms/windows'], [], {})
                 for module in ('features/i18n', 'features/installer', 'features/updater'):
                     self.assertIn(module, report['modules'])
+                # Generic initialization without a determined product stays valid.
+                out, report = assemble(ROOT, MANIFEST, locale, SOURCE, [], [], {})
+                self.assertEqual(report['modules'], MANIFEST['required'])
+                self.assertEqual(report['properties']['product'], 'other')
+                self.assertEqual(report['omission_evidence'], {})
+                self.assertIn(b'"omission_evidence":{}', out)
+                # Capability/platform modules cannot be selected without a product.
+                for picks in (
+                    ['platforms/windows'],
+                    ['platforms/linux'],
+                    ['features/build', 'features/security', 'platforms/linux'],
+                    ['features/updater'],
+                    ['features/frontend', 'features/build', 'features/security', 'platforms/windows'],
+                ):
+                    with self.subTest(locale=locale, productless=picks):
+                        with self.assertRaises(ValueError):
+                            assemble(ROOT, MANIFEST, locale, SOURCE, picks, [], {})
+                        with self.assertRaises(ValueError):
+                            assemble(ROOT, MANIFEST, locale, SOURCE, picks, [], {'product': 'other'})
                 with self.assertRaises(ValueError):
                     assemble(ROOT, MANIFEST, locale, SOURCE,
                              ['products/desktop', 'platforms/windows'], ['features/i18n'],
                              {'ui_i18n': 'disabled'})
-                vague = {'features/i18n': {
-                    'kind': 'user_explicit',
-                    'basis': 'The user wants a small first version.',
-                    'quote': 'Make a small but real first version.',
-                }}
+                # Self-attested applicability/platform-limit reasons are not authorization.
+                for kind in ('applicability', 'platform_limit'):
+                    with self.subTest(locale=locale, rejected_kind=kind):
+                        with self.assertRaises(ValueError):
+                            assemble(
+                                ROOT, MANIFEST, locale, SOURCE,
+                                ['products/desktop', 'platforms/windows'], ['features/i18n'],
+                                {'ui_i18n': 'disabled'},
+                                {'features/i18n': {
+                                    'kind': kind,
+                                    'basis': 'Pretend this module is inapplicable.',
+                                    'quote': 'The project does not need this module.',
+                                    'confirmed': True,
+                                }})
+                # Meaningless one-character basis is rejected by structure/length.
                 with self.assertRaises(ValueError):
-                    assemble(ROOT, MANIFEST, locale, SOURCE,
-                             ['products/desktop', 'platforms/windows'], ['features/i18n'],
-                             {'ui_i18n': 'disabled'}, vague)
-                evidence = {'features/i18n': {
+                    assemble(
+                        ROOT, MANIFEST, locale, SOURCE,
+                        ['products/desktop', 'platforms/windows'], ['features/i18n'],
+                        {'ui_i18n': 'disabled'},
+                        {'features/i18n': {
+                            'kind': 'user_explicit',
+                            'basis': 'x',
+                            'quote': 'Do not include multilingual UI in this project.',
+                            'confirmed': True,
+                        }})
+                # The old keyword-era attestation lacks confirmed=true; those quotes
+                # are not accepted as authorization here. Semantic judgment remains
+                # with the AI/human review, not this structural program.
+                for quote in ambiguous_quotes:
+                    with self.subTest(locale=locale, ambiguous=quote):
+                        with self.assertRaises(ValueError):
+                            assemble(
+                                ROOT, MANIFEST, locale, SOURCE,
+                                ['products/desktop', 'platforms/windows'], ['features/updater'],
+                                {'updater': 'disabled'},
+                                {'features/updater': {
+                                    'kind': 'user_explicit',
+                                    'basis': 'Explicit confirmation of excluding the updater is required.',
+                                    'quote': quote,
+                                }})
+                explicit = {'features/i18n': {
                     'kind': 'user_explicit',
-                    'basis': 'The user explicitly excluded localized product UI.',
-                    'quote': 'Do not include multilingual UI in this project.',
+                    'basis': 'User explicitly confirmed excluding localized product UI after explanation.',
+                    'quote': 'I explicitly confirm: exclude localized product UI from this project.',
+                    'confirmed': True,
                 }}
                 out, report = assemble(ROOT, MANIFEST, locale, SOURCE,
                                        ['products/desktop', 'platforms/windows'],
-                                       ['features/i18n'], {'ui_i18n': 'disabled'}, evidence)
+                                       ['features/i18n'], {'ui_i18n': 'disabled'}, explicit)
                 self.assertNotIn('features/i18n', report['modules'])
-                self.assertEqual(report['omission_evidence'], evidence)
+                self.assertEqual(report['omission_evidence'], explicit)
                 self.assertIn(b'"omission_evidence":', out)
-                with self.assertRaises(ValueError):
-                    assemble(ROOT, MANIFEST, locale, SOURCE,
-                             ['products/desktop', 'platforms/windows'], ['features/i18n'],
-                             {'ui_i18n': 'disabled'},
-                             {'features/updater': {'kind': 'applicability',
-                                                  'basis': 'No updater for this test.'}})
                 updater_evidence = {'features/updater': {
-                    'kind': 'platform_limit',
-                    'basis': 'The target store manages application updates.',
+                    'kind': 'user_explicit',
+                    'basis': 'User explicitly confirmed excluding the updater after reviewing its impact.',
+                    'quote': 'I explicitly confirm: omit the updater from this desktop project.',
+                    'confirmed': True,
                 }}
                 _, report = assemble(ROOT, MANIFEST, locale, SOURCE,
                                      ['products/desktop', 'platforms/windows'],
@@ -310,6 +362,50 @@ class AssemblyTests(unittest.TestCase):
                                      updater_evidence)
                 self.assertNotIn('features/updater', report['modules'])
                 self.assertEqual(report['omission_evidence'], updater_evidence)
+                # Omitting a module outside the selected product defaults is rejected.
+                with self.assertRaises(ValueError):
+                    assemble(ROOT, MANIFEST, locale, SOURCE,
+                             ['products/mcp'], ['features/updater'], {}, updater_evidence)
+
+    def test_bcp47_language_tag_validation(self):
+        valid = [
+            'en', 'en-US', 'zh-Hant-TW', 'es-419', 'de-CH-1901',
+            'sl-rozaj-biske', 'en-US-u-ca-gregory', 'en-a-bbb-x-a-ccc',
+            'en-x-private', 'x-private', 'i-klingon', 'en-GB-oed',
+            'zh-min-nan',
+            # BCP 47 allows a 5-8 alphanumeric variant, so this is well-formed
+            # syntax even though it is not an IANA-registered variant.
+            'en-12345678',
+            # No arbitrary total-length cap and multiple valid extensions.
+            'en-12345678-23456789-u-ca-gregory-co-phonebk-x-private',
+            # Syntax is validated, not registry membership.
+            'zz-ZZ',
+        ]
+        invalid = [
+            'en-a', 'en-1', 'en-a-foo-a-bar', 'en-a-foo-A-bar', 'en-',
+            'en--US', 'en-u', 'en-x', 'x', 'en-a-b', 'en-123456789',
+            'en-abcdefghi', '123', 'en_US', 'en-US-', 'en-u-ca-u-nu',
+            'i-unknown', 'en-a-123456789',
+        ]
+        for tag in valid:
+            with self.subTest(valid_tag=tag):
+                self.assertTrue(valid_language_tag(tag))
+        for tag in invalid:
+            with self.subTest(invalid_tag=tag):
+                self.assertFalse(valid_language_tag(tag))
+        for locale in MANIFEST['locales']:
+            with self.subTest(locale=locale):
+                for tag in ('en-12345678', 'zh-Hant-TW', 'en-US-u-ca-gregory',
+                            'en-12345678-23456789-u-ca-gregory-co-phonebk-x-private'):
+                    _, report = assemble(ROOT, MANIFEST, locale, SOURCE,
+                                         ['products/desktop', 'platforms/windows'], [],
+                                         {'ui_base_language': tag})
+                    self.assertEqual(report['properties']['ui_base_language'], tag)
+                for tag in ('en-a', 'en-1', 'en-a-foo-a-bar'):
+                    with self.assertRaises(ValueError):
+                        assemble(ROOT, MANIFEST, locale, SOURCE,
+                                 ['products/desktop', 'platforms/windows'], [],
+                                 {'ui_base_language': tag})
 
     def test_authorization_defaults(self):
         for locale in MANIFEST['locales']:
@@ -616,6 +712,9 @@ class AssemblyTests(unittest.TestCase):
         anchors = {
             'zh-CN': [
                 ('RULES.md', '简单版、首版、MVP、小型软件或先做一点等范围描述不构成省略默认模块的授权'),
+                ('RULES.md', '程序只校验结构、所选产品的可选默认闭包和确认声明是否存在，不能证明用户原文真实性或语义授权'),
+                ('RULES.md', '歧义、反问、未决定或条件式回答必须先询问用户，不得伪造确认'),
+                ('RULES.md', '混合项目可多选'),
                 ('RULES.md', '每次接受新的实际开发任务'),
                 ('RULES.md', '包括 CLI、MCP、插件等产品关键词'),
                 ('RULES.md', '规则、代码地图、功能地图、todo、内部设计文档等开发者内部文档统一使用选定工作语言'),
@@ -647,9 +746,17 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', '区分更新包签名与系统代码签名'),
                 ('RULES.md', '安装路径、语言配置、发布/更新渠道及授权设置同样保留'),
                 ('features/release.md', '开发者可配置其他可信发布和更新渠道'),
+                ('products/desktop.md', '适合长期驻留的产品提供系统托盘（平台支持时）、单实例运行和安全退出'),
+                ('products/desktop.md', '退出或升级前保存状态、停止后台工作并释放资源'),
+                ('products/desktop.md', '后台隐藏时避免持续渲染或无必要轮询'),
+                ('platforms/windows.md', '不得以强杀进程替代正常退出'),
+                ('features/updater.md', '适合项目技术栈的可信发布/更新来源'),
             ],
             'en': [
                 ('RULES.md', 'are not authorization to omit defaults'),
+                ('RULES.md', "the program validates only structure, the selected products' optional-default closure and presence of the confirmation declaration, and cannot prove quote authenticity or semantic authorization"),
+                ('RULES.md', 'Ambiguous, rhetorical, undecided or conditional replies require asking the user first; never fabricate confirmation'),
+                ('RULES.md', 'multiple types are allowed'),
                 ('RULES.md', 'On every new actual development task'),
                 ('RULES.md', 'including product keywords such as CLI, MCP or plugin'),
                 ('RULES.md', 'Rules, code maps, flow maps, todo and internal design documents use the selected developer working language'),
@@ -681,9 +788,17 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', 'distinguishing update-package signatures from system code signing'),
                 ('RULES.md', 'installation paths, language configuration, release/update channels and authorization settings are also preserved'),
                 ('features/release.md', 'the developer may configure other trusted release and update channels'),
+                ('products/desktop.md', 'Long-running products provide a system tray where supported'),
+                ('products/desktop.md', 'save state, stop background work and release resources before exit or upgrade'),
+                ('products/desktop.md', 'Avoid continuous rendering or unnecessary polling when hidden'),
+                ('platforms/windows.md', 'never replace normal exit with forced process termination'),
+                ('features/updater.md', "trusted release/update sources suited to the project's technology stack"),
             ],
             'zh-TW': [
                 ('RULES.md', '簡單版、首版、MVP、小型軟體或先做一點等範圍描述不構成省略預設模組的授權'),
+                ('RULES.md', '程式只校驗結構、所選產品的可選預設閉包和確認聲明是否存在，不能證明使用者原文真實性或語義授權'),
+                ('RULES.md', '歧義、反問、未決定或條件式回答必須先詢問使用者，不得偽造確認'),
+                ('RULES.md', '混合可複選'),
                 ('RULES.md', '每次接受新的實際開發任務'),
                 ('RULES.md', '包括 CLI、MCP、外掛等產品關鍵詞'),
                 ('RULES.md', '規則、程式碼地圖、功能地圖、todo、內部設計文件等開發者內部文件統一使用選定工作語言'),
@@ -715,9 +830,17 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', '區分更新包簽章與系統程式碼簽章'),
                 ('RULES.md', '安裝路徑、語言設定、發布/更新管道及授權設定同樣保留'),
                 ('features/release.md', '開發者可設定其他可信發布和更新管道'),
+                ('products/desktop.md', '適合長期常駐的產品提供系統匣（平台支援時）、單一執行個體與安全結束'),
+                ('products/desktop.md', '退出或升級前保存狀態、停止背景工作並釋放資源'),
+                ('products/desktop.md', '隱藏時避免持續繪製或不必要輪詢'),
+                ('platforms/windows.md', '不得以強制終止程序替代正常結束'),
+                ('features/updater.md', '適合專案技術堆疊的可信發布/更新來源'),
             ],
             'es': [
                 ('RULES.md', 'no autorizan a omitir valores predeterminados'),
+                ('RULES.md', 'el programa solo valida la estructura, el cierre de valores predeterminados opcionales de los productos seleccionados y la presencia de la declaración de confirmación, y no puede probar la autenticidad de la cita ni la autorización semántica'),
+                ('RULES.md', 'Las respuestas ambiguas, retóricas, indecisas o condicionales exigen preguntar primero al usuario; nunca fabriques confirmación'),
+                ('RULES.md', 'se permiten varios tipos'),
                 ('RULES.md', 'En cada nueva tarea real de desarrollo'),
                 ('RULES.md', 'incluidos términos de producto como CLI, MCP o plugin'),
                 ('RULES.md', 'documentos de diseño interno usan el idioma de trabajo elegido'),
@@ -749,9 +872,17 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', 'distinguiendo las firmas del paquete de actualización de la firma de código del sistema'),
                 ('RULES.md', 'rutas de instalación, la configuración de idioma, los canales de release/actualización y la configuración de autorización'),
                 ('features/release.md', 'el desarrollador puede configurar otros canales de release y actualización confiables'),
+                ('products/desktop.md', 'Las aplicaciones residentes ofrecen bandeja cuando se admite'),
+                ('products/desktop.md', 'guarda estado, detén tareas y libera recursos antes de cerrar o actualizar'),
+                ('products/desktop.md', 'Evita renderizado continuo y sondeo innecesario en segundo plano'),
+                ('platforms/windows.md', 'no sustituyas el cierre normal por la terminación forzada de procesos'),
+                ('features/updater.md', 'fuentes de publicación/actualización confiables adecuadas a la tecnología del proyecto'),
             ],
             'ja': [
                 ('RULES.md', '既定モジュール省略の承認にならない'),
+                ('RULES.md', 'プログラムが検証できるのは構造、選択製品の任意既定クロージャ、確認申告の有無だけで、原文の真正性や意味的承認は証明できない'),
+                ('RULES.md', '曖昧、反語的、未決定、条件付きの回答はまず利用者に確認し、確認を捏造'),
+                ('RULES.md', '複合は複数可'),
                 ('RULES.md', '新しい実際の開発タスクを受け入れるたびに'),
                 ('RULES.md', 'CLI、MCP、プラグインなどの製品キーワード'),
                 ('RULES.md', 'ルール、コードマップ、フローマップ、todo、内部設計文書などの開発者向け内部文書'),
@@ -783,6 +914,11 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', '更新パッケージ署名とシステムコード署名を区別'),
                 ('RULES.md', 'インストールパス、言語設定、リリース/更新チャネル、承認設定も保持'),
                 ('features/release.md', '開発者は他の信頼できるリリース・更新チャネルを設定でき'),
+                ('products/desktop.md', '常駐製品は対応環境でトレイ、単一起動、安全な終了を提供する'),
+                ('products/desktop.md', '終了・更新前に状態保存、処理停止、資源解放を行い'),
+                ('products/desktop.md', '非表示時の継続描画や不要なポーリングを避ける'),
+                ('platforms/windows.md', '強制終了を通常終了の代わりにしない'),
+                ('features/updater.md', 'プロジェクトの技術スタックに適した他の信頼できる配布・更新元'),
             ],
         }
         for locale, items in anchors.items():
@@ -913,8 +1049,9 @@ class AssemblyTests(unittest.TestCase):
             evidence = folder / 'omission-evidence.json'
             evidence.write_text(json.dumps({'features/updater': {
                 'kind': 'user_explicit',
-                'basis': 'User explicitly excluded automatic updates for this test project.',
-                'quote': 'Do not include automatic updates in this version.',
+                'basis': 'User explicitly confirmed excluding automatic updates for this test project.',
+                'quote': 'I explicitly confirm: do not include automatic updates in this version.',
+                'confirmed': True,
             }}), encoding='utf-8')
             command = [sys.executable, str(ROOT / 'bootstrap/assemble.py'), '--locale', 'en',
                        '--source', SOURCE, '--select', 'products/desktop',
@@ -969,7 +1106,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '核对全部选中模块的Git对象哈希、SHA-256、固定顺序'),
                 ('RULES.md', '保留全部有效记录'),
                 ('RULES.md', '不因任务结束擅自删除用户素材'),
-                ('RULES.md', '未知类型使用通用规则'),
+                ('RULES.md', '仅用户只要求初始化且尚未确定产品时，允许以空模块集和通用规则完成初始化'),
                 ('RULES.md', '不新建无实际用途的目录'),
                 ('RULES.md', '不提前生成登录、支付或任何特定业务模块'),
                 ('RULES.md', '保留用户文件、设计目录及其占位文件'),
@@ -1012,7 +1149,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'Do not relax them without authorization'),
                 ('RULES.md', 'by default, do not manually modify generated or third-party artifacts'),
                 ('RULES.md', 'retain only local progress'),
-                ('RULES.md', 'unknown types use common rules'),
+                ('RULES.md', 'Only when the user requested initialization alone and no product is determined may the empty module set and common rules complete generic initialization'),
                 ('RULES.md', 'Do not create directories without real use.'),
                 ('RULES.md', 'never pre-create login, payments or any other business-specific module'),
                 ('RULES.md', 'preserve user files, design directories and their placeholder files'),
@@ -1064,7 +1201,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'conserva solo el progreso local'),
                 ('RULES.md', 'información comercial sensible'),
                 ('RULES.md', 'Las funciones nuevas o con cambios materiales requieren primero un diseño de producto y técnico'),
-                ('RULES.md', 'tipos desconocidos usan reglas comunes'),
+                ('RULES.md', 'puede completarse la inicialización genérica con el conjunto vacío de módulos y reglas comunes'),
                 ('RULES.md', 'No crees directorios sin uso real.'),
                 ('RULES.md', 'no precrees autenticación, pagos ni módulos concretos.'),
                 ('RULES.md', 'Conserva archivos del usuario, directorios de diseño y sus archivos de marcador'),
@@ -1119,7 +1256,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', 'パスの列挙だけにしない'),
                 ('RULES.md', 'ローカル進捗のみ保持'),
                 ('RULES.md', '判断せずに'),
-                ('RULES.md', '不明型は共通ルールを使う'),
+                ('RULES.md', '空のモジュール集合と共通ルールで汎用初期化を完了'),
                 ('RULES.md', '実用途のないディレクトリを作らない'),
                 ('RULES.md', 'ログイン、決済等の特定機能モジュールを事前作成しない'),
                 ('RULES.md', '利用者ファイル、設計ディレクトリとそのプレースホルダーファイルを保持'),
@@ -1169,7 +1306,7 @@ class AssemblyTests(unittest.TestCase):
                 ('RULES.md', '保留全部有效記錄'),
                 ('RULES.md', '不因任務結束擅自刪除使用者素材'),
                 ('RULES.md', '無授權僅保留本機進度'),
-                ('RULES.md', '未知類型用通用規則'),
+                ('RULES.md', '僅使用者只要求初始化且尚未確定產品時，允許以空模組集合和通用規則完成初始化'),
                 ('RULES.md', '不建無用途目錄'),
                 ('RULES.md', '不預建登入、付款或任何特定功能模組'),
                 ('RULES.md', '保留使用者檔案、設計目錄及其佔位檔案'),

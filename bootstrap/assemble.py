@@ -208,30 +208,153 @@ def valid_auth_details(value):
 
 
 LANGUAGE_KEYS = {'ui_base_language', 'ui_fallback_language', 'release_notes_base_language'}
-OMISSION_EVIDENCE_KINDS = {'user_explicit', 'applicability', 'platform_limit'}
-EXPLICIT_EXCLUSION_MARKERS = (
-    '不要', '不需', '不用', '不含', '不包含', '不提供', '不安装', '不启用', '不加',
-    '排除', '移除', '去掉', '禁用', '停用', '关闭', '省略', '无需', '無需', '無',
-    '不包含', '不提供', '不安裝', '不啟用', '排除', '移除', '去掉', '停用', '關閉',
-    '省略', 'なし', '無し', '除く', '除外', '無効', '使わない', '入れない',
-    '含まない', 'いらない', '不要です', 'sin ', 'no ', 'excluir', 'omitir',
-    'eliminar', 'desactivar', 'no incluir', 'no añadir', 'no agregar', 'evitar',
-    'not ', 'without', 'exclude', 'omit', 'remove', 'disable', 'skip', "don't",
-    'do not', 'dont', 'never',
-)
+OMISSION_EVIDENCE_KINDS = {'user_explicit'}
+GRANDFATHERED_TAGS = frozenset(tag.casefold() for tag in (
+    'en-GB-oed', 'i-ami', 'i-bnn', 'i-default', 'i-enochian', 'i-hak', 'i-klingon',
+    'i-lux', 'i-mingo', 'i-navajo', 'i-pwn', 'i-tao', 'i-tay', 'i-tsu',
+    'sgn-BE-FR', 'sgn-BE-NL', 'sgn-CH-DE', 'art-lojban', 'cel-gaulish', 'no-bok',
+    'no-nyn', 'zh-guoyu', 'zh-hakka', 'zh-min', 'zh-min-nan', 'zh-xiang',
+))
+
+
+def _ascii_alpha(value):
+    return value.isascii() and value.isalpha()
+
+
+def _ascii_alnum(value):
+    return value.isascii() and value.isalnum()
 
 
 def valid_language_tag(value):
+    """Validate BCP 47 well-formed language-tag syntax, not registry membership.
+
+    This deliberately has no total-length cap: RFC 5646 limits each subtag, not
+    the whole tag. For example, en-12345678 is structurally a valid tag with an
+    eight-character variant, even though it is not a registered variant; the
+    project records product languages without claiming IANA registry lookup.
+    """
+    if (not isinstance(value, str) or not value or value != value.strip()
+            or not all(ch.isascii() and (ch.isalnum() or ch == '-') for ch in value)):
+        return False
+    if value.casefold() in GRANDFATHERED_TAGS:
+        return True
+    parts = value.split('-')
+    if any(not part or len(part) > 8 for part in parts):
+        return False
+    # Private-use-only tags: x followed by one or more 1-8 alphanumeric subtags.
+    if parts[0].casefold() == 'x':
+        return len(parts) >= 2 and all(_ascii_alnum(part) for part in parts[1:])
+    primary = parts[0]
+    if not _ascii_alpha(primary) or not (2 <= len(primary) <= 8):
+        return False
+    index = 1
+    # language = 2*3ALPHA [extlang] / 4ALPHA / 5*8ALPHA
+    if len(primary) in (2, 3):
+        extlangs = 0
+        while (extlangs < 3 and index < len(parts)
+               and len(parts[index]) == 3 and _ascii_alpha(parts[index])):
+            index += 1
+            extlangs += 1
+    # Optional script: 4ALPHA
+    if (index < len(parts) and len(parts[index]) == 4
+            and _ascii_alpha(parts[index])):
+        index += 1
+    # Optional region: 2ALPHA / 3DIGIT
+    if index < len(parts):
+        part = parts[index]
+        if ((len(part) == 2 and _ascii_alpha(part))
+                or (len(part) == 3 and part.isascii() and part.isdigit())):
+            index += 1
+    # Variants: 5*8alphanum / (DIGIT 3alphanum)
+    while index < len(parts):
+        part = parts[index]
+        if (5 <= len(part) <= 8 and _ascii_alnum(part)) or (
+                len(part) == 4 and part.isascii() and part[0].isdigit()
+                and _ascii_alnum(part)):
+            index += 1
+        else:
+            break
+    # Extensions: singleton (not x) plus one or more 2*8alphanum subtags.
+    seen_singletons = set()
+    while (index < len(parts) and len(parts[index]) == 1
+           and _ascii_alnum(parts[index]) and parts[index].casefold() != 'x'):
+        singleton = parts[index].casefold()
+        if singleton in seen_singletons:
+            return False
+        seen_singletons.add(singleton)
+        index += 1
+        subtags = 0
+        while (index < len(parts) and 2 <= len(parts[index]) <= 8
+               and _ascii_alnum(parts[index])):
+            index += 1
+            subtags += 1
+        if subtags == 0:
+            return False
+    # Optional private use: x followed by one or more 1-8 alphanumeric subtags.
+    if index < len(parts) and parts[index].casefold() == 'x':
+        index += 1
+        if index >= len(parts):
+            return False
+        while index < len(parts):
+            part = parts[index]
+            if not (1 <= len(part) <= 8 and _ascii_alnum(part)):
+                return False
+            index += 1
+    return index == len(parts)
+
+
+def default_closure(manifest, selected):
+    """Return the fixed closure and all default entries before omissions."""
+    chosen = set(manifest['required']) | set(selected)
+    defaults = set()
+    while True:
+        changed = False
+        for item in list(chosen):
+            for default in manifest['defaults'].get(item, []):
+                defaults.add(default)
+                if default not in chosen:
+                    chosen.add(default)
+                    changed = True
+        dependencies = {dep for item in chosen for dep in manifest['dependencies'].get(item, [])}
+        if not dependencies <= chosen:
+            chosen |= dependencies
+            changed = True
+        if not changed:
+            return chosen, defaults
+
+
+def valid_evidence_text(value, minimum, maximum):
+    if not isinstance(value, str):
+        return False
+    value = value.strip()
     return (
-        isinstance(value, str)
-        and bool(value)
-        and len(value) <= 35
-        and re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', value) is not None
+        len(value) >= minimum
+        and len(value) <= maximum
+        and not any(ch in value for ch in '|\r\n\u2028\u2029')
+        and not any(ord(ch) < 32 for ch in value)
     )
 
 
-def validate_omission_evidence(manifest, omitted, evidence, messages):
+def validate_omission_evidence(manifest, selected, omitted, evidence, messages):
+    """Check deterministic selection structure and the omission attestation.
+
+    The program cannot authenticate a user quote or decide whether its meaning
+    is an explicit authorization. It only rejects structurally unsafe selections
+    and incomplete attestations. The AI must derive the record from the user's
+    actual message, ask for explicit confirmation when ambiguous, and humans
+    audit this record; it must never claim this check proves authorization.
+    """
     omitted_set = set(omitted)
+    closure, defaults = default_closure(manifest, selected)
+    required = set(manifest['required'])
+    if (not any(module.startswith('products/') for module in closure)
+            and set(selected) - required):
+        raise ValueError(messages['product_required'])
+    allowed_optional_defaults = defaults - required - set(selected)
+    not_defaults = omitted_set - allowed_optional_defaults
+    if not_defaults:
+        raise ValueError(messages['cannot_omit_non_default'].format(
+            detail=', '.join(sorted(not_defaults))))
     if not omitted_set:
         if evidence not in (None, {}):
             raise ValueError(messages['omission_evidence_extra'].format(
@@ -259,20 +382,22 @@ def validate_omission_evidence(manifest, omitted, evidence, messages):
         if kind not in OMISSION_EVIDENCE_KINDS:
             raise ValueError(messages['omission_evidence_kind'].format(
                 key=module, detail=repr(kind)))
-        allowed = {'kind', 'basis', 'quote'} if kind == 'user_explicit' else {'kind', 'basis'}
+        allowed = {'kind', 'basis', 'quote', 'confirmed'}
         if set(item) != allowed:
             raise ValueError(messages['invalid_omission_evidence'])
-        if not valid_auth_details(item.get('basis')):
+        if item.get('confirmed') is not True:
+            raise ValueError(messages['omission_confirmation_required'].format(key=module))
+        if not valid_evidence_text(item.get('basis'), 12, 300):
             raise ValueError(messages['invalid_omission_basis'].format(key=module))
-        entry = {'kind': kind, 'basis': item['basis'].strip()}
-        if kind == 'user_explicit':
-            quote = item.get('quote')
-            if not valid_auth_details(quote):
-                raise ValueError(messages['invalid_omission_quote'].format(key=module))
-            if not any(marker in quote.casefold() for marker in EXPLICIT_EXCLUSION_MARKERS):
-                raise ValueError(messages['omission_quote_not_explicit'].format(key=module))
-            entry['quote'] = quote.strip()
-        cleaned[module] = entry
+        quote = item.get('quote')
+        if not valid_evidence_text(quote, 4, 1000):
+            raise ValueError(messages['invalid_omission_quote'].format(key=module))
+        cleaned[module] = {
+            'kind': kind,
+            'basis': item['basis'].strip(),
+            'quote': quote.strip(),
+            'confirmed': True,
+        }
     return cleaned
 
 
@@ -431,9 +556,9 @@ def assemble(root, manifest, locale, source, selected, omitted, properties,
         raise ValueError(messages['invalid_source'])
     if locale not in manifest['locales']:
         raise ValueError(messages['unsupported_locale'])
-    cleaned_evidence = validate_omission_evidence(
-        manifest, omitted, omission_evidence, messages)
     chosen = choose(manifest, selected, omitted, messages)
+    cleaned_evidence = validate_omission_evidence(
+        manifest, selected, omitted, omission_evidence, messages)
     hashes = manifest['locales'][locale]['blobs']
     prefix = 'languages/' + locale + '/'
     entry = read_checked(root, prefix + 'AGENTS.md', hashes['AGENTS.md'], messages)

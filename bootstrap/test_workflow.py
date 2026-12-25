@@ -68,8 +68,9 @@ EXTENSION_SELECT = ['products/desktop', 'platforms/windows']
 EXTENSION_OMIT = ['features/updater']
 EXTENSION_OMISSION_EVIDENCE = {'features/updater': {
     'kind': 'user_explicit',
-    'basis': 'Test fixture: the user explicitly excluded the updater in the extension baseline.',
-    'quote': 'Do not include the updater in this test project.',
+    'basis': 'Test fixture: the user explicitly confirmed excluding the updater in the extension baseline.',
+    'quote': 'I explicitly confirm: exclude the updater from this test project.',
+    'confirmed': True,
 }}
 EXTENSION_ADD = ['features/seo', 'platforms/macos']
 EXTENSION_BASE_MODULES = [
@@ -1606,8 +1607,9 @@ SCENARIOS = [
         'omit': ['features/i18n'],
         'omission_evidence': {'features/i18n': {
             'kind': 'user_explicit',
-            'basis': 'Test fixture: the user explicitly excluded product UI localization.',
-            'quote': 'Do not localize the product UI in this test project.',
+            'basis': 'Test fixture: the user explicitly confirmed excluding product UI localization.',
+            'quote': 'I explicitly confirm: do not localize the product UI in this test project.',
+            'confirmed': True,
         }},
         'properties': {'ui_i18n': 'disabled'},
         'mode': 'push',
@@ -1626,8 +1628,8 @@ SCENARIOS = [
     {
         'name': 'unknown-es',
         'locale': 'es',
-        'project_name': 'Workflow Unknown Type',
-        'select': ['features/build', 'features/security', 'platforms/linux'],
+        'project_name': 'Workflow Generic Init',
+        'select': [],
         'omit': [],
         'properties': {},
         'mode': 'push',
@@ -2167,7 +2169,8 @@ class WorkflowTests(unittest.TestCase):
             'git_push_auth', 'release_auth', 'release_policy', 'enabled', 'disabled',
             'pending', 'not_applicable', 'partial', 'local_first', 'unauthorized',
             'one_time', 'standing', 'manual', 'linked', 'VERIFIED_COMMIT',
-            'products/desktop', 'platforms/windows',
+            'products/desktop', 'platforms/windows', 'confirmed', 'user_explicit',
+            'BCP 47',
         ]
         root_shapes = set()
         bootstrap_shapes = set()
@@ -2192,10 +2195,27 @@ class WorkflowTests(unittest.TestCase):
             'es': 'historial Git completo, incluidos el commit base v2.5 y la etiqueta v2.6.1',
             'ja': 'v2.5 基準コミットと v2.6.1 タグを含む完全なGit履歴',
         }
+        root_limits = {
+            'zh-CN': '程序仅校验模块结构、可选默认闭包、排除依据字段及 BCP 47 良构语法，不能证明用户原文真实性或语义授权',
+            'en': 'cannot prove quote authenticity or semantic authorization',
+            'zh-TW': '不能證明使用者原文真實性或語義授權',
+            'es': 'no puede probar autenticidad de citas ni autorización semántica',
+            'ja': '利用者原文の真正性や意味的承認は証明できません',
+        }
+        bootstrap_limits = {
+            'zh-CN': '不能证明用户原文真实性或语义授权，也不是不可绕过的证明',
+            'en': 'it cannot prove quote authenticity or semantic authorization and is not an unbypassable proof',
+            'zh-TW': '不能證明使用者原文真實性或語義授權，也不是不可繞過的證明',
+            'es': 'no puede probar autenticidad de la cita ni autorización semántica y no es una prueba infranqueable',
+            'ja': '原文の真正性や意味的承認は証明できず、回避不能な証明でもない',
+        }
         for locale in README_ORDER:
             rel = README_FILES[locale]
             text = (ROOT / rel).read_text(encoding='utf-8')
             self.assertIn(root_policy[locale], text, rel + ' lacks the README default policy')
+            self.assertIn(root_limits[locale], text, rel + ' lacks validation limits')
+            for forbidden in ('硬校验', 'hard validation', '不可绕过'):
+                self.assertNotIn(forbidden, text, rel + ' contains an overstated validation claim')
             self.assertEqual(leading_nav(text), readme_navigation(locale, README_ORDER))
             check_language(without_leading_nav(text), locale, rel, min_han=30)
             root_shapes.add((len(re.findall(r'^## ', text, re.M)), text.count('```')))
@@ -2207,6 +2227,8 @@ class WorkflowTests(unittest.TestCase):
                           bootstrap_rel + ' lacks the README default policy')
             self.assertIn(bootstrap_history[locale], bootstrap_text,
                           bootstrap_rel + ' lacks the full Git history test requirement')
+            self.assertIn(bootstrap_limits[locale], bootstrap_text,
+                          bootstrap_rel + ' lacks validation limits')
             self.assertEqual(leading_nav(bootstrap_text),
                              readme_navigation(locale, README_ORDER))
             check_language(without_leading_nav(bootstrap_text), locale, bootstrap_rel, min_han=30)
@@ -2281,7 +2303,7 @@ class WorkflowTests(unittest.TestCase):
             'TaoJinGe/ai-index-protocol-template', '--locale', '--source', '--select',
             '--omit', '--properties', '--output', '--verify', 'products/desktop',
             '--omit-evidence', 'ui_base_language', 'ui_fallback_language',
-            'release_notes_base_language',
+            'release_notes_base_language', 'confirmed=true', 'BCP 47', 'user_explicit',
             'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
             'LICENSE', 'README', '001-initialization.md', '.gitattributes',
         ]
@@ -2522,6 +2544,9 @@ class WorkflowTests(unittest.TestCase):
             'test_sequential_generic_init_then_desktop_mcp_cli_modules',
             '--omit-evidence', 'ui_base_language', 'release_notes_base_language',
             'Windows 安装与软件内更新规范',
+            'ACR-v2.6.3-candidate-独立复审报告-20261225.md',
+            'P2-2', 'confirmed=true', 'test_bcp47_language_tag_validation',
+            '**32 项通过**', 'en-12345678', 'BCP 47',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)
