@@ -7,7 +7,7 @@
 <p align="center"><strong>让AI少走弯路，让开发不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.3 是 v2.6.2 的正式维护版本，保留既有规则、授权与组装机制，并按三轮独立审计修复模块选择与产品默认校验、默认规则到实际交付、Windows 安装与更新、README 排版与单语清理、语言属性及 BCP 47 结构校验等问题。程序只做结构、依赖与可选默认闭包、BCP 47 等确定性检查；不能证明用户原文真实性或语义授权，功能是否实际交付仍须核对代码、安装包、更新入口、测试与人工验收。
+v2.6.4 是 v2.6.3 的正式维护版本，新增两个默认启用、可在 docs/RULES.md 项目属性表独立关闭的版本自动化开关：获授权的正式版本更新默认自动执行本地 CI，验证通过后在授权范围内自动提交并推送版本、创建标签、发布 GitHub Releases 并上传适用产物。此次同时明确普通开发不触发发版、关闭自动推送优先阻断推送联动，并修复五语开关说明不一致及回归测试失败。该功能是规则流程，不是 CI 或发布服务的强制实现；授权不会被开关扩大。程序仍然只做确定性结构检查，不能证明用户原文真实性或语义授权。
 
 ## 立即开始
 

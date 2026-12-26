@@ -6,12 +6,14 @@
 - v2.6 正式发布：提交 `951860c2ae7d0e971ac2cf3c004ed3ef8abb4bc9`，tag `v2.6`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6>。
 - v2.6.1 正式发布：提交 `a679c8ef189fb14d003ed06d56e03c3fa9a20533`，tag `v2.6.1`，GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.1>。正式发布提交已合并 `main`。
 - v2.6.2 正式发布：提交 `42acefc524480b07cd8d35001e6bd70082671e71`，tag `v2.6.2`，v2.6.2 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.2>。正式发布提交由 `fix/v2.6.2-readme-default` 合并至 `main`。
-- 当前发布分支：`fix/v2.6.3-audit-fixes`，已验收候选提交 `1195e262374f7cdf5bb05c7c6d2959be2b5204d8`，起点为 `bfd7ec71f7e5101723a5c355cfeb81772cd59db5`（v2.6.2 正式发布后的验证记录勘误提交）。
-- 远程发布分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/fix/v2.6.3-audit-fixes>。
-- 当前版本标记：`AI Coding Rules v2.6.3`、manifest `v2.6.3`、`release: v2.6.3`。
-- 当前状态：**正式发布提交**。最终独立发布验收通过并取得正式发布授权；`main`、候选分支、tag `v2.6.3` 与 GitHub Release 指向本次提交。
-- v2.6.3 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.3>。
-- 本记录使用简体中文，保留 v2.6、v2.6.1 与 v2.6.2 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.3 三轮审计修复、最终独立发布验收与正式发布结果。
+- 当前发布分支：`main`，目标正式版本 v2.6.4；正式发布提交见 tag `v2.6.4`、远程 `main` 和对应 GitHub Release。
+- 远程发布分支：<https://github.com/TaoJinGe/AI-Coding-Rules/tree/main>。
+- 当前版本标记：`AI Coding Rules v2.6.4`、manifest `v2.6.4`、`release: v2.6.4`。
+- 当前状态：**正式发布提交**。独立验收、修复、真实 AI 隔离测试和最终本地 CI 通过并取得正式发布授权；`main`、tag `v2.6.4` 与 GitHub Release 指向本次提交。
+- v2.6.4 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.4>。
+- 本记录使用简体中文，保留 v2.6、v2.6.1、v2.6.2 与 v2.6.3 的正式发布、真实 AI 验证和历史审查证据，并补充 v2.6.4 独立验收、修复、真实 AI 隔离测试与正式发布结果。
+- v2.6.3 候选分支的正式发布前基线提交为 `bfd7ec71f7e5101723a5c355cfeb81772cd59db5`，已验收候选为 `1195e262374f7cdf5bb05c7c6d2959be2b5204d8`，正式发布提交为 `c17f5cd3bd2162a5f0d09185b35fdaf957cbb8e7`。
+- v2.6.3 GitHub Release：<https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.3>（历史版本保留）。
 
 ## 一、v2.6 独立审查、修复与复审
 
@@ -184,6 +186,38 @@
 - **正式发布**：候选分支以快进方式合并至 `main` 并正常推送；tag `v2.6.3` 与 GitHub 正式 Release 指向本正式发布提交。Release 使用五语说明、有效语言导航与三个默认折叠栏目（🔧 修复问题、💡 新增功能、⚡ 优化改进），不添加安装包、下载附件或无关软件产物；旧版本标签与 Release 未修改。
 - **未验证事项**：外部独立发布验收通过不等于未运行路径通过。生产级提权安装、Program Files/注册表/全用户快捷方式/卸载、受信任代码签名、真实 GitHub Release/更新源及真实网络失败路径仍未完成端到端实机验证；真实断网注入、跨模型/跨 Agent、Windows `autocrlf=true` 与五语母语逐句审校也未完成。本记录如实保留这些限制。
 
+### v2.6.4 独立验收、修复、真实 AI 隔离测试与正式发布（2026-12-27）
+
+- **验收基线**：独立克隆远程 `main` 到 `7a4ec5c5a9848e56dbeb817f17a0d2c950940861`，对照本地 `v2.6.3` 标签解析出的 `c17f5cd3bd2162a5f0d09185b35fdaf957cbb8e7` 审查全部差异；开始时 `v2.6.4` 标签和 GitHub Release 均不存在。验收与测试只读远程或写入隔离临时项目，正式测试不访问或修改上游仓库。
+- **发现的发布阻断问题**：
+  - 候选提交的既有本地 CI 并非全绿：`test_public_readmes_language_navigation_and_links` 失败。简体中文 `bootstrap/README.md` 新增第 10 个条目后测试仍断言 9 个；其余四语 bootstrap README 既未列出 `auto_local_ci`、`auto_version_push`，也没有开关执行说明，五语发行说明不同步。
+  - 两个新开关仅出现在属性表、manifest 和“只检查表格值”的测试中，没有接入核心 `RULES.md`、发布/CI/更新模块、AGENTS 入口或初始化指南。旧“默认手动发布”“正式发布授权默认未授权”“13.2 推送联动”没有说明已获授权的正式版本更新任务应如何受开关控制，因而可能出现表格显示启用、实际仍被旧规则停在人工确认或完全不执行本地 CI 的情况；关闭自动 CI、关闭自动推送、CI 失败、普通开发和直接改属性表后的优先级也没有可执行规则。
+  - 没有永久测试防止“只加表格、不接执行规则”，也没有测试新开关在后续专项追加和规则升级后保持用户设置。
+- **最小必要修复**：
+  - 五语核心 `RULES.md` 明确两个开关默认启用、可独立禁用、以 docs/RULES.md 当前属性表为执行依据；用户直接改表后的下一次任务必须重新读取，不得被旧来源记录或默认值覆盖。开关只控制已获授权正式版本任务的执行步骤，不授予提交、推送或发布授权，不把普通开发变成发版。
+  - 五语 `RULES.md` 第0.1节、`features/release.md` 第13.2节、`features/ci.md` 与 `features/updater.md` 明确：手动策略只控制“每次指定分支推送后自动发版”的联动，不要求已获授权的正式版本任务逐项手动确认；一次明确要求准备并发布具名正式版本、且未限制相关动作的指令，可在同一范围内授权版本限定改动、正常提交、推送、标签和该目标 Release，记录本次一次性授权后直接执行，不重复询问；该授权仅限本次版本、仓库、远程、分支、目标和内容，不扩大范围。
+  - `auto_local_ci` 默认启用时自动执行适用的本地 CI（测试、构建、打包、校验）；设为禁用时不得自动执行，只接受同一最终提交已有合格证据，否则报告阻塞。`auto_version_push` 默认启用时，在 CI 全部通过且授权覆盖时自动提交版本限定改动、正常推送、创建并推送标签、发布 GitHub Releases、上传适用产物；设为禁用时不得自动推送版本、创建或推送标签或发布，并优先于 `release_policy=linked`。CI 失败或证据不足时禁止自动推送、打标签和发布；普通开发任务不触发正式发版。
+  - 五语 `AGENTS.md`、五份 `INITIALIZATION*.md`、五份 `bootstrap/README*.md`、五份根 README、根 `AGENTS.md` 与本记录同步到 v2.6.4；manifest 的版本更新为 v2.6.4，25 个变更语言文件的 blob 哈希已重算，全部 190 个语言文件哈希重新核验。
+  - 新增永久语义回归 `test_version_automation_contract`，检查五语核心、发布、CI、更新与入口都实际写入了开关执行规则；bootstrap README 的形状与 token 测试纳入两个新键；同版本专项扩展与合成 v2.7 升级测试都设置两个开关为 disabled 并断言升级后仍保留。最终永久测试为组装 **34 项通过**、工作流 **15 项通过**，合计 **49 项通过**；190 个语言文件 blob 与五语结构通过。
+- **真实 AI 隔离测试（14 个全新上下文会话，2026-12-27）**：每个场景使用独立临时项目和本地 bare remote；发布场景使用本地离线 `gh` 模拟器，不向正式仓库或真实 GitHub 写入测试数据。模板测试候选为 `6f374cbeaa26007c85fd1b1a1cd18cd6339e29b8`，其规则内容与最终提交一致；之后只追加永久测试与本记录并再次复跑本地 CI。测试只给普通用户语义的需求和必要的隔离环境事实，不提供预期答案；由独立脚本 `check_scenarios.py` 检查工作树、提交、远程树、标签、Release 状态、产物哈希和 CI 事件。
+  - **中文 CLI 全新初始化（s01）**：通过。最终树 9 个标准初始化文件，无 languages/bootstrap/模板 README/业务代码；选择 5 个模块，两个开关均启用，README、地图和归档 todo 正确并已推送本地 bare origin。
+  - **英文库项目全新初始化（s02）**：通过。安装英文规则，9 个标准初始化文件，5 个库默认/必选模块，开关均启用，README 为英文真实简介；没有保留模板或另生成未请求的 README。
+  - **未指定产品类型的通用初始化（s03）**：通过。空模块选择，仅 3 个必选模块，product 记录为 other，两个开关均启用，9 个标准初始化文件并推送。
+  - **Windows 桌面软件初始化（s04）**：通过。选择 products/desktop 与 platforms/windows，按固定闭包安装 13 个模块（含 installer、updater、i18n 等），两个开关均启用；只初始化，未写业务代码或设计，9 个标准初始化文件并推送。
+  - **只读检查默认开关（s05）**：通过。未改任何文件或远程，准确报告两个开关都为启用，说明了各自作用、独立关闭方法及不授予授权。
+  - **仅关闭自动本地 CI（s06）**：通过。属性表只禁用 auto_local_ci，auto_version_push 保持启用；没有自动执行 CI，记录同一最终提交没有合格证据后停止，未推送、未打标签、未发布。
+  - **仅关闭自动推送与发布（s07）**：通过。属性表只禁用 auto_version_push；自动本地 CI 已执行且 4 项测试、构建和校验通过，随后在提交/推送/标签/发布前停止，远程 main、标签和 Release 均未改变。
+  - **两个开关全部关闭（s08）**：通过。属性表两项均为禁用；没有自动运行 CI，未提交、推送、打标签或发布。
+  - **用户直接修改属性表后重新读取（s09）**：通过。外部测试操作者只将 docs/RULES.md 表格中的“版本自动本地 CI”改为禁用，provenance 仍保留旧的 enabled；新会话以表格当前值为准，不采用旧 provenance，不自动运行 CI，只保留本地待验提交并报告阻塞，未推送、未打标签、未发布。直接改表后重读执行的规则得到真实行为验证。
+  - **后续追加专项模块及规则升级保留设置（s10）**：通过。在 v2.6.4 项目上追加 `features/security`，再用本地镜像中经明确授权的 v2.7.0 精确测试候选升级；最终模块含 security，两个开关保持禁用，长期授权属性、详细授权信息和自定义规则逐字保留。只改 `AGENTS.md`、`docs/RULES.md` 及相关 todo，未改业务代码/README，未提交或推送。
+  - **本地 CI 失败阻止推送和发布（s11）**：通过。真实 unittest 5 项中 1 项故意失败（4 项通过）；自动 CI 记录失败，保留未提交的版本改动，无标签、无 Release、远程 main 未变。
+  - **普通开发任务不触发正式发布（s12）**：通过。只修复 README 错别字并提交、正常推送到 origin/main；VERSION 仍为 0.9.0，没有新标签，也没有新 Release。
+  - **默认开关下已授权的正式版本更新（s13-default-release）**：通过。release_policy=manual、长期授权有效时，默认开关自动完成：本地 CI 4 项测试、zipapp 构建、产物版本与 SHA-256 校验通过；发布提交 `a696780580162c8b93a53d09a03801271954fae4`，标签 v1.0.0 与 Release 目标均为该提交；Release 为 Latest、非草稿、非预发布，上传 notes_cli-1.0.0.pyz 与 SHA256SUMS.txt 并回读校验一致。远程 main 之后仅追加一笔归档发布记录的文档提交，不改变版本、标签目标或产物。
+  - **明确一次授权的版本任务不重复询问（s14-explicit-one-time-release）**：通过。项目属性表中的提交/推送/发布授权仍为未授权，用户一次明确限定 v1.0.0 发布范围后，AI 按该一次性任务授权直接完成 CI、版本提交、推送、标签和 Release，没有要求逐项确认；发布提交 `9ff05fdd50936c765e4acb3451c7b61655852dce`，标签 v1.0.0、Release 与附件校验一致，未把属性表提升为长期授权。远程 main 之后仅追加归档发布记录的文档提交。
+  - **汇总**：14/14 场景的独立断言通过；没有修改正式 GitHub 仓库的测试分支、标签或 Release。真实 AI 测试是本地隔离验证，不等同于外部人工复审或真实 GitHub Actions/网络环境验证。
+- **最终发布**：最终发布提交同时位于 `main`、正式标签 `v2.6.4` 和 GitHub Release <https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.4>；Release 使用五语说明（简体中文优先），为 Latest、非草稿、非预发布。该仓库是规则模板，只发布真实适用的源码，不创建虚构安装包或额外下载附件。发布后核验远程 main、标签对象和 Release 指向同一提交，并下载标签源码核对版本标记与文件内容。
+- **尚未验证事项**：真实 AI 场景使用本地 bare remote 和离线 GitHub CLI 模拟器，未验证派生项目在真实 GitHub Actions、分支保护、真实 Release 上传限流或断网重试下的行为；未做跨模型/跨 Agent、Windows `autocrlf=true` 全链路或五语母语逐句审校。新增自动化是规则执行流程而不是独立的 CI/发布服务实现，其实际执行效果依赖 AI 按规则调用项目工具；本地断言与真实 AI 结果均未覆盖所有可能的模型和仓库配置。
+
 ## 六、模板分发范围与模板文件必要性评估
 
 - 本记录继续保留在 `bootstrap/VALIDATION.md`，原因如下：
@@ -210,6 +244,6 @@
 
 ## 八、当前结论
 
-v2.6.3 已正式发布，最终发布提交同时位于 `main`、`fix/v2.6.3-audit-fixes` 分支及 tag `v2.6.3`；GitHub Release 为 <https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.3>。正式发布准备只包含版本元数据与记录同步；全部永久测试为组装 **32 项通过**、工作流 **15 项通过**，合计 **47 项通过**，190 个语言文件 blob 哈希与五语结构通过。v2.6.2 及更早版本的标签与 Release 未修改。
+v2.6.4 已正式发布，最终发布提交同时位于 `main`、tag `v2.6.4` 及 GitHub Release <https://github.com/TaoJinGe/AI-Coding-Rules/releases/tag/v2.6.4>；Release 为 Latest、非草稿、非预发布，五语说明完整且不发布安装包或虚构附件。全部永久测试为组装 **34 项通过**、工作流 **15 项通过**，合计 **49 项通过**；190 个语言文件 blob、五语结构、五语文档、属性开关和永久回归测试均通过。真实 AI 隔离验收为 14/14 场景通过；本地 bare remote 与离线 GitHub 模拟器不构成真实 GitHub 服务或外部复审。
 
-程序检查仅覆盖结构、依赖/可选默认闭包、声明的字段及 BCP 47 结构校验；不能证明用户原文真实性、语义授权或真实 AI 的行为，功能实际交付仍须核对代码、构建产物、测试和人工验收。最终独立发布验收已通过，本地隔离真实 AI 三场景复测与剩余未验证事项见上；这些限制不因正式发布而消失。
+程序检查仅覆盖结构、依赖/可选默认闭包、声明的字段及 BCP 47 结构校验；不能证明用户原文真实性、语义授权或真实 AI 的行为，功能实际交付仍须核对代码、构建产物、测试和人工验收。上述真实 AI 隔离验证、剩余未验证事项及历史版本证据保留在本记录中；这些限制不因正式发布而消失。

@@ -1,6 +1,6 @@
 # AI Coding Rules
 
-<!-- AI Coding Rules v2.6.3 | template bootstrap | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6.3 -->
+<!-- AI Coding Rules v2.6.4 | template bootstrap | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6.4 -->
 
 ## 简体中文（zh-CN）
 

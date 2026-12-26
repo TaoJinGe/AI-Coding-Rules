@@ -1859,6 +1859,8 @@ def project_file_snapshot(project):
 
 def extension_properties(locale):
     return {
+        'auto_local_ci': 'disabled',
+        'auto_version_push': 'disabled',
         'new_tab': 'partial',
         'areas': {'new_tab': EXTENSION_AREA[locale]},
         'git_commit_auth': {'mode': 'standing', 'details': EXTENSION_AUTH[locale]},
@@ -2230,6 +2232,7 @@ class WorkflowTests(unittest.TestCase):
             'release_notes_base_language',
             'release_notes', 'ci', 'product', 'areas', 'git_commit_auth',
             'git_push_auth', 'release_auth', 'release_policy', 'enabled', 'disabled',
+            'auto_local_ci', 'auto_version_push',
             'pending', 'not_applicable', 'partial', 'local_first', 'unauthorized',
             'one_time', 'standing', 'manual', 'linked', 'VERIFIED_COMMIT',
             'products/desktop', 'platforms/windows', 'confirmed', 'user_explicit',
@@ -2303,7 +2306,7 @@ class WorkflowTests(unittest.TestCase):
             for token in bootstrap_tokens:
                 self.assertIn(token, bootstrap_text, bootstrap_rel + ' lacks ' + token)
         self.assertEqual(root_shapes, {(7, 6)})
-        self.assertEqual(bootstrap_shapes, {(9, 2, 1)})
+        self.assertEqual(bootstrap_shapes, {(10, 2, 1)})
 
     def test_multilingual_readme_for_all_primary_languages(self):
         selected = list(README_ORDER)
@@ -2367,6 +2370,7 @@ class WorkflowTests(unittest.TestCase):
             '--omit', '--properties', '--output', '--verify', 'products/desktop',
             '--omit-evidence', 'ui_base_language', 'ui_fallback_language',
             'release_notes_base_language', 'confirmed=true', 'BCP 47', 'user_explicit',
+            'auto_local_ci', 'auto_version_push',
             'git ls-files', 'git ls-tree -r --name-only HEAD', 'git diff --cached',
             'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
             'LICENSE', 'README', '001-initialization.md', '.gitattributes',
@@ -2679,6 +2683,9 @@ class WorkflowTests(unittest.TestCase):
             '51255e4ebc762876f4a7b8d7c8684b45e2a580c17399b9b56b7e805d26fc2de3',
             '167757714faee0843d68b28de168af0b7d8afb16',
             '最终独立发布验收', '正式发布提交', '**47 项通过**', 'v2.6.3 GitHub Release',
+            'v2.6.4 独立验收', 'test_version_automation_contract',
+            's13-default-release', 's14-explicit-one-time-release',
+            '14/14', '**49 项通过**',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)
@@ -2785,7 +2792,8 @@ class WorkflowTests(unittest.TestCase):
         project = self.root / 'projects' / 'upgrade-module-zh'
         candidate, report = prepare_candidate(
             ROOT, self.root, 'upgrade-module-base', 'zh-CN',
-            ['products/desktop', 'platforms/windows'], [], {}, SOURCE)
+            ['products/desktop', 'platforms/windows'], [],
+            {'auto_local_ci': 'disabled', 'auto_version_push': 'disabled'}, SOURCE)
         metadata = provenance(candidate.read_text(encoding='utf-8'))
         old_source = metadata['source']
         selected = metadata['selected']
@@ -2852,6 +2860,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('合成升级测试规则', merged_rules)
         self.assertIn('保留模块基线项目的本地发布前检查清单', merged_rules)
         self.assertIn('长期授权（模块基线升级测试）', merged_rules)
+        self.assertEqual(provenance(merged_rules)['properties']['auto_local_ci'], 'disabled')
+        self.assertEqual(provenance(merged_rules)['properties']['auto_version_push'], 'disabled')
+        self.assertIn('| 版本自动本地 CI | 禁用 |', merged_rules)
+        self.assertIn('| 版本自动推送与发布 | 禁用 |', merged_rules)
         self.assertIn(custom_agents_line, merged_agents)
         self.assertEqual(provenance(merged_rules)['source'], new_source)
         self.assertEqual(git_out(project, 'rev-parse', 'HEAD'), custom_head)

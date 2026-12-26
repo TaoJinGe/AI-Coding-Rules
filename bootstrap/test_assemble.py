@@ -99,6 +99,74 @@ class AssemblyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     assembler_module.fill_properties(core, MANIFEST, locale, MANIFEST['required'], {key: 'pending'})
 
+    def test_version_automation_contract(self):
+        """The switches must be wired into execution and authorization rules in every locale."""
+        anchors = {
+            'zh-CN': {
+                'RULES.md': ['属性表当前值是执行依据', '不得逐项重复确认', '开关只控制已获授权正式版本任务的执行步骤'],
+                'features/release.md': [
+                    '不把已获授权的正式版本任务改成逐项手动确认', '`auto_local_ci` 默认启用',
+                    '`auto_version_push` 默认启用', 'CI 失败或证据不足时，不得自动推送、打标签或发布',
+                    '`auto_version_push=disabled` 优先于 `release_policy=linked`',
+                ],
+                'features/ci.md': ['`auto_local_ci=disabled` 时不得自动执行本地 CI', '`auto_version_push` 执行'],
+                'features/updater.md': ['`auto_local_ci` 与 `auto_version_push`', '关闭时遵守该节的证据或停止条件'],
+                'AGENTS.md': ['普通开发不触发正式发版'],
+            },
+            'en': {
+                'RULES.md': ['The current property-table value is authoritative', 'without asking again item by item', 'The switches control only execution steps of an authorized formal version task'],
+                'features/release.md': [
+                    'does not turn an authorized formal version task into item-by-item manual confirmation',
+                    '`auto_local_ci` is enabled by default', '`auto_version_push` is enabled by default',
+                    'On CI failure or insufficient evidence do not automatically push, tag or publish',
+                    '`auto_version_push=disabled` overrides `release_policy=linked`',
+                ],
+                'features/ci.md': ['When `auto_local_ci` is disabled', 'follow `auto_version_push` in 13.2'],
+                'features/updater.md': ['`auto_local_ci` and `auto_version_push` in 13.2', 'when disabled, follow that section'],
+                'AGENTS.md': ['Ordinary development does not trigger a formal release'],
+            },
+            'zh-TW': {
+                'RULES.md': ['屬性表目前值是執行依據', '不得逐項重複確認', '開關只控制已獲授權正式版本任務的執行步驟'],
+                'features/release.md': [
+                    '不把已獲授權的正式版本任務改成逐項手動確認', '`auto_local_ci` 預設啟用',
+                    '`auto_version_push` 預設啟用', 'CI 失敗或證據不足時，不得自動推送、打標籤或發佈',
+                    '`auto_version_push=disabled` 優先於 `release_policy=linked`',
+                ],
+                'features/ci.md': ['`auto_local_ci=disabled` 時不得自動執行本機 CI', '`auto_version_push` 執行'],
+                'features/updater.md': ['`auto_local_ci` 與 `auto_version_push`', '關閉時遵守該節的證據或停止條件'],
+                'AGENTS.md': ['一般開發不觸發正式發版'],
+            },
+            'es': {
+                'RULES.md': ['El valor actual de esa tabla es la fuente de ejecución', 'sin volver a preguntar punto por punto', 'Los interruptores solo controlan pasos de ejecución de una tarea de versión formal autorizada'],
+                'features/release.md': [
+                    'No convierte una tarea de versión formal autorizada en confirmación manual paso a paso',
+                    '`auto_local_ci` está activado por defecto', '`auto_version_push` está activado por defecto',
+                    'Si la CI falla o falta evidencia, no hagas automáticamente push, etiqueta ni publicación',
+                    '`auto_version_push=disabled` tiene prioridad sobre `release_policy=linked`',
+                ],
+                'features/ci.md': ['Si `auto_local_ci` está desactivado', 'sigue `auto_version_push` de 13.2'],
+                'features/updater.md': ['`auto_local_ci` y `auto_version_push` de 13.2', 'si están desactivados respeta'],
+                'AGENTS.md': ['El desarrollo ordinario no dispara un release formal'],
+            },
+            'ja': {
+                'RULES.md': ['属性表の現在値を根拠とし', '項目ごとに再確認してはなりません', 'スイッチは承認済み正式バージョンタスクの実行手順だけを制御し'],
+                'features/release.md': [
+                    '承認済みの正式バージョンタスクを逐次手動確認に変えず', '`auto_local_ci` は既定で有効',
+                    '`auto_version_push` は既定で有効', 'CI失敗や証拠不足時は自動push、タグ付け、公開を行わず',
+                    '`auto_version_push=disabled` は `release_policy=linked` より優先します',
+                ],
+                'features/ci.md': ['`auto_local_ci=disabled` ならローカルCIを自動実行せず', '13.2節の `auto_version_push` に従う'],
+                'features/updater.md': ['`auto_local_ci` と `auto_version_push` に従う', '無効なら同節の証拠または停止条件に従う'],
+                'AGENTS.md': ['通常の開発では正式公開を起動しない'],
+            },
+        }
+        for locale, files in anchors.items():
+            with self.subTest(locale=locale):
+                for rel, phrases in files.items():
+                    text = (ROOT / 'languages' / locale / rel).read_text(encoding='utf-8')
+                    for phrase in phrases:
+                        self.assertIn(phrase, text, f'{locale}/{rel} lacks version automation anchor: {phrase}')
+
     def test_profiles(self):
         cases = [
             [],

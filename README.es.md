@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.3 es la versión formal de mantenimiento de v2.6.2. Conserva las reglas, la autorización y los mecanismos de ensamblaje existentes, y corrige en tres auditorías independientes la selección de módulos y la validación de valores predeterminados, el cierre de reglas a entrega real, la instalación y actualización en Windows, el formato y la limpieza monolingüe del README, las propiedades de idioma y la validación estructural BCP 47. El programa solo realiza comprobaciones deterministas de estructura, dependencias/cierre opcional y BCP 47; no puede probar autenticidad de citas ni autorización semántica, y la entrega real aún exige evidencia de código, instalador, entrada de actualización, pruebas y aceptación humana.
+v2.6.4 es la versión formal de mantenimiento de v2.6.3. Añade dos interruptores de automatización de versiones, activados por defecto y desactivables por separado en la tabla de propiedades de docs/RULES.md: una actualización autorizada de versión formal ejecuta CI local automáticamente por defecto y, al aprobar la verificación, confirma y envía la versión, crea la etiqueta, publica en GitHub Releases y sube artefactos aplicables dentro de la autorización. También aclara que el desarrollo ordinario no dispara un release y que desactivar el envío automático de versión prevalece sobre la vinculación al push, y corrige la documentación inconsistente de los interruptores en cinco idiomas y una prueba de regresión fallida. La capacidad es un flujo de reglas, no una implementación obligatoria de servicios de CI o publicación; los interruptores nunca amplían la autorización. El programa sigue realizando solo comprobaciones estructurales deterministas y no puede probar autenticidad de citas ni autorización semántica.
 
 ## Empieza aquí
 

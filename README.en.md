@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.4</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.3 is a formal maintenance release of v2.6.2. It retains the existing rules, authorization and assembly mechanisms, and fixes module selection and product-default validation, rule-to-delivery closure, Windows installation and updates, README layout and single-language cleanup, language properties and BCP 47 structural validation from three independent audits. The program performs only deterministic checks such as structure, dependencies/optional-default closure and BCP 47; it cannot prove quote authenticity or semantic authorization, and actual feature delivery still requires code, installer, update-entry, test and human acceptance evidence.
+v2.6.4 is a formal maintenance release of v2.6.3. It adds two release automation switches that are enabled by default and can be disabled independently in the docs/RULES.md property table: an authorized formal version update runs local CI automatically by default, and after verification passes it automatically commits and pushes the version, creates the tag, publishes GitHub Releases and uploads applicable artifacts within authorization. It also clarifies that ordinary development does not trigger a release and that disabling automatic version push overrides push linkage, and fixes inconsistent switch documentation across five languages and a failing regression test. The capability is a rule workflow, not a mandatory CI or publishing service implementation; authorization is never expanded by the switches. The program still performs only deterministic structural checks and cannot prove quote authenticity or semantic authorization.
 
 ## Get started
 
