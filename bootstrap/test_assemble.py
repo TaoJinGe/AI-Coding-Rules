@@ -386,6 +386,10 @@ class AssemblyTests(unittest.TestCase):
             'en--US', 'en-u', 'en-x', 'x', 'en-a-b', 'en-123456789',
             'en-abcdefghi', '123', 'en_US', 'en-US-', 'en-u-ca-u-nu',
             'i-unknown', 'en-a-123456789',
+            # Validity, beyond the ABNF: variants and extension singletons
+            # cannot repeat (case-insensitive).
+            'de-DE-1901-1901', 'en-rozaj-rozaj', 'en-rozaj-ROZAJ',
+            'en-a-bbb-A-ccc',
         ]
         for tag in valid:
             with self.subTest(valid_tag=tag):
@@ -732,7 +736,7 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', '“下载”按钮才变为“安装”按钮'),
                 ('features/updater.md', '下载完成不自动打开安装器、不自动退出软件、不自动执行安装'),
                 ('features/updater.md', '不将安装包提交到 Git 源码历史'),
-                ('products/desktop.md', '而不是占位按钮'),
+                ('products/desktop.md', '仅用占位按钮、虚假实现、文档代替'),
                 ('platforms/windows.md', r'D:\Program Files (x86)\<软件名>'),
                 ('platforms/windows.md', '盘符下拉菜单'),
                 ('platforms/windows.md', r'E:\MyApps\Example'),
@@ -774,7 +778,7 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', 'only then the Download button becomes Install'),
                 ('features/updater.md', 'After download, do not automatically open the installer, exit the software or run installation'),
                 ('features/updater.md', 'never commit installers to Git history'),
-                ('products/desktop.md', 'not a placeholder button'),
+                ('products/desktop.md', 'substitute placeholder buttons, fake implementations or documentation only'),
                 ('platforms/windows.md', r'D:\Program Files (x86)\<software name>'),
                 ('platforms/windows.md', 'drive-letter drop-down'),
                 ('platforms/windows.md', r'E:\MyApps\Example'),
@@ -816,7 +820,7 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', '「下載」按鈕才變成「安裝」按鈕'),
                 ('features/updater.md', '下載完成不自動開啟安裝器、不自動結束軟體、不自動執行安裝'),
                 ('features/updater.md', '不將安裝包提交到 Git 原始碼歷史'),
-                ('products/desktop.md', '而不是佔位按鈕'),
+                ('products/desktop.md', '僅用佔位按鈕、虛假實作、文件代替'),
                 ('platforms/windows.md', r'D:\Program Files (x86)\<軟體名稱>'),
                 ('platforms/windows.md', '磁碟機下拉選單'),
                 ('platforms/windows.md', r'E:\MyApps\Example'),
@@ -858,7 +862,7 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', 'el botón Descargar solo entonces cambia a Instalar'),
                 ('features/updater.md', 'Al terminar la descarga no se abre automáticamente el instalador'),
                 ('features/updater.md', 'sin commitearlos al historial Git'),
-                ('products/desktop.md', 'no de un botón de relleno'),
+                ('products/desktop.md', 'sustituyas por botones de relleno, implementaciones falsas o solo documentación'),
                 ('platforms/windows.md', r'D:\Program Files (x86)\<nombre del software>'),
                 ('platforms/windows.md', 'menú desplegable'),
                 ('platforms/windows.md', r'E:\MyApps\Example'),
@@ -900,7 +904,7 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', 'その後だけ「ダウンロード」ボタンが「インストール」へ変わる'),
                 ('features/updater.md', 'ダウンロード完了でインストーラーを自動起動せず、ソフトを自動終了せず、インストールを自動実行しない'),
                 ('features/updater.md', 'GitHub Release Assets'),
-                ('products/desktop.md', '飾りだけではない実際に動作するソフト内更新確認'),
+                ('products/desktop.md', '飾りボタン・偽実装・文書だけで代替したりしてはならない'),
                 ('platforms/windows.md', r'D:\Program Files (x86)\<ソフトウェア名>'),
                 ('platforms/windows.md', 'ドライブ文字ドロップダウン'),
                 ('platforms/windows.md', r'E:\MyApps\Example'),
@@ -921,6 +925,70 @@ class AssemblyTests(unittest.TestCase):
                 ('features/updater.md', 'プロジェクトの技術スタックに適した他の信頼できる配布・更新元'),
             ],
         }
+        additional = {
+            'zh-CN': [
+                ('RULES.md', '安装模块不等于功能完成；实际开发还须按第1.4节'),
+                ('RULES.md', '默认安装的桌面软件必须实际实现适用的安装、升级、卸载和软件内检测更新'),
+                ('RULES.md', '不得以没有正式发布授权、仓库私有、尚无 GitHub Release 或未配置真实更新源为理由省略'),
+                ('RULES.md', '不得仅凭规则已安装、计划、复选框、文件存在或 AI 自称判定完成'),
+                ('RULES.md', '该清理与是否排除 features/updater 或其他模块无关'),
+                ('products/desktop.md', '必须实际实现适用的安装、升级、卸载及软件内检测更新功能'),
+                ('features/installer.md', '可安装产品必须提供实际可用的安装器构建配置'),
+                ('features/updater.md', '软件内更新是默认必须实现的用户功能'),
+                ('features/readme.md', '清理与是否排除 features/updater 或其他模块无关'),
+                ('features/readme.md', '提交后核对本地 HEAD 提交树'),
+            ],
+            'en': [
+                ('RULES.md', 'Installing modules does not complete a feature; actual development must implement applicable defaults'),
+                ('RULES.md', 'Default installable desktop software must actually implement applicable installation, upgrade, uninstall and in-app update checks'),
+                ('RULES.md', 'Never omit the installer, uninstall or in-app update because there is no formal release authorization'),
+                ('RULES.md', 'never judge completion from installed rules, plans, checkboxes, file presence or an AI claim alone'),
+                ('RULES.md', 'This cleanup is independent of excluding features/updater or any other module'),
+                ('products/desktop.md', 'must actually implement applicable installation, upgrades, uninstall and in-app update checks'),
+                ('features/installer.md', 'Installable products must provide a usable installer build configuration'),
+                ('features/updater.md', 'In-app updates are a default user-facing feature that must be implemented'),
+                ('features/readme.md', 'Cleanup is independent of excluding features/updater or any other module'),
+                ('features/readme.md', 'after committing, verify the local HEAD commit tree'),
+            ],
+            'zh-TW': [
+                ('RULES.md', '安裝模組不等於功能完成；實際開發還須依第1.4節'),
+                ('RULES.md', '預設安裝的桌面軟體必須實際實作適用的安裝、升級、解除安裝及軟體內檢測更新'),
+                ('RULES.md', '不得以沒有正式發布授權、倉庫私有、尚無 GitHub Release 或未設定真實更新來源為理由省略'),
+                ('RULES.md', '不得僅憑規則已安裝、計畫、核取方塊、檔案存在或 AI 自稱判定完成'),
+                ('RULES.md', '該清理與是否排除 features/updater 或其他模組無關'),
+                ('products/desktop.md', '必須實際實作適用的安裝、升級、解除安裝及軟體內檢測更新功能'),
+                ('features/installer.md', '可安裝產品必須提供實際可用的安裝器建置設定'),
+                ('features/updater.md', '軟體內更新是預設必須實作的使用者功能'),
+                ('features/readme.md', '清理與是否排除 features/updater 或其他模組無關'),
+                ('features/readme.md', '提交後核對本機 HEAD 提交樹'),
+            ],
+            'es': [
+                ('RULES.md', 'Instalar módulos no completa una función; el desarrollo real debe llevar las funciones predeterminadas aplicables'),
+                ('RULES.md', 'El software de escritorio instalable predeterminado debe implementar realmente la instalación, actualización, desinstalación y comprobación de actualizaciones'),
+                ('RULES.md', 'Nunca omitas el instalador, la desinstalación o la actualización dentro de la aplicación porque no haya autorización de release formal'),
+                ('RULES.md', 'nunca juzgues la finalización solo por reglas instaladas, planes, casillas, presencia de archivos o afirmación de la IA'),
+                ('RULES.md', 'Esta limpieza es independiente de excluir features/updater o cualquier otro módulo'),
+                ('products/desktop.md', 'debe implementar realmente la instalación, actualización, desinstalación y comprobación de actualizaciones aplicables'),
+                ('features/installer.md', 'Los productos instalables deben proporcionar una configuración de compilación de instalador utilizable'),
+                ('features/updater.md', 'La actualización dentro de la aplicación es una función predeterminada para el usuario que debe implementarse'),
+                ('features/readme.md', 'La limpieza es independiente de excluir features/updater o cualquier otro módulo'),
+                ('features/readme.md', 'después del commit, verifica el árbol del commit HEAD local'),
+            ],
+            'ja': [
+                ('RULES.md', 'モジュール導入は機能完成ではない。実際の開発では1.4節に従い'),
+                ('RULES.md', '既定のインストール可能デスクトップソフトは、適用されるインストール、アップグレード、アンインストール、ソフト内更新確認'),
+                ('RULES.md', '正式リリース承認がない、リポジトリが非公開、GitHub Release がまだない、実際の更新元が未設定、という理由でインストーラー、アンインストール、ソフト内更新を省略してはならない'),
+                ('RULES.md', 'ルール導入済み、計画、チェックボックス、ファイル存在、AI の自称だけで完了と判定してはならない'),
+                ('RULES.md', 'この整理は features/updater その他のモジュールを除外したかどうかに関係しません'),
+                ('products/desktop.md', '適用されるインストール、アップグレード、アンインストール、ソフト内更新確認（設定またはバージョン情報の実際の入口と現実の状態遷移を含む）を実際に実装し'),
+                ('features/installer.md', 'インストール可能な製品は、実際に使えるインストーラーのビルド設定を提供し'),
+                ('features/updater.md', 'ソフト内更新は既定で実装すべき利用者向け機能であり'),
+                ('features/readme.md', 'この掃除は features/updater その他のモジュールを除外したかどうかに関係しない'),
+                ('features/readme.md', 'コミット後にローカル HEAD のコミットツリー'),
+            ],
+        }
+        for locale, items in additional.items():
+            anchors[locale].extend(items)
         for locale, items in anchors.items():
             for rel, needle in items:
                 with self.subTest(locale=locale, path=rel, needle=needle):

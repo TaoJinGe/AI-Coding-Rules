@@ -1071,6 +1071,49 @@ def parse_generated_readme(text):
     return match.groups()
 
 
+def allowed_root_readme_names(scenario):
+    names = set(project_readme_files(scenario['locale'], set(scenario['readme_locales'])).values())
+    for rel in set(scenario.get('user_files', {})) | set(scenario.get('modify_files', {})):
+        if '/' not in rel and re.fullmatch(r'README(?:\.[A-Za-z-]+)?\.md', rel):
+            names.add(rel)
+    return names
+
+
+def worktree_root_readme_names(project):
+    return {
+        path.name for path in project.iterdir()
+        if path.is_file() and re.fullmatch(r'README(?:\.[A-Za-z-]+)?\.md', path.name)
+    }
+
+
+def index_root_readme_names(project):
+    return {
+        rel for rel in git_out(project, 'ls-files').splitlines()
+        if '/' not in rel and re.fullmatch(r'README(?:\.[A-Za-z-]+)?\.md', rel)
+    }
+
+
+def tree_root_readme_names(paths):
+    return {
+        rel for rel in paths
+        if '/' not in rel and re.fullmatch(r'README(?:\.[A-Za-z-]+)?\.md', rel)
+    }
+
+
+def verify_readme_delivery(project, scenario, committed=False):
+    expected = allowed_root_readme_names(scenario)
+    check(worktree_root_readme_names(project) == expected,
+          'root README worktree set differs from the requested/default single-language set')
+    check(index_root_readme_names(project) == expected,
+          'root README index set differs from the requested/default single-language set')
+    verify_readmes(project, scenario)
+    if committed:
+        head_names = tree_root_readme_names(
+            git_out(project, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines())
+        check(head_names == expected,
+              'root README HEAD tree set differs from the requested/default single-language set')
+
+
 def verify_readmes(project, scenario):
     primary = scenario['locale']
     selected = set(scenario['readme_locales'])
@@ -1292,6 +1335,8 @@ def verify_remote(project, scenario, candidate, agents_bytes, record):
           'archived setup todo is missing from the remote tree')
     check(all(path in remote_tree for path in ('docs/code-map/INDEX.md', 'docs/flow-map/INDEX.md')),
           'remote maps are incomplete')
+    check(tree_root_readme_names(remote_tree) == allowed_root_readme_names(scenario),
+          'remote root README set differs from the requested/default single-language set')
     primary = scenario['locale']
     requested = project_readme_files(primary, set(scenario['readme_locales']))
     target_paths = set(requested.values())
@@ -1367,10 +1412,12 @@ def finish_initialization(project, scenario, candidate, report, root, record):
     staged = [line for line in git_out(project, 'diff', '--cached', '--name-only').splitlines() if line]
     check(initialization_staging_allowed(project, scenario, staged),
           'staged path outside initialization scope: ' + repr(staged))
+    verify_readme_delivery(project, scenario)
     git(project, 'commit', '-m', 'Initialize project from AI Coding Rules ' + VERSION)
     record['init_commit'] = git_out(project, 'rev-parse', 'HEAD')
     record['staged'] = staged
     check(git_out(project, 'status', '--porcelain') == '', 'worktree is not clean after commit')
+    verify_readme_delivery(project, scenario, committed=True)
     mode = scenario['mode']
     if mode == 'local_only_remote':
         remote_head = run(['git', '--git-dir', record['remote'], 'rev-parse', 'refs/heads/main']).stdout.strip()
@@ -1584,6 +1631,22 @@ SCENARIOS = [
         'mode': 'push',
         'readme_locales': ['zh-CN'],
         'user_files': {'PROJECT-NOTES.md': 'User-maintained notes for the workflow project.\n'},
+    },
+    {
+        'name': 'desktop-exclude-updater-zh',
+        'locale': 'zh-CN',
+        'project_name': 'Workflow Single README',
+        'select': ['products/desktop', 'platforms/windows'],
+        'omit': ['features/updater'],
+        'omission_evidence': {'features/updater': {
+            'kind': 'user_explicit',
+            'basis': 'User explicitly confirmed excluding only the updater while retaining the installer and all other defaults.',
+            'quote': '我明确确认：只需要安装程序，不需要软件内自动更新或更新检查；其他默认能力保留。',
+            'confirmed': True,
+        }},
+        'properties': {'updater': 'disabled', 'readme': 'disabled'},
+        'mode': 'push',
+        'readme_locales': ['zh-CN'],
     },
     {
         'name': 'website-seo-en',
@@ -2196,7 +2259,7 @@ class WorkflowTests(unittest.TestCase):
             'ja': 'v2.5 基準コミットと v2.6.1 タグを含む完全なGit履歴',
         }
         root_limits = {
-            'zh-CN': '程序仅校验模块结构、可选默认闭包、排除依据字段及 BCP 47 良构语法，不能证明用户原文真实性或语义授权',
+            'zh-CN': '不能证明用户原文真实性或语义授权',
             'en': 'cannot prove quote authenticity or semantic authorization',
             'zh-TW': '不能證明使用者原文真實性或語義授權',
             'es': 'no puede probar autenticidad de citas ni autorización semántica',
@@ -2304,6 +2367,7 @@ class WorkflowTests(unittest.TestCase):
             '--omit', '--properties', '--output', '--verify', 'products/desktop',
             '--omit-evidence', 'ui_base_language', 'ui_fallback_language',
             'release_notes_base_language', 'confirmed=true', 'BCP 47', 'user_explicit',
+            'git ls-files', 'git ls-tree -r --name-only HEAD', 'git diff --cached',
             'platforms/windows', 'products/website', 'features/seo', 'products/mcp',
             'LICENSE', 'README', '001-initialization.md', '.gitattributes',
         ]
@@ -2325,6 +2389,10 @@ class WorkflowTests(unittest.TestCase):
                 '必须在适用的初始化闭环完成后才能开始首次业务开发',
                 '用户明确要求仅本地或不推送时',
                 '初始化授权不得由AI自行扩大',
+                '默认单语（readme=disabled）时，根目录除经核实的用户自定义 README 外只保留',
+                '提交前必须检查实际文件树',
+                '暂存后再次核对实际 Git 暂存区',
+                '安装模块不等于功能完成：首次及后续开发必须按已安装 RULES 第1.4节',
             ],
             'en': [
                 'Prefer an explicitly requested working language',
@@ -2343,6 +2411,10 @@ class WorkflowTests(unittest.TestCase):
                 'only after the applicable initialization closure',
                 'when the user expressly requests local-only or no-push setup',
                 'AI must not expand initialization authorization on its own',
+                'In default single-language mode (readme=disabled), keep only the selected working language README.md in the root except verified user-customized READMEs',
+                'Before committing, inspect the actual file tree',
+                'After staging, recheck the actual Git index',
+                'Installing modules does not complete a feature: first and later development must implement applicable default specialized capabilities under installed RULES section 1.4',
             ],
             'zh-TW': [
                 '工作語言優先採用使用者明確指定的語言',
@@ -2361,6 +2433,10 @@ class WorkflowTests(unittest.TestCase):
                 '必須在適用的初始化閉環完成後才能開始首次業務開發',
                 '使用者明確要求僅本機或不推送時',
                 '初始化授權不得由AI自行擴大',
+                '預設單語（readme=disabled）時，根目錄除經核實的使用者自訂 README 外只保留',
+                '提交前必須檢查實際檔案樹',
+                '暫存後再次核對實際 Git 暫存區',
+                '安裝模組不等於功能完成：首次及後續開發必須依已安裝 RULES 第1.4節',
             ],
             'es': [
                 'Prefiere el idioma de trabajo indicado explícitamente',
@@ -2379,6 +2455,10 @@ class WorkflowTests(unittest.TestCase):
                 'solo tras el cierre de inicialización aplicable',
                 'cuando el usuario pida expresamente solo local o sin push',
                 'La IA no debe ampliar por sí sola la autorización de inicialización',
+                'En modo predeterminado de un solo idioma (readme=disabled), conserva en la raíz solo README.md del idioma de trabajo seleccionado salvo README verificados personalizados por el usuario',
+                'Antes del commit, inspecciona el árbol real de archivos',
+                'Después de preparar cambios, revisa de nuevo el índice real de Git',
+                'Instalar módulos no completa una función: el desarrollo inicial y posterior debe implementar',
             ],
             'ja': [
                 '作業言語は利用者が明示した言語を優先',
@@ -2397,6 +2477,10 @@ class WorkflowTests(unittest.TestCase):
                 '業務開発は、該当する初期化クローズを完了してから開始します',
                 '利用者がローカルのみまたはpushなしを明示した場合は',
                 'AIは初期化承認を独自に拡大してはならず',
+                '既定の単一言語（readme=disabled）では、確認済みの利用者カスタム README を除き',
+                'コミット前に実際のファイルツリーを検査する',
+                'stage 後に実際の Git インデックスを',
+                'モジュール導入は機能完成ではない。初回および後続の開発では',
             ],
         }
         for locale in README_ORDER:
@@ -2439,6 +2523,44 @@ class WorkflowTests(unittest.TestCase):
                     self.assertTrue({'bootstrap/assemble.py', 'bootstrap/manifest.json'}
                                     <= set(record['restored_from_baseline']))
                 self.assertTrue((record['project'] / 'docs/todo/completed/001-initialization.md').exists())
+
+    def test_single_language_readmes_clean_after_omitting_updater(self):
+        scenario = next(item for item in SCENARIOS
+                        if item['name'] == 'desktop-exclude-updater-zh')
+        record = run_initialization_scenario(self.root, scenario)
+        project = record['project']
+        expected = {'README.md'}
+        self.assertEqual(worktree_root_readme_names(project), expected)
+        self.assertEqual(index_root_readme_names(project), expected)
+        self.assertEqual(
+            tree_root_readme_names(git_out(project, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines()),
+            expected)
+        remote_names = run([
+            'git', '--git-dir', record['remote'], 'ls-tree', '-r', '--name-only',
+            record['remote_head']]).stdout.splitlines()
+        self.assertEqual(tree_root_readme_names(remote_names), expected)
+        self.assertTrue({'README.en.md', 'README.es.md', 'README.ja.md', 'README.zh-TW.md'}
+                        <= set(record['staged']))
+        metadata = provenance((project / 'docs/RULES.md').read_text(encoding='utf-8'))
+        self.assertEqual(metadata['omitted'], ['features/updater'])
+        self.assertIn('features/installer', metadata['modules'])
+        self.assertNotIn('features/updater', metadata['modules'])
+        self.assertEqual(metadata['properties']['readme'], 'disabled')
+        text = (project / 'README.md').read_text(encoding='utf-8')
+        title, nav, _body = parse_generated_readme(text)
+        self.assertEqual(title, scenario['project_name'])
+        self.assertIsNone(nav)
+        self.assertNotIn('AI Coding Rules</h1>', text)
+        self.assertNotIn('Keep AI on track', text)
+        self.assertNotIn('README.en.md', text)
+        # A leftover unrequested template README must fail acceptance.
+        for rel in ('README.en.md', 'README.es.md', 'README.ja.md', 'README.zh-TW.md'):
+            write_bytes(project / rel, git_show(SOURCE, rel))
+        with self.assertRaises(AssertionError) as caught:
+            verify_readme_delivery(project, scenario, committed=True)
+        self.assertIn('root README', str(caught.exception))
+        for rel in ('README.en.md', 'README.es.md', 'README.ja.md', 'README.zh-TW.md'):
+            (project / rel).unlink()
 
     def test_business_artifacts_cannot_enter_initialization_commit(self):
         base = next(scenario for scenario in SCENARIOS
@@ -2547,6 +2669,10 @@ class WorkflowTests(unittest.TestCase):
             'ACR-v2.6.3-candidate-独立复审报告-20261225.md',
             'P2-2', 'confirmed=true', 'test_bcp47_language_tag_validation',
             '**32 项通过**', 'en-12345678', 'BCP 47',
+            'ACR-v2.6.3-final-audit-2659-20261225.md', 'B-1', 'B-2', 'B-3',
+            'N-1', '**15 项通过**',
+            'test_single_language_readmes_clean_after_omitting_updater',
+            'de-DE-1901-1901', '第1.4节',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)

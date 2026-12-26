@@ -226,12 +226,17 @@ def _ascii_alnum(value):
 
 
 def valid_language_tag(value):
-    """Validate BCP 47 well-formed language-tag syntax, not registry membership.
+    """Validate BCP 47 syntax plus non-repetition constraints, not registry validity.
+
+    Compliance with the RFC 5646 section 2.1 ABNF is only the base. This check
+    also enforces two validity conditions: a variant subtag and an extension
+    singleton may each appear at most once (case-insensitively). It does not
+    check IANA registry membership, registry-dependent extlang/region prefixes,
+    or whether a language is suitable for the product.
 
     This deliberately has no total-length cap: RFC 5646 limits each subtag, not
-    the whole tag. For example, en-12345678 is structurally a valid tag with an
-    eight-character variant, even though it is not a registered variant; the
-    project records product languages without claiming IANA registry lookup.
+    the whole tag. For example, en-12345678 is a well-formed tag with an
+    eight-character variant, even though it is not a registered variant.
     """
     if (not isinstance(value, str) or not value or value != value.strip()
             or not all(ch.isascii() and (ch.isalnum() or ch == '-') for ch in value)):
@@ -265,12 +270,18 @@ def valid_language_tag(value):
         if ((len(part) == 2 and _ascii_alpha(part))
                 or (len(part) == 3 and part.isascii() and part.isdigit())):
             index += 1
-    # Variants: 5*8alphanum / (DIGIT 3alphanum)
+    # Variants: 5*8alphanum / (DIGIT 3alphanum). RFC 5646 validity also
+    # forbids repeating a variant; match the duplicate-singleton policy below.
+    seen_variants = set()
     while index < len(parts):
         part = parts[index]
         if (5 <= len(part) <= 8 and _ascii_alnum(part)) or (
                 len(part) == 4 and part.isascii() and part[0].isdigit()
                 and _ascii_alnum(part)):
+            variant = part.casefold()
+            if variant in seen_variants:
+                return False
+            seen_variants.add(variant)
             index += 1
         else:
             break
