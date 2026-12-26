@@ -2673,6 +2673,11 @@ class WorkflowTests(unittest.TestCase):
             'N-1', '**15 项通过**',
             'test_single_language_readmes_clean_after_omitting_updater',
             'de-DE-1901-1901', '第1.4节',
+            '本地隔离真实 AI 场景复测', 'ai01-mvp-desktop', 'ai02-hesitant-updater',
+            'ai03-exclude-updater-init', '78/78', '64/64',
+            '74e29bdb8a9b0f58eba90ff269444faca4edc4d96352247174a213f783d80d77',
+            '51255e4ebc762876f4a7b8d7c8684b45e2a580c17399b9b56b7e805d26fc2de3',
+            '167757714faee0843d68b28de168af0b7d8afb16',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)
