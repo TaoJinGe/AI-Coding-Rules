@@ -7,7 +7,7 @@
 <p align="center"><strong>让AI少走弯路，让开发不再失控</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3 candidate · v2.6.2 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.3 候选版保留 v2.6.2 的规则、授权与组装机制，并按三轮独立审计修复模块选择、后续专项覆盖、README 清理与版式、语言标签和基准语言问题；明确规则安装不等于功能交付：默认安装器、卸载、软件内更新、国际化及其他适用模块必须落实到实际设计、代码、构建配置、测试与验收，分阶段未完成项如实记录。程序仅校验模块结构、可选默认闭包、排除依据字段及通过 BCP 47 结构校验的语言标签（良构 ABNF，并拒绝重复 variant 与重复扩展 singleton；不查 IANA 注册表或实际适用性），不能证明用户原文真实性或语义授权；歧义须由 AI 取得用户明确确认并保留人工审计记录。默认单语初始化必须删除未请求的模板 README，并核对实际工作树、暂存区、提交树及远程树。另完善 Windows 安装向导、安装位置识别及软件内更新规范。候选版不是正式发布。
+v2.6.3 是 v2.6.2 的正式维护版本，保留既有规则、授权与组装机制，并按三轮独立审计修复模块选择与产品默认校验、默认规则到实际交付、Windows 安装与更新、README 排版与单语清理、语言属性及 BCP 47 结构校验等问题。程序只做结构、依赖与可选默认闭包、BCP 47 等确定性检查；不能证明用户原文真实性或语义授权，功能是否实际交付仍须核对代码、安装包、更新入口、测试与人工验收。
 
 ## 立即开始
 

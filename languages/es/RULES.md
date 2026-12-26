@@ -1,6 +1,6 @@
 # AI Coding Rules — reglas del proyecto
 
-<!-- AI Coding Rules v2.6.3-candidate | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: pending -->
+<!-- AI Coding Rules v2.6.3 | locale: es | upstream: TaoJinGe/AI-Coding-Rules | release: v2.6.3 -->
 Lee las secciones 0–8 antes de editar; lee los módulos ensamblados solo cuando sean aplicables a las propiedades y tarea. AGENTS.md es la entrada de ejecución, no una segunda fuente de reglas. Ninguna regla autoriza acciones fuera de la solicitud del usuario.
 
 ## 0. Propiedades y aplicabilidad

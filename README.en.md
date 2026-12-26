@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep AI on track. Keep development under control</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3 candidate · v2.6.2 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-The v2.6.3 candidate retains the v2.6.2 rules, authorization and assembly mechanisms, and fixes module selection, later specialized-module coverage, README cleanup and layout, language tags and base-language issues from three independent audits; it makes clear that installed rules do not equal delivered features: default installer, uninstall, in-app updates, localization and other applicable modules must be implemented in design, code, build configuration, tests and acceptance, with unfinished phased items recorded truthfully. The program checks only module structure, optional-default closure, omission-attestation fields and language tags passing BCP 47 structural validation (ABNF well-formedness plus rejection of repeated variants and extension singletons; no IANA registry or applicability check); it cannot prove quote authenticity or semantic authorization, and ambiguity requires explicit user confirmation by the AI with an auditable record for human review. Default single-language initialization must delete unrequested template READMEs and verify the actual worktree, index, commit tree and remote tree. It also completes the Windows installer wizard, install-location detection and in-app update rules. It is not a formal release.
+v2.6.3 is a formal maintenance release of v2.6.2. It retains the existing rules, authorization and assembly mechanisms, and fixes module selection and product-default validation, rule-to-delivery closure, Windows installation and updates, README layout and single-language cleanup, language properties and BCP 47 structural validation from three independent audits. The program performs only deterministic checks such as structure, dependencies/optional-default closure and BCP 47; it cannot prove quote authenticity or semantic authorization, and actual feature delivery still requires code, installer, update-entry, test and human acceptance evidence.
 
 ## Get started
 

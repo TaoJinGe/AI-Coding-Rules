@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "v2.6.3-candidate",
+  "version": "v2.6.3",
   "description": "固定顺序，ID 必须精确。必选策略模块仅按适用性执行；选择模块不构成发布、部署或其他远程操作授权。SEO 和额外能力须显式选择。可选默认模块须显式排除。未知项目类型使用通用基线，不虚构模块。",
   "order": [
     "features/frontend",
@@ -262,8 +262,8 @@
         "omission_confirmation_required": "排除依据缺少 confirmed=true 的用户明确确认声明：{key}"
       },
       "blobs": {
-        "AGENTS.md": "e398a482e20f7535d382f6a9cb3478cad797c5f4",
-        "RULES.md": "1bd84a61b85989266c297f0b060de21e95a8fc50",
+        "AGENTS.md": "8e83050fef83c3b141900046beb7743ee4fcf04f",
+        "RULES.md": "bd2b13d6ada1f2a100d769f98fc03544f83b45f2",
         "features/api.md": "a5e7d23fcc7d674c2443d5d543890ab025ada2dd",
         "features/branding.md": "5849d379f8b9016941d39fe657f1dd06ffb57274",
         "features/build.md": "01933ff022ff62a5307349035a37b7bad8b428e6",
@@ -440,8 +440,8 @@
         "omission_confirmation_required": "Omission evidence is missing the confirmed=true explicit user-confirmation attestation: {key}"
       },
       "blobs": {
-        "AGENTS.md": "47093c4979d206c8d71ce4c3fe64fd0fb879a929",
-        "RULES.md": "44813a54182ebc81e5c0529aa04e84eaf5bbc59d",
+        "AGENTS.md": "cfdc6ca697afa3f0f0fd4e820afd60240ca91dc6",
+        "RULES.md": "32883e779dc11ebde1a288a2f1d324d8f0c6700a",
         "features/api.md": "c6da15b6d6eb207cc207ebd8ff48098e16737085",
         "features/branding.md": "7224f1e1b4c117b505a7b02f9e10e9e4868d0f7e",
         "features/build.md": "385fa9b4fc9a2a03a147c3a6fa2c1ae3449a47a5",
@@ -618,8 +618,8 @@
         "omission_confirmation_required": "排除依據缺少 confirmed=true 的使用者明確確認聲明：{key}"
       },
       "blobs": {
-        "AGENTS.md": "5c64f62131ebee98ff4852bcdf1e3ba226be40c3",
-        "RULES.md": "3fd6a99dc1b24335ac947a03732884e6a6740de6",
+        "AGENTS.md": "618912506cc744e0a53d4a516ce2450140198c6d",
+        "RULES.md": "e1fddb0cfb07a0097a3a894102e59c157304f4f4",
         "features/api.md": "0577fb06c073e791de46e8455d01921dd577e9cc",
         "features/branding.md": "73eedd89b6839f595a32ad384bf9244850ec7f47",
         "features/build.md": "d84078439d35554b476b30eb404fa847ce7bda38",
@@ -796,8 +796,8 @@
         "omission_confirmation_required": "La evidencia de exclusión carece de la atestación confirmed=true de confirmación explícita del usuario: {key}"
       },
       "blobs": {
-        "AGENTS.md": "e905af8abb208053e3aa7e4373049023e46d14fb",
-        "RULES.md": "1eb297b30d490aaf12c35492be50ce9f35f0fb24",
+        "AGENTS.md": "fc23c5f295f35fd825acafed8173fe1203d413f7",
+        "RULES.md": "03cdd1b6cedadfa2eb673bcc885ea20a6303ec66",
         "features/api.md": "bf36d42b93b6cb1bfdc5a03a9113e2496b3e2135",
         "features/branding.md": "2bab7f3c449bd0cccd26c93a89ce75b1786f7908",
         "features/build.md": "be60982320c5683eee52e2370139ec5ed3c5cdc9",
@@ -974,8 +974,8 @@
         "omission_confirmation_required": "除外根拠に confirmed=true の利用者明示確認の申告がありません：{key}"
       },
       "blobs": {
-        "AGENTS.md": "6cde1da33a590b630ba6951aab791a517d752ba6",
-        "RULES.md": "af918cc60add89482bd889469dce67c3cb35c78e",
+        "AGENTS.md": "c627128282db8564ba5381cd38675bffdd5455d6",
+        "RULES.md": "cb33973f41be44cceeba219ac9d80b7510f98511",
         "features/api.md": "bcd3ba2d51022ce147cc6b50f19756799cc2070e",
         "features/branding.md": "01facedbe8c6e0a8e0559bbf4d2c60733f085770",
         "features/build.md": "4858d06ac033a1db7287b1f16abb7d58851f5367",

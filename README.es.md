@@ -7,7 +7,7 @@
 <p align="center"><strong>Menos desvíos para la IA, más control sobre el desarrollo</strong></p>
 
 <p align="center">
-  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3 candidate · v2.6.2 stable</code></a> &nbsp;
+  <a href="https://github.com/TaoJinGe/AI-Coding-Rules/releases"><code>v2.6.3</code></a> &nbsp;
   <a href="LICENSE"><code>MIT License</code></a> &nbsp;
   <code>AI Coding</code> &nbsp;
   <code>Vibe Coding</code> &nbsp;
@@ -16,7 +16,7 @@
 
 ---
 
-La versión candidata v2.6.3 conserva las reglas, la autorización y los mecanismos de ensamblaje de v2.6.2, y corrige en tres auditorías independientes la selección de módulos, la cobertura posterior de módulos especializados, la limpieza y el formato del README, las etiquetas de idioma y los idiomas base; aclara que instalar reglas no equivale a entregar funciones: el instalador predeterminado, la desinstalación, las actualizaciones en la aplicación, la localización y otros módulos aplicables deben implementarse en el diseño, el código, la configuración de compilación, las pruebas y la aceptación, registrando con veracidad lo pendiente por fases. El programa solo comprueba la estructura de módulos, el cierre opcional de valores predeterminados, los campos de la atestación de exclusión y las etiquetas de idioma que superan la validación estructural BCP 47 (buena formación ABNF y rechazo de variantes y singleton de extensión repetidos; sin consultar el registro IANA ni la aplicabilidad); no puede probar autenticidad de citas ni autorización semántica, y la ambigüedad exige confirmación explícita del usuario por la IA con un registro auditable para revisión humana. La inicialización predeterminada de un solo idioma debe eliminar los README de plantilla no solicitados y verificar el árbol real de trabajo, el índice, el árbol del commit y el árbol remoto. También completa el asistente de instalación de Windows, la detección de ubicación y las reglas de actualización en la aplicación. No es un release formal.
+v2.6.3 es la versión formal de mantenimiento de v2.6.2. Conserva las reglas, la autorización y los mecanismos de ensamblaje existentes, y corrige en tres auditorías independientes la selección de módulos y la validación de valores predeterminados, el cierre de reglas a entrega real, la instalación y actualización en Windows, el formato y la limpieza monolingüe del README, las propiedades de idioma y la validación estructural BCP 47. El programa solo realiza comprobaciones deterministas de estructura, dependencias/cierre opcional y BCP 47; no puede probar autenticidad de citas ni autorización semántica, y la entrega real aún exige evidencia de código, instalador, entrada de actualización, pruebas y aceptación humana.
 
 ## Empieza aquí
 

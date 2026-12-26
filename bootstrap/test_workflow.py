@@ -2657,7 +2657,7 @@ class WorkflowTests(unittest.TestCase):
             '模板分发范围与模板文件必要性评估', '.gitkeep', '.gitattributes',
             '独立发布前审查意见修复（本轮）', '保留设计目录及其占位文件',
             'P1-1', 'P2-1', 'P3-1',
-            'v2.6.3-candidate', 'release: pending', 'fix/v2.6.3-audit-fixes',
+            'v2.6.3', 'release: v2.6.3', 'fix/v2.6.3-audit-fixes',
             'bfd7ec71f7e5101723a5c355cfeb81772cd59db5',
             'ACR-v2.6.2-独立测试审计报告-20261225.md',
             '**31 项通过**', '**14 项通过**',
@@ -2678,6 +2678,7 @@ class WorkflowTests(unittest.TestCase):
             '74e29bdb8a9b0f58eba90ff269444faca4edc4d96352247174a213f783d80d77',
             '51255e4ebc762876f4a7b8d7c8684b45e2a580c17399b9b56b7e805d26fc2de3',
             '167757714faee0843d68b28de168af0b7d8afb16',
+            '最终独立发布验收', '正式发布提交', '**47 项通过**', 'v2.6.3 GitHub Release',
         ]
         for token in required:
             self.assertIn(token, text, rel + ' lacks evidence: ' + token)
