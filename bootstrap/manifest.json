@@ -143,7 +143,9 @@
         "release_notes": "发布说明国际化",
         "ui_base_language": "产品界面基准语言",
         "ui_fallback_language": "产品界面回退语言",
-        "release_notes_base_language": "发布说明基准语言"
+        "release_notes_base_language": "发布说明基准语言",
+        "auto_local_ci": "版本自动本地 CI",
+        "auto_version_push": "版本自动推送与发布"
       },
       "values": {
         "enabled": "启用",
@@ -263,7 +265,7 @@
       },
       "blobs": {
         "AGENTS.md": "8e83050fef83c3b141900046beb7743ee4fcf04f",
-        "RULES.md": "bd2b13d6ada1f2a100d769f98fc03544f83b45f2",
+        "RULES.md": "dbb581f96a3835f30cf11f56ae3384589041b878",
         "features/api.md": "a5e7d23fcc7d674c2443d5d543890ab025ada2dd",
         "features/branding.md": "5849d379f8b9016941d39fe657f1dd06ffb57274",
         "features/build.md": "01933ff022ff62a5307349035a37b7bad8b428e6",
@@ -321,7 +323,9 @@
         "release_notes": "Release notes localization",
         "ui_base_language": "Product UI base language",
         "ui_fallback_language": "Product UI fallback language",
-        "release_notes_base_language": "Release-notes base language"
+        "release_notes_base_language": "Release-notes base language",
+        "auto_local_ci": "Automatic local CI for releases",
+        "auto_version_push": "Automatic version push and release"
       },
       "values": {
         "enabled": "Enabled",
@@ -441,7 +445,7 @@
       },
       "blobs": {
         "AGENTS.md": "cfdc6ca697afa3f0f0fd4e820afd60240ca91dc6",
-        "RULES.md": "32883e779dc11ebde1a288a2f1d324d8f0c6700a",
+        "RULES.md": "c3a63c351c95307e1828ed9f39f540b1ada8c119",
         "features/api.md": "c6da15b6d6eb207cc207ebd8ff48098e16737085",
         "features/branding.md": "7224f1e1b4c117b505a7b02f9e10e9e4868d0f7e",
         "features/build.md": "385fa9b4fc9a2a03a147c3a6fa2c1ae3449a47a5",
@@ -499,7 +503,9 @@
         "release_notes": "發布說明國際化",
         "ui_base_language": "產品介面基準語言",
         "ui_fallback_language": "產品介面回退語言",
-        "release_notes_base_language": "發布說明基準語言"
+        "release_notes_base_language": "發布說明基準語言",
+        "auto_local_ci": "版本自動本機 CI",
+        "auto_version_push": "版本自動推送與發佈"
       },
       "values": {
         "enabled": "啟用",
@@ -619,7 +625,7 @@
       },
       "blobs": {
         "AGENTS.md": "618912506cc744e0a53d4a516ce2450140198c6d",
-        "RULES.md": "e1fddb0cfb07a0097a3a894102e59c157304f4f4",
+        "RULES.md": "ea8eb316be667db54fa05ccf8acd21eb5b02e17b",
         "features/api.md": "0577fb06c073e791de46e8455d01921dd577e9cc",
         "features/branding.md": "73eedd89b6839f595a32ad384bf9244850ec7f47",
         "features/build.md": "d84078439d35554b476b30eb404fa847ce7bda38",
@@ -677,7 +683,9 @@
         "release_notes": "Localización de notas de release",
         "ui_base_language": "Idioma base de la interfaz",
         "ui_fallback_language": "Idioma de reserva de la interfaz",
-        "release_notes_base_language": "Idioma base de las notas de release"
+        "release_notes_base_language": "Idioma base de las notas de release",
+        "auto_local_ci": "CI local automática para versiones",
+        "auto_version_push": "Envío y publicación automáticos de versiones"
       },
       "values": {
         "enabled": "Activado",
@@ -797,7 +805,7 @@
       },
       "blobs": {
         "AGENTS.md": "fc23c5f295f35fd825acafed8173fe1203d413f7",
-        "RULES.md": "03cdd1b6cedadfa2eb673bcc885ea20a6303ec66",
+        "RULES.md": "53ec638d2e433226205c33a79970f94be101fcf3",
         "features/api.md": "bf36d42b93b6cb1bfdc5a03a9113e2496b3e2135",
         "features/branding.md": "2bab7f3c449bd0cccd26c93a89ce75b1786f7908",
         "features/build.md": "be60982320c5683eee52e2370139ec5ed3c5cdc9",
@@ -855,7 +863,9 @@
         "release_notes": "リリース説明多言語化",
         "ui_base_language": "製品UI基準言語",
         "ui_fallback_language": "製品UIフォールバック言語",
-        "release_notes_base_language": "リリースノート基準言語"
+        "release_notes_base_language": "リリースノート基準言語",
+        "auto_local_ci": "リリース時の自動ローカル CI",
+        "auto_version_push": "バージョンの自動プッシュと公開"
       },
       "values": {
         "enabled": "有効",
@@ -975,7 +985,7 @@
       },
       "blobs": {
         "AGENTS.md": "c627128282db8564ba5381cd38675bffdd5455d6",
-        "RULES.md": "cb33973f41be44cceeba219ac9d80b7510f98511",
+        "RULES.md": "c7366624cac75859a2662e55a9b46d2db45386b3",
         "features/api.md": "bcd3ba2d51022ce147cc6b50f19756799cc2070e",
         "features/branding.md": "01facedbe8c6e0a8e0559bbf4d2c60733f085770",
         "features/build.md": "4858d06ac033a1db7287b1f16abb7d58851f5367",

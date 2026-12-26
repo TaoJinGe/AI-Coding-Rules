@@ -15,6 +15,8 @@ Sections 0–8 are mandatory for project edits. Read assembled optional modules 
 | Product UI base language | Pending | Pending |
 | Product UI fallback language | Pending | Pending |
 | CI mode | Local first | Cloud supplements when applicable |
+| Automatic local CI for releases | Enabled | Run tests, build, package and verify for formal releases. If disabled, wait for passing evidence for the same commit |
+| Automatic version push and release | Enabled | After verification and authorization, push the version commit and tag to GitHub and publish to GitHub Releases or the configured channel. Disabling blocks automatic version pushes, tagging and publication, overriding push linkage |
 | SEO | Pending | Pending |
 | New-tab navigation | Pending | Pending |
 | Public README localization | Pending | Pending |

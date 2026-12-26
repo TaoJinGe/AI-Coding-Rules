@@ -207,6 +207,7 @@ def valid_auth_details(value):
     )
 
 
+VERSION_SWITCHES = {'auto_local_ci', 'auto_version_push'}
 LANGUAGE_KEYS = {'ui_base_language', 'ui_fallback_language', 'release_notes_base_language'}
 OMISSION_EVIDENCE_KINDS = {'user_explicit'}
 GRANDFATHERED_TAGS = frozenset(tag.casefold() for tag in (
@@ -420,7 +421,7 @@ def fill_properties(core, manifest, locale, chosen, requested):
     messages = locale_spec['messages']
     allowed = {'seo', 'new_tab', 'readme', 'installer', 'updater', 'ui_i18n',
                'release_notes', 'ci', 'product', 'areas', 'git_commit_auth',
-               'git_push_auth', 'release_auth', 'release_policy'} | LANGUAGE_KEYS
+               'git_push_auth', 'release_auth', 'release_policy'} | LANGUAGE_KEYS | VERSION_SWITCHES
     if not isinstance(requested, dict) or set(requested) - allowed:
         raise ValueError(messages['unknown_property_or_non_object'])
     auth_keys = {'git_commit_auth', 'git_push_auth', 'release_auth'}
@@ -431,6 +432,8 @@ def fill_properties(core, manifest, locale, chosen, requested):
         release_notes='enabled',
         new_tab=('pending' if 'features/frontend' in chosen else 'not_applicable'),
         ci='local_first',
+        auto_local_ci='enabled',
+        auto_version_push='enabled',
         git_commit_auth='unauthorized',
         git_push_auth='unauthorized',
         release_auth='unauthorized',
@@ -475,6 +478,8 @@ def fill_properties(core, manifest, locale, chosen, requested):
         if k in LANGUAGE_KEYS:
             continue
         valid = {'local_first', 'pending'} if k == 'ci' else {'enabled', 'disabled', 'pending', 'not_applicable', 'partial'}
+        if k in VERSION_SWITCHES:
+            valid = {'enabled', 'disabled'}
         if not isinstance(v, str) or v not in valid:
             raise ValueError(messages['invalid_property'].format(key=k))
         if k in flags and v in {'enabled', 'partial'} and flags[k] not in chosen:

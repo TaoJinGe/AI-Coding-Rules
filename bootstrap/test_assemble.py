@@ -82,6 +82,23 @@ class AssemblyTests(unittest.TestCase):
                 for path, blob in spec['blobs'].items():
                     read_checked(ROOT, 'languages/' + locale + '/' + path, blob)
 
+    def test_version_switches(self):
+        for locale, spec in MANIFEST['locales'].items():
+            core = (ROOT / 'languages' / locale / 'RULES.md').read_bytes()
+            for ci in ('enabled', 'disabled'):
+                for push in ('enabled', 'disabled'):
+                    expected = dict(auto_local_ci=ci, auto_version_push=push)
+                    props = {k: v for k, v in expected.items() if v != 'enabled'}
+                    output, states, _, _ = assembler_module.fill_properties(
+                        core, MANIFEST, locale, MANIFEST['required'], props)
+                    for key, value in expected.items():
+                        self.assertEqual(states[key], value)
+                        self.assertIn(f"| {spec['rows'][key]} | {spec['values'][value]} |", output.decode())
+                    self.assertEqual(states['release_auth'], 'unauthorized')
+            for key in expected:
+                with self.assertRaises(ValueError):
+                    assembler_module.fill_properties(core, MANIFEST, locale, MANIFEST['required'], {key: 'pending'})
+
     def test_profiles(self):
         cases = [
             [],

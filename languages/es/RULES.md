@@ -15,6 +15,8 @@ Lee las secciones 0–8 antes de editar; lee los módulos ensamblados solo cuand
 | Idioma base de la interfaz | Pendiente | Pendiente |
 | Idioma de reserva de la interfaz | Pendiente | Pendiente |
 | CI | Local primero | Nube complementaria cuando aplique |
+| CI local automática para versiones | Activado | En lanzamientos formales, ejecutar pruebas, compilar, empaquetar y verificar. Si se desactiva, esperar evidencia satisfactoria del mismo commit |
+| Envío y publicación automáticos de versiones | Activado | Tras verificar y obtener autorización, enviar el commit de versión y la etiqueta a GitHub y publicar en GitHub Releases o el canal configurado. Desactivar impide envíos de versión, etiquetas y publicaciones automáticos, incluso con vinculación al envío |
 | SEO | Pendiente | Pendiente |
 | Navegación en pestaña nueva | Pendiente | Pendiente |
 | README público multilingüe | Pendiente | Pendiente |
