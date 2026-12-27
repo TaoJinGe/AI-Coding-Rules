@@ -1492,6 +1492,7 @@ def prepare_project(root, scenario):
         if scenario['mode'] == 'recovery_push_fail':
             write_text(remote / 'hooks/pre-receive',
                        "#!/bin/sh\necho 'push rejected by workflow test hook' >&2\nexit 1\n")
+            (remote / 'hooks/pre-receive').chmod(0o755)
     return project, {
         'project': project,
         'remote': remote,
@@ -2305,7 +2306,7 @@ class WorkflowTests(unittest.TestCase):
             ))
             for token in bootstrap_tokens:
                 self.assertIn(token, bootstrap_text, bootstrap_rel + ' lacks ' + token)
-        self.assertEqual(root_shapes, {(7, 6)})
+        self.assertEqual(root_shapes, {(7, 4)})  # No manual initialization command.
         self.assertEqual(bootstrap_shapes, {(10, 2, 1)})
 
     def test_multilingual_readme_for_all_primary_languages(self):

@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.4 is a formal maintenance release of v2.6.3. It adds two release automation switches that are enabled by default and can be disabled independently in the docs/RULES.md property table: an authorized formal version update runs local CI automatically by default, and after verification passes it automatically commits and pushes the version, creates the tag, publishes GitHub Releases and uploads applicable artifacts within authorization. It also clarifies that ordinary development does not trigger a release and that disabling automatic version push overrides push linkage, and fixes inconsistent switch documentation across five languages and a failing regression test. The capability is a rule workflow, not a mandatory CI or publishing service implementation; authorization is never expanded by the switches. The program still performs only deterministic structural checks and cannot prove quote authenticity or semantic authorization.
+AI Coding Rules v2.6.4 helps AI find code, trace dependencies, organize documentation and track tasks with fewer repeated reads and accidental edits. It matches rules to the project and guides local CI and publication for authorized releases.
 
 ## Get started
 
@@ -25,11 +25,9 @@ A free GitHub template for AI coding agents. Start your own project with a ready
 1. On this repository's GitHub page, click **Use this template → Create a new repository**.
 2. Enter your own project name, choose public or private, and create it. You now own an independent repository, not a fork.
 3. Clone your new repository to your computer (GitHub's **Code** button gives the clone URL), then open the project in your AI coding tool.
-4. Send your first actionable development task (with target and platform), or explicitly request setup:
+4. Describe the task directly, for example “Add export to this app.” The agent reads AGENTS.md and handles initial setup automatically. If your tool skips this file, ask it to read it first.
 
-```text
-Read AGENTS.md and initialize this project in English.
-```
+**For an existing project, ask the agent to apply AGENTS.md from a trusted version of this repository in place. No new repository or overwrites are needed. The template conversion and remote steps below apply only to new template projects.**
 
 The agent selects modules using a fixed manifest, assembles exact text and verifies it, cleans unchanged unused originals, builds real maps and the selected-language README.md (additional languages only on explicit request), sets applicable GitHub About, archives, commits, pushes and verifies. Stop if setup alone was requested; otherwise continue the original authorized task. The first actionable task or explicit setup authorizes only these operations, subject to user/tool limits, not later commits/pushes/releases/deployments. GitHub does not execute setup; agents that do not automatically read AGENTS.md need an explicit instruction.
 
@@ -94,7 +92,7 @@ Create `docs/design/prototypes/` on demand for page prototypes; use tool tempora
 
 ## Compatibility and limits
 
-Stack-agnostic; mixed projects select multiple and unknown types use common rules. The assembler uses Python 3.8+ stdlib, not a project runtime dependency. Report blockers if verification is unavailable. No guarantee of absolute compliance, token savings or bug-free code.
+Stack-agnostic; mixed projects select multiple and unknown types use common rules. The assembler uses Python 3.8+ stdlib, not a project runtime dependency. Report blockers if verification is unavailable. No guarantee of absolute compliance, token savings or bug-free code. The assembler cannot prove quote authenticity or semantic authorization.
 
 [English core rules](languages/en/RULES.md) · [Module selection and assembly](bootstrap/README.en.md)
 

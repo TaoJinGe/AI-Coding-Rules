@@ -82,6 +82,27 @@ class AssemblyTests(unittest.TestCase):
                 for path, blob in spec['blobs'].items():
                     read_checked(ROOT, 'languages/' + locale + '/' + path, blob)
 
+    def test_initialization_state_contract(self):
+        states = {
+            "zh-CN": "初始化状态；未初始化；初始化中；已初始化；初始化异常",
+            "en": "Initialization status；Not initialized；In progress；Initialized；Initialization error",
+            "zh-TW": "初始化狀態；未初始化；初始化中；已初始化；初始化異常",
+            "es": "Estado de inicialización；Sin inicializar；En curso；Inicializado；Error de inicialización",
+            "ja": "初期化状態；未初期化；初期化中；初期化済み；初期化エラー"
+        }
+        for locale, labels in states.items():
+            with self.subTest(locale=locale):
+                key, initial, active, done, failed = labels.split('；')
+                suffix = '' if locale == 'zh-CN' else '.' + locale
+                guide = (ROOT / ('bootstrap/INITIALIZATION' + suffix + '.md')).read_text(encoding='utf-8')
+                for selected in ([], ['products/desktop']):
+                    raw, _ = assemble(ROOT, MANIFEST, locale, SOURCE, selected, [], {})
+                    rules = raw.decode('utf-8')
+                    self.assertEqual(rules.count(f'| {key} | {initial} |'), 1)
+                    for value in (active, done, failed):
+                        self.assertIn(value, guide)
+                        self.assertIn(value, rules.split('## 1.', 1)[-1])
+
     def test_version_switches(self):
         for locale, spec in MANIFEST['locales'].items():
             core = (ROOT / 'languages' / locale / 'RULES.md').read_bytes()

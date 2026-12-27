@@ -16,7 +16,7 @@
 
 ---
 
-v2.6.4 es la versión formal de mantenimiento de v2.6.3. Añade dos interruptores de automatización de versiones, activados por defecto y desactivables por separado en la tabla de propiedades de docs/RULES.md: una actualización autorizada de versión formal ejecuta CI local automáticamente por defecto y, al aprobar la verificación, confirma y envía la versión, crea la etiqueta, publica en GitHub Releases y sube artefactos aplicables dentro de la autorización. También aclara que el desarrollo ordinario no dispara un release y que desactivar el envío automático de versión prevalece sobre la vinculación al push, y corrige la documentación inconsistente de los interruptores en cinco idiomas y una prueba de regresión fallida. La capacidad es un flujo de reglas, no una implementación obligatoria de servicios de CI o publicación; los interruptores nunca amplían la autorización. El programa sigue realizando solo comprobaciones estructurales deterministas y no puede probar autenticidad de citas ni autorización semántica.
+AI Coding Rules v2.6.4 ayuda a la IA a localizar código, rastrear dependencias, organizar documentación y seguir tareas con menos lecturas repetidas y cambios accidentales. Adapta las reglas al proyecto y guía la CI local y la publicación autorizada.
 
 ## Empieza aquí
 
@@ -25,11 +25,9 @@ Una plantilla gratuita de GitHub para agentes de programación con IA. Crea tu p
 1. En la página GitHub de este repositorio, pulsa **Use this template → Create a new repository**.
 2. Escribe el nombre de tu proyecto, elige público o privado y créalo. Es un repositorio independiente, no un fork.
 3. Obtén la URL con **Code** en tu nuevo repositorio, clónalo y abre el proyecto con tu herramienta de IA.
-4. Envía la primera tarea real (objetivo y plataforma) a un agente con acceso, o solicita inicializar:
+4. Describe la tarea, por ejemplo «Añade una opción de exportación». Al leer AGENTS.md, la IA comprueba e inicia la preparación automáticamente. Si la herramienta omite el archivo, pídele que lo lea primero.
 
-```text
-Lee AGENTS.md e inicializa este proyecto en español.
-```
+**En proyectos existentes, pide a la IA que aplique AGENTS.md de una versión fiable de este repositorio sin recrear el proyecto ni sobrescribir archivos. La conversión de plantilla y los pasos remotos siguientes solo se aplican a proyectos nuevos.**
 
 El agente selecciona módulos con manifiesto fijo, ensambla texto exacto, verifica, limpia originales intactos innecesarios, crea mapas reales y el README.md del idioma seleccionado (idiomas adicionales solo si se solicitan explícitamente), configura About aplicable, archiva, hace commit/push y verifica. Si solo se pidió inicializar se detiene; de lo contrario continúa la tarea ya autorizada. Primera tarea real o inicialización explícita solo autoriza estas operaciones, bajo límites del usuario/herramienta; no commits/push/releases/despliegues posteriores. GitHub no ejecuta inicialización; agentes que no leen AGENTS.md necesitan instrucción.
 
@@ -94,7 +92,7 @@ Crea `docs/design/prototypes/` cuando necesites prototipos de páginas; usa temp
 
 ## Compatibilidad y límites
 
-Sin tecnología de proyecto obligatoria; mixtos seleccionan varios, desconocidos usan reglas comunes. El ensamblador usa biblioteca estándar Python 3.8+, no dependencia de ejecución del proyecto. Informa bloqueos; no garantiza cumplimiento absoluto, ahorro de tokens ni ausencia de errores.
+Sin tecnología de proyecto obligatoria; mixtos seleccionan varios, desconocidos usan reglas comunes. El ensamblador usa biblioteca estándar Python 3.8+, no dependencia de ejecución del proyecto. Informa bloqueos; no garantiza cumplimiento absoluto, ahorro de tokens ni ausencia de errores. El ensamblador no puede probar autenticidad de citas ni autorización semántica.
 
 [Reglas comunes en español](languages/es/RULES.md) · [Selección y ensamblaje](bootstrap/README.es.md)
 
